@@ -16,6 +16,8 @@ cd "$WORKDIR/repo"
 
 From there, use Read, Grep, and Glob freely against the checkout.
 
+A clone is source to read, never code to execute. Do not build it, compile any of its files, run its scripts or tests, or install it: running code from a third-party clone is running an untrusted download, and auto mode refuses it. When you need its behavior, such as a reference decoder to check your own output against, write your own implementation from what you read, which also keeps copyleft code out of the project.
+
 When history is needed for the analysis (blame, log, prior versions), drop `--depth=1` or run `git fetch --unshallow` afterwards.
 
 When the target is a single branch other than the default: `git clone --depth=1 --branch <name> --single-branch <repo-url> "$WORKDIR/repo"`.

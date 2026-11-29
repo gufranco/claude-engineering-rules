@@ -108,6 +108,8 @@ Directories whose markdown intentionally shows bare-path examples, like test fix
 - `specs/`. Advisory only inside this tree.
 - `.work/` and `.work-local/`. Advisory only; the local workspace is never committed, so its links are never published.
 
+A workspace rooted at `<repo>/docs/`, used when the project does not own that folder, is not on this list, so the hook blocks a new bare file mention in its `PROMPT.md` and plan folders like any other repo markdown. Link file mentions there too: the links resolve from the workspace into the repository and click through in an editor.
+
 Files explicitly exempt by name:
 
 - [`rules/markdown-links.md`](../rules/markdown-links.md). This rule file itself, which shows counter-examples.

@@ -458,6 +458,8 @@ A test that passes only where the author ran it fails first in CI. Typical cause
 
 If a test fails intermittently, fix or delete it. Flaky tests erode trust in the entire suite and train developers to ignore failures.
 
+A test that failed once and passed on a rerun is flaky, including one that failed only while other suites, containers or builds ran beside it. A green rerun never clears it and is never a push gate. Reproduce the failure under comparable load, find the cause, and fix the code or the test before pushing; when the code hides the evidence, such as a tool's stderr sent to `/dev/null`, capture it with a `PATH` shim during the reproduction.
+
 ## Test Tagging
 
 Tag tests for selective execution. Fast feedback during development, full verification in CI.

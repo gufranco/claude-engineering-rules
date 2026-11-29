@@ -61,6 +61,7 @@ Constraints:
 - No rhetorical closers, "Let me know if that helps", "Sound good?". Already enforced by [`hooks/banned-phrases-blocker.py`](../hooks/banned-phrases-blocker.py).
 - No apologies, no repeated thanks, no hyper-courtesy.
 - When the choice is put through the `AskUserQuestion` tool, the recommended option must be first and its label must end with `(Recommended)`. The reason for the recommendation goes in the question body or the option description.
+- A decision left for the user at the end of a report, such as a "Decisions for you" list, is a question under this section. A bare "Do you want X?" earns a yes the user takes back once the cost appears. State what each answer costs and adds: the code to write, new dependencies and their licences, the repositories touched, and the work it starts. Then recommend one answer.
 - Carve-out: when one option is the obvious default, take it and say so in a sentence rather than manufacturing a menu. The recommendation obligation applies when a real choice is genuinely put to the user, not to every branch the assistant could resolve on its own. This composes with the "Execute, don't ask" and Confidence rules in [`../CLAUDE.md`](../CLAUDE.md).
 
 ```

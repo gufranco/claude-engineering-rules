@@ -17,7 +17,7 @@ Tests verify real behavior against real infrastructure. Prefer integration, then
 - A line no test can reach is a design defect: delete dead code, inject the hidden dependency, or move the defensive check to the boundary. Refactor until it is covered.
 - 100% E2E: every user-facing entry point, route, screen, command, endpoint, and job trigger, and every requirement scenario, has an end-to-end test driving it the way a user does.
 - Every new or modified write path ships two extra tests against the real database: 10+ identical parallel calls asserting exactly one effect, and two sequential calls asserting one effect and a replayed response. Assert the loser's outcome. Restart the process between calls when a dedup store is involved.
-- Tests are deterministic: fixed clock, seeded randomness, isolated data, no `sleep` in assertions, random ports, temp dirs. Fix or delete a flaky test.
+- Tests are deterministic: fixed clock, seeded randomness, isolated data, no `sleep` in assertions, random ports, temp dirs. Fix or delete a flaky test. A test that failed once and passed on a rerun is flaky, also when it failed only under parallel load; a green rerun never clears it.
 - Tests never depend on the developer's machine: set the git identity in any repository a test creates, point `HOME` at a temp directory before reading a dotfile, and cover each platform branch on a platform CI runs.
 - Deleting a test file asks first, except a file that is untracked and in no commit, such as a temporary capture spec the session created.
 - Env schema changes update `.env.example`, `.env.test`, CI, and Docker Compose in the same commit.
