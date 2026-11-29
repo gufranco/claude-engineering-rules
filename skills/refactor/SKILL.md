@@ -131,5 +131,5 @@ For each approved candidate, in priority order:
 
 - `/review` -- Review the refactoring diff before shipping.
 - `/test` -- Run the test suite during verification.
-- `/ship commit` -- Commit each refactoring step.
+- `/deliver commit` -- Commit each refactoring step.
 - `/investigate` -- Debug if a refactoring unexpectedly changes behavior.

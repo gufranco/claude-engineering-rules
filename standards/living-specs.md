@@ -77,7 +77,7 @@ The delta lives in the change's plan folder while the change is in flight. Marki
 
 When a change completes, its delta merges into `specs/current/`: ADDED appended, MODIFIED replaced, REMOVED deleted. After the merge, the living spec describes the new reality and the plan folder is stamped as archived.
 
-The merge is owned by `/plan archive` and reachable from `/ship` and `/retro`. All three call one shared routine so the result is identical regardless of entry point, per the delivery-path-consistency rule in [`code-style.md`](../rules/code-style.md). The merge must be idempotent: re-running it on an already-merged delta detects the merge and no-ops. Before writing, the merge names the target requirement it is about to replace or remove, per the destructive-action discipline in [`code-style.md`](../rules/code-style.md).
+The merge is owned by `/plan archive` and reachable from `/deliver` and `/retro`. All three call one shared routine so the result is identical regardless of entry point, per the delivery-path-consistency rule in [`code-style.md`](../rules/code-style.md). The merge must be idempotent: re-running it on an already-merged delta detects the merge and no-ops. Before writing, the merge names the target requirement it is about to replace or remove, per the destructive-action discipline in [`code-style.md`](../rules/code-style.md).
 
 A change that is not archived leaves the living spec stale. Archiving is the step that keeps the spec honest; the requirement-and-scenario documents are only worth maintaining because the merge closes the loop.
 

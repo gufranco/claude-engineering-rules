@@ -93,7 +93,7 @@ Use ISO 8601: `YYYY-MM-DD`. No other format.
 
 ## Release Notes
 
-The release notes for a version are that version's changelog section. `/ship release` builds them in this order:
+The release notes for a version are that version's changelog section. `/deliver release` builds them in this order:
 
 1. When the changelog has Unreleased entries, those entries are the notes. Move them under the new version heading, using the heading format the file already uses.
 2. When the changelog is hand-written, a tool never regenerates it or rewrites its existing entries.

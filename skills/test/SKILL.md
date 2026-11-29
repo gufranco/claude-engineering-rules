@@ -233,6 +233,6 @@ Generate test file stubs for code that lacks tests.
 
 ## Related skills
 
-- `/ship` -- Commit after tests pass.
+- `/deliver` -- Commit after tests pass.
 - `/review qa` -- QA analysis for coverage gaps.
 - `/audit scan` -- Security vulnerability scanning.

@@ -197,6 +197,6 @@ This skill accepts optional arguments after `/incident`:
 
 ## Related skills
 
-- `/ship checks` - Check CI/CD pipeline status during incident investigation.
-- `/ship commit` - Commit the postmortem document.
+- `/deliver checks` - Check CI/CD pipeline status during incident investigation.
+- `/deliver commit` - Commit the postmortem document.
 - `/review` - Review changes related to incident fixes.

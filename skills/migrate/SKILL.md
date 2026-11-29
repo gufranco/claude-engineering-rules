@@ -158,5 +158,5 @@ Examples:
 - `/plan` -- Plan the migration without executing it.
 - `/audit` -- Check for vulnerabilities in the target library before migrating.
 - `/test` -- Run the test suite independently.
-- `/ship commit` -- Commit migration steps.
+- `/deliver commit` -- Commit migration steps.
 - `/review` -- Review the migration diff.

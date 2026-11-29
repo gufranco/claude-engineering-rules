@@ -42,7 +42,7 @@ Skills do not self-invoke reliably from their descriptions alone, and nobody sho
 |---|---|
 | "why is this failing", "find the bug", "trace this error", "root cause" | `/investigate` |
 | "review this", "check my diff", "look at this PR" | `/review` |
-| "commit this", "open a PR", "ship it", "check CI" | `/ship` |
+| "commit this", "open a PR", "ship it", "check CI" | `/deliver` |
 | "run the tests", "check coverage", "lint this" | `/test` |
 | "how should I build this", "design this feature", "plan this" | `/plan` |
 | "what does this do", "walk me through this", "how does this work" | `/explain` |

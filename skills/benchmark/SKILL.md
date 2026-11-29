@@ -173,4 +173,4 @@ When `--save` is passed:
 
 - `/profile` -- Find the bottleneck behind a regression this skill flags.
 - `/test` -- Run the test suite, which may include performance tests.
-- `/ship checks` -- Check CI pipeline, which may include performance gates.
+- `/deliver checks` -- Check CI pipeline, which may include performance gates.

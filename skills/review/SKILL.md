@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code, run QA analysis, or audit visual design, with subcommands code (default), qa, and design. Three-pass code review with 71-category checklist, 30-rule QA analysis with PICT and coverage delta, and frontend design/accessibility/performance/SEO audit. Use when user says "review this PR", "review my code", "check this diff", "QA analysis", "test coverage gaps", "design audit", "check accessibility", "check performance", "check SEO", or wants feedback on a specific change. For full architecture assessment, use /assessment; for security scanning, use /audit; for shipping code, use /ship.
+description: Review code, run QA analysis, or audit visual design, with subcommands code (default), qa, and design. Three-pass code review with 71-category checklist, 30-rule QA analysis with PICT and coverage delta, and frontend design/accessibility/performance/SEO audit. Use when user says "review this PR", "review my code", "check this diff", "QA analysis", "test coverage gaps", "design audit", "check accessibility", "check performance", "check SEO", or wants feedback on a specific change. For full architecture assessment, use /assessment; for security scanning, use /audit; for shipping code, use /deliver.
 argument-hint: "/review [code|qa|design] <target>"
 allowed-tools: "Read, Edit, Write, Grep, Glob, Bash, WebFetch, Agent, AskUserQuestion"
 sensitive: true
@@ -17,7 +17,7 @@ Unified review skill covering code quality, QA analysis, and visual design audit
 - A feature needs its behavior paths mapped against its tests.
 - A page or component needs a contrast, responsive, accessibility, or performance audit.
 
-For a full architecture assessment, use `/assessment`; for project-wide security scanning, use `/audit`; for comments on your own PR, use `/respond`; for shipping, use `/ship`.
+For a full architecture assessment, use `/assessment`; for project-wide security scanning, use `/audit`; for comments on your own PR, use `/respond`; for shipping, use `/deliver`.
 
 ## Process
 
@@ -661,7 +661,7 @@ Critical findings always default to ASK. Informational findings default to AUTO-
 
 ## Related skills
 
-- `/ship` -- Create commits and PRs after fixing review issues.
+- `/deliver` -- Create commits and PRs after fixing review issues.
 - `/respond` -- Counterpart skill for the receiving side. When the author of a PR you review uses `/respond` to address your comments, they classify, verify, and reply in the same plain-prose voice this skill uses for posting, with no label prefixes.
 - `/test` -- Run tests to verify review findings.
 - `/audit` -- Security-focused audit across the full project.

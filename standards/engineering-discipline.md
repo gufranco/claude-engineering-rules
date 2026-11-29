@@ -254,7 +254,7 @@ Source: Ch 8, Sec 44.
 
 Success is measured by user perception, not feature count. Communicate expectations continuously through thin slices and prototypes. Deliver a little more than promised in details that matter to the user. Never surprise with scope.
 
-How we encode it: communication discipline during `/plan`, `/ship pr`, and post-deploy verification. The principle here is mindset: the bar is not "did the feature ship", it is "did the user feel the system understood them".
+How we encode it: communication discipline during `/plan`, `/deliver pr`, and post-deploy verification. The principle here is mindset: the bar is not "did the feature ship", it is "did the user feel the system understood them".
 
 Source: Ch 8, Sec 45.
 

@@ -1,6 +1,6 @@
 ---
 name: pr-summary
-description: Generate a PR summary with reviewer suggestions based on file ownership. Fetches PR data, summarizes changes, highlights risks, and recommends reviewers from git history. Use when user says "pr summary", "summarize this PR", "who should review this", "generate PR description", when /morning finds a description that drifted from its diff, or wants a reviewer-ready summary of a pull request. For code review, use /review; for creating PRs, use /ship pr; for checking CI status, use /ship checks.
+description: Generate a PR summary with reviewer suggestions based on file ownership. Fetches PR data, summarizes changes, highlights risks, and recommends reviewers from git history. Use when user says "pr summary", "summarize this PR", "who should review this", "generate PR description", when /morning finds a description that drifted from its diff, or wants a reviewer-ready summary of a pull request. For code review, use /review; for creating PRs, use /deliver pr; for checking CI status, use /deliver checks.
 argument-hint: "/pr-summary | /pr-summary <number>"
 allowed-tools: "Read, Grep, Glob, Bash, Write, AskUserQuestion"
 ---
@@ -14,7 +14,7 @@ Generates a reviewer-friendly summary of a pull request and suggests reviewers b
 - A PR is open and needs reviewers picked from who actually knows the changed files.
 - The PR description is empty, under 50 characters, or has drifted from the diff, including when `/morning` flags the drift.
 - A reviewer wants the risk areas and the Merge Danger call before reading the diff.
-- For a line-by-line review, use `/review`; for opening the PR, use `/ship pr`; for CI status, use `/ship checks`.
+- For a line-by-line review, use `/review`; for opening the PR, use `/deliver pr`; for CI status, use `/deliver checks`.
 
 ## Arguments
 
@@ -159,5 +159,5 @@ Present the full summary:
 ## Related Skills
 
 - `/review` -- Detailed code review of the PR's changes.
-- `/ship pr` -- Create or update a pull request.
-- `/ship checks` -- Monitor CI status for the PR.
+- `/deliver pr` -- Create or update a pull request.
+- `/deliver checks` -- Monitor CI status for the PR.

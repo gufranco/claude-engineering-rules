@@ -18,7 +18,7 @@ This skill is an orchestrator, not a new implementation. Every per-item action a
 |---|---|
 | A pull request awaits my review | Call the Skill tool with [`review`](../review/SKILL.md) |
 | My pull request carries unanswered comments | Call the Skill tool with [`respond`](../respond/SKILL.md) |
-| My pull request has a red pipeline | Call the Skill tool with [`ship`](../ship/SKILL.md) and the argument `checks` |
+| My pull request has a red pipeline | Call the Skill tool with [`deliver`](../deliver/SKILL.md) and the argument `checks` |
 | My pull request conflicts with its base | Call the Skill tool with [`resolve`](../resolve/SKILL.md) |
 | My pull request description no longer matches its diff | Call the Skill tool with [`pr-summary`](../pr-summary/SKILL.md) |
 | An issue is assigned to me or mentions me | Call the Skill tool with [`fix-issue`](../fix-issue/SKILL.md) |

@@ -1,6 +1,6 @@
 ---
 name: checkpoint
-description: Save and resume working state across sessions, with subcommands save, resume, and list. Captures git state, decisions made, remaining work, and modified files so a new session can pick up where the last one left off. Use when user says "checkpoint", "save progress", "save state", "resume", "pick up where I left off", or wants to preserve session context. For git commits, use /ship commit; for retrospectives, use /retro; for planning, use /plan.
+description: Save and resume working state across sessions, with subcommands save, resume, and list. Captures git state, decisions made, remaining work, and modified files so a new session can pick up where the last one left off. Use when user says "checkpoint", "save progress", "save state", "resume", "pick up where I left off", or wants to preserve session context. For git commits, use /deliver commit; for retrospectives, use /retro; for planning, use /plan.
 argument-hint: "/checkpoint save [purpose] | /checkpoint resume [id] | /checkpoint list"
 allowed-tools: "Read, Write, Bash, Glob, Agent, AskUserQuestion"
 ---
@@ -116,7 +116,7 @@ The file is overwritten in place on every save. Outside a git repository, checkp
    - Internal hostnames, internal URLs such as `*.internal`, `*.corp`, or `*.lan`, and IP addresses in RFC 1918 ranges when paired with a service name.
    The token must name the reason so a human reading the checkpoint can decide whether to fetch the real value: `[REDACTED:api-key]`, `[REDACTED:email]`.
 
-5. **Pick suggested skills.** Choose 2 to 5 skills the resuming agent should consider, ranked by likely value. Examples: `/plan` if there is an open spec, `/test` if there are unrun tests, `/ship pr` if the work is ready to land, `/investigate` if a blocker is a bug.
+5. **Pick suggested skills.** Choose 2 to 5 skills the resuming agent should consider, ranked by likely value. Examples: `/plan` if there is an open spec, `/test` if there are unrun tests, `/deliver pr` if the work is ready to land, `/investigate` if a blocker is a bug.
 
 6. **Confirm.** State the checkpoint ID and file path to the user.
 
@@ -186,6 +186,6 @@ The file is overwritten in place on every save. Outside a git repository, checkp
 
 ## Related Skills
 
-- `/ship commit` -- Commit changes after resuming and completing work.
+- `/deliver commit` -- Commit changes after resuming and completing work.
 - `/retro` -- Run a retrospective after a multi-session task.
 - `/plan` -- Create a plan before starting work that checkpoints can reference.

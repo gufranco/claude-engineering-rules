@@ -1,7 +1,7 @@
 ---
-name: ship
-description: Ship code through the full delivery pipeline, with subcommands commit, pr, release, checks, and worktree. Handles semantic commits, pull requests with CI monitoring, tagged releases, pipeline diagnosis, and parallel worktree management. Use when user says "commit", "create a PR", "push", "release", "check CI", "pipeline status", "worktree", or wants to move code from working directory to production. For code review, use /review; for running tests, use /test; for planning, use /plan.
-argument-hint: "/ship commit | /ship pr | /ship release | /ship checks | /ship worktree <new|list|prune>"
+name: deliver
+description: Deliver code through the full delivery pipeline, with subcommands commit, pr, release, checks, and worktree. Handles semantic commits, pull requests with CI monitoring, tagged releases, pipeline diagnosis, and parallel worktree management. Use when user says "commit", "create a PR", "push", "release", "check CI", "pipeline status", "worktree", or wants to move code from working directory to production. For code review, use /review; for running tests, use /test; for planning, use /plan.
+argument-hint: "/deliver commit | /deliver pr | /deliver release | /deliver checks | /deliver worktree <new|list|prune>"
 allowed-tools: "Read, Edit, Bash, Grep, Glob, AskUserQuestion"
 sensitive: true
 ---
@@ -22,11 +22,11 @@ For reviewing a change, use `/review`; for running the suite, use `/test`; for h
 
 | Invocation | Action |
 |-----------|--------|
-| `/ship` or `/ship commit` | Create semantic commits (default) |
-| `/ship pr` | Create or update a pull request |
-| `/ship release` | Create a tagged release with changelog |
-| `/ship checks` | Monitor CI/CD pipeline and diagnose failures |
-| `/ship worktree` | Manage git worktrees for parallel development |
+| `/deliver` or `/deliver commit` | Create semantic commits (default) |
+| `/deliver pr` | Create or update a pull request |
+| `/deliver release` | Create a tagged release with changelog |
+| `/deliver checks` | Monitor CI/CD pipeline and diagnose failures |
+| `/deliver worktree` | Manage git worktrees for parallel development |
 
 If no subcommand is given, default to `commit`.
 
@@ -201,10 +201,10 @@ Manage git worktrees for parallel development.
 
 | Invocation | Action |
 |-----------|--------|
-| `/ship worktree init <task1> \| <task2>` | Create worktrees from pipe-separated tasks |
-| `/ship worktree deliver` | Commit, push, and create PR from worktree |
-| `/ship worktree check` | Show status of all worktrees |
-| `/ship worktree cleanup` | Remove worktrees for merged branches |
+| `/deliver worktree init <task1> \| <task2>` | Create worktrees from pipe-separated tasks |
+| `/deliver worktree deliver` | Commit, push, and create PR from worktree |
+| `/deliver worktree check` | Show status of all worktrees |
+| `/deliver worktree cleanup` | Remove worktrees for merged branches |
 
 ### init
 

@@ -741,7 +741,7 @@ Read every `~/.claude/skills/*/SKILL.md`. Cross-reference with `git log` and rec
 - `/review`. Diff-based code review for correctness. Catches bugs in what's written. Use `/review` for diff-level findings on the changes that close the audit gaps. Both skills classify findings with the Conventional Comments taxonomy internally; `/review` strips the labels before anything is posted.
 - `/respond`. Address incoming review comments on a PR you authored. After applying fixes for audit gaps and opening a PR, run `/respond` when reviewers comment. The intent classifier in `/respond` consumes the same Conventional Comments labels this skill produces. Reuses include the Feedback Equation for pushback drafting, AI Bot Triage Tactics for noisy bot reviewers, Multi-Reviewer Conflict Resolution when reviewers contradict, and the per-platform references `platform-gitlab.md` and `platform-bitbucket.md` for GitLab MRs and Bitbucket PRs respectively.
 - `/test`. Run tests to verify the implementation works.
-- `/ship commit`. Commit fixes after addressing assessment gaps.
-- `/ship --pipeline`. Monitor CI and AI-bot threads after the fix PR opens. When `RESPOND_DRIVES_PIPELINE=1` is set, the AI-bot sweep delegates to `/respond` for unified vocabulary.
+- `/deliver commit`. Commit fixes after addressing assessment gaps.
+- `/deliver --pipeline`. Monitor CI and AI-bot threads after the fix PR opens. When `RESPOND_DRIVES_PIPELINE=1` is set, the AI-bot sweep delegates to `/respond` for unified vocabulary.
 - `/readme`. Marketing-grade README. The assessment README reuses Phase 1 scanning but uses a technical structure instead.
 - [`standards/code-review.md`](../../standards/code-review.md). The "As Reviewee" section documents the 20 best practices and 18 anti-patterns that govern how the author should respond when reviewers comment on the fix PR. Service Level Expectations live in the same standard.

@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan implementations, record architecture decisions, and scaffold boilerplate, with subcommands plan (default), adr, and scaffold. Creates spec folders, manages ADRs, and generates files from existing project patterns. Use when user says "plan this", "how should I implement", "design this feature", "create an ADR", "scaffold a service", "architecture decision", or needs to think through an approach before coding. For code review, use /review; for shipping, use /ship; for running tests, use /test.
+description: Plan implementations, record architecture decisions, and scaffold boilerplate, with subcommands plan (default), adr, and scaffold. Creates spec folders, manages ADRs, and generates files from existing project patterns. Use when user says "plan this", "how should I implement", "design this feature", "create an ADR", "scaffold a service", "architecture decision", or needs to think through an approach before coding. For code review, use /review; for shipping, use /deliver; for running tests, use /test.
 argument-hint: "/plan <feature> | /plan adr new <title> | /plan scaffold <type> <name> | /plan to-issues | /plan multi-execute <task>"
 allowed-tools: "Read, Grep, Glob, Write, Edit, Bash, AskUserQuestion, WebFetch, WebSearch, Agent, Skill"
 sensitive: true
@@ -16,7 +16,7 @@ Unified planning skill for requirements gathering, architecture decisions, and c
 - When a significant architecture decision needs a record, or an earlier ADR is being reversed.
 - When new boilerplate has to match an existing project pattern exactly.
 - After a change is merged, to fold its spec delta into `specs/current/` with `/plan archive`.
-- For reviewing finished code, use `/review`; for committing and opening the PR, use `/ship`; for running the suite, use `/test`; for a one-question throwaway prototype, use `/spike`.
+- For reviewing finished code, use `/review`; for committing and opening the PR, use `/deliver`; for running the suite, use `/test`; for a one-question throwaway prototype, use `/spike`.
 
 ## Process
 
@@ -250,12 +250,12 @@ When an approach fails during planning or research:
 
 ## archive
 
-Fold a completed change's spec delta into the living spec, then stamp the plan folder archived. This is the step that keeps `specs/current/` from going stale. It owns the shared merge routine that `/ship` and `/retro` also call, so the result is identical from any entry point, per the delivery-path-consistency rule in [`rules/code-style.md`](../../rules/code-style.md).
+Fold a completed change's spec delta into the living spec, then stamp the plan folder archived. This is the step that keeps `specs/current/` from going stale. It owns the shared merge routine that `/deliver` and `/retro` also call, so the result is identical from any entry point, per the delivery-path-consistency rule in [`rules/code-style.md`](../../rules/code-style.md).
 
 ### When to use
 
 - After the tasks in a plan folder are implemented, verified, and merged.
-- When `/ship` or `/retro` prompts to close out a change that has a `specs/current/` delta.
+- When `/deliver` or `/retro` prompts to close out a change that has a `specs/current/` delta.
 
 ### Arguments
 
@@ -278,7 +278,7 @@ Fold a completed change's spec delta into the living spec, then stamp the plan f
 - Idempotent. Re-running on an already-merged delta is a no-op, never a duplicate append.
 - Never rewrite a whole spec. Apply only the delta.
 - Never delete the plan folder. It records why; the living spec records what.
-- The merge logic lives here. `/ship` and `/retro` invoke it, never reimplement it.
+- The merge logic lives here. `/deliver` and `/retro` invoke it, never reimplement it.
 
 ---
 
@@ -508,6 +508,6 @@ Estimate cost before running. Abort and run a simpler `/plan` flow when the cost
 
 - `/design` -- Design consultation before planning UI features.
 - `/review` -- Review code quality after implementing the plan.
-- `/ship` -- Ship the implementation.
+- `/deliver` -- Ship the implementation.
 - `/deploy` -- Merge and deploy after shipping.
 - `/assessment` -- Audit completeness after plan execution.

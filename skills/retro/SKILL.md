@@ -208,7 +208,7 @@ Mine the structured audit log written by every blocking hook in `~/.claude/hooks
    |---------|--------|
    | Is there an existing rule covering this? | Why was it not respected? Vague language, buried, no example? Strengthen it |
    | Is this a missing rule? | Draft one in [`rules/`](../../rules) and update [`rules/index.yml`](../../rules/index.yml) |
-   | Is it skill-specific (e.g., always blocks during `/ship`)? | Update that skill's checklist or pre-flight |
+   | Is it skill-specific (e.g., always blocks during `/deliver`)? | Update that skill's checklist or pre-flight |
    | Is the hook itself overzealous? | Propose loosening the pattern, never weaken without explicit user approval |
 
 6. **Present findings.** Table: hook, reason, count, sessions, proposed action, target file. Wait for approval per cluster, or "All".
@@ -372,4 +372,4 @@ source-session: <session id or transcript path>
 
 - `/review` -- Code review may surface patterns for discovery.
 - `/assessment` -- Architecture audit may find undocumented decisions.
-- `/ship` -- Commit retro findings.
+- `/deliver` -- Commit retro findings.

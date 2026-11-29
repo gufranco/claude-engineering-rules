@@ -180,7 +180,7 @@ always_loaded:
     triggers: [command, commands, "run this", "! prefix", bang, "one line", "single line", handoff, "user runs"]
 
   living-specs:
-    description: Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /ship and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what
+    description: Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /deliver and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what
     triggers: [living spec, "living specs", behavioral spec, source of truth, requirement, scenario, "given/when/then", delta spec, "specs/current", archive spec, close-out merge, spec-driven]
 
   project-glossary:
@@ -852,7 +852,7 @@ on_demand:
 
   living-specs:
     path: standards/living-specs.md
-    description: "Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /ship and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what"
+    description: "Maintain a living, testable statement of current behavior for non-trivial changes. specs/current/ organized by domain, requirements with normative keywords, Given/When/Then scenarios, delta discipline (ADDED/MODIFIED/REMOVED) against the current spec, and a close-out merge owned by /plan archive and reachable from /deliver and /retro. Trivial changes skip per the surgical-edits skip list. Distinct from dated plan folders which record why; living specs record what"
     triggers: [living spec, living specs, behavioral spec, source of truth, requirement, scenario, given/when/then, delta spec, specs/current, archive spec, close-out merge, spec-driven]
 
   machine-agnostic:

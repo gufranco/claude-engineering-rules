@@ -163,4 +163,4 @@ After the operation completes with no remaining conflicts:
 
 - `/investigate` -- Debug test failures caused by a bad resolution.
 - `/review` -- Review the merged result before pushing.
-- `/ship commit` -- Commit after successful resolution.
+- `/deliver commit` -- Commit after successful resolution.

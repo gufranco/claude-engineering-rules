@@ -42,7 +42,7 @@ $ echo $?
 ```text
 /plan add rate limiting to the login endpoint
 /review --local
-/ship commit --push
+/deliver commit --push
 /investigate why the import job times out
 ```
 
@@ -67,7 +67,7 @@ graph LR
 | [`CLAUDE.md`](CLAUDE.md) + [`rules/`](rules) | 常驻的工程规则、语气、防幻觉、验证关卡 | 每一次对话 |
 | [`standards/`](standards) + [`rules/index.yml`](rules/index.yml) | 按触发关键词加载的领域知识 | 任务需要时 |
 | [`hooks/`](hooks) | 在运行时拦截破坏性命令、密钥和禁用模式 | 每一次工具调用之前 |
-| [`skills/`](skills) | 有文档的多步骤工作流：ship、review、plan、audit | 用户调用 `/<name>` 时 |
+| [`skills/`](skills) | 有文档的多步骤工作流：deliver、review、plan、audit | 用户调用 `/<name>` 时 |
 | [`agents/`](agents) | 专注于特定审查任务的子代理 | 显式委派时 |
 | [`checklists/`](checklists) | 覆盖代码、基础设施和流程的 920 项审查清单 | 审查时按需使用 |
 
@@ -142,7 +142,7 @@ graph LR
 
 | 技能 | 作用 |
 |:------|:-------------|
-| [`/ship`](skills/ship/SKILL.md) | 交付流水线：提交、PR、发布、CI 检查、工作树 |
+| [`/deliver`](skills/deliver/SKILL.md) | 交付流水线：提交、PR、发布、CI 检查、工作树 |
 | [`/review`](skills/review/SKILL.md) | 三轮代码审查、QA 分析、视觉审计 |
 | [`/respond`](skills/respond/SKILL.md) | 处理收到的审查评论：分类、验证、起草回复、本地验证、发布、解决、监控 CI |
 | [`/assessment`](skills/assessment/SKILL.md) | 架构完整性审计。找出缺失的模式、预埋的缺陷和可以出彩的机会。用 [`tools/slop-scan.py`](tools/slop-scan.py) 给 AI 冗词评分并通过删除去掉它们，这个工具会在每个 Markdown 文件和一段提交范围上运行 `ai-slop-blocker` 的检测器。输出一份 `/respond` 可以读取的机器可读问题表。还会标出与标准徽章块不一致的 README |
@@ -380,15 +380,15 @@ graph LR
 
 | 场景 | 从这里开始 |
 |:---------|:-----------|
-| 提交并推送 | `/ship commit --push` |
-| 开一个 PR | `/ship pr` |
-| 创建带标签的发布 | `/ship release` |
-| 我的代码能发布了吗 | 先 `/review --local`，再 `/ship` |
-| CI 失败了 | `/ship checks` |
-| 盯着 CI 变绿并处理 AI 机器人的讨论串 | `/ship commit --pipeline` |
+| 提交并推送 | `/deliver commit --push` |
+| 开一个 PR | `/deliver pr` |
+| 创建带标签的发布 | `/deliver release` |
+| 我的代码能发布了吗 | 先 `/review --local`，再 `/deliver` |
+| CI 失败了 | `/deliver checks` |
+| 盯着 CI 变绿并处理 AI 机器人的讨论串 | `/deliver commit --pipeline` |
 | 批准后落地这个 PR | `/deploy land` |
 | 金丝雀部署并监控 | `/deploy canary` |
-| 跨分支并行工作 | `/ship worktree init` |
+| 跨分支并行工作 | `/deliver worktree init` |
 
 #### 调试和事故响应
 
@@ -447,7 +447,7 @@ graph LR
 |:----------|:-------|:--------|
 | `/review` 还是 `/assessment` | 差异级别的问题用 `/review`；整个系统的审计用 `/assessment` | `/review` 找出已写代码中的缺陷；`/assessment` 找出本该存在却缺失的模式 |
 | `/review` 还是 `/audit` | 侧重安全用 `/audit`；一般质量用 `/review` | `/audit` 运行 STRIDE、依赖扫描和密钥检测；`/review` 应用 71 个类别的清单 |
-| `/respond` 还是 `/ship --pipeline` | 需要人值守地处理人和 AI 机器人的讨论串时用 `/respond`，默认包含机器人，用 `--humans-only` 跳过它们；无人值守地处理 AI 机器人讨论串时用 `/ship --pipeline` | 设置 `RESPOND_DRIVES_PIPELINE=1` 可以把机器人循环交给 `/respond`，让两条流程的用语保持一致 |
+| `/respond` 还是 `/deliver --pipeline` | 需要人值守地处理人和 AI 机器人的讨论串时用 `/respond`，默认包含机器人，用 `--humans-only` 跳过它们；无人值守地处理 AI 机器人讨论串时用 `/deliver --pipeline` | 设置 `RESPOND_DRIVES_PIPELINE=1` 可以把机器人循环交给 `/respond`，让两条流程的用语保持一致 |
 | `/investigate` 还是 `/profile` | 正确性用 `/investigate`；性能用 `/profile` | `/investigate` 调查某件事为什么失败；`/profile` 找出正常运行代码中的瓶颈 |
 | `/refactor` 还是 `/migrate` | 内部重组用 `/refactor`；框架或版本变更用 `/migrate` | `/refactor` 在自己的代码中保持行为不变；`/migrate` 遵循上游官方的升级文档 |
 | `/explain` 还是 `/onboard` | 单个文件或函数用 `/explain`；整个项目用 `/onboard` | `/explain` 用 Mermaid 追踪数据流；`/onboard` 生成带架构图的 Start Here 指南 |

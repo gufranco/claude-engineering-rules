@@ -1,6 +1,6 @@
 ---
 name: respond
-description: Respond to incoming code review comments on a PR you authored. Fetches every unresolved comment across all channels, inline threads, review bodies, PR-level conversation, and commit comments, classifies each by author and intent, verifies against the current code, fixes what is real, replies only inside a human's inline thread, closes bot threads and unrepliable channels without a comment, and monitors CI. Use when user says "respond to review", "address comments", "handle reviewer feedback", "reply to PR comments", "my PR has comments", or wants a structured pass over reviewer feedback. For performing a review, use /review; for unattended CI and bot handling with no human threads, use /ship --pipeline.
+description: Respond to incoming code review comments on a PR you authored. Fetches every unresolved comment across all channels, inline threads, review bodies, PR-level conversation, and commit comments, classifies each by author and intent, verifies against the current code, fixes what is real, replies only inside a human's inline thread, closes bot threads and unrepliable channels without a comment, and monitors CI. Use when user says "respond to review", "address comments", "handle reviewer feedback", "reply to PR comments", "my PR has comments", or wants a structured pass over reviewer feedback. For performing a review, use /review; for unattended CI and bot handling with no human threads, use /deliver --pipeline.
 argument-hint: "/respond [fetch | reply <thread-id> | resolve <thread-id>] [<PR number or URL>] [--humans-only] [--dry-run] [--re-request]"
 allowed-tools: "Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion"
 sensitive: true
@@ -96,7 +96,7 @@ Filter rules.
 
 Cross-check after fetch. Run the Completeness Cross-Check from the standard. Report per-channel counts in Phase 5, never a single total. The skill must never report "nothing to respond to" while a substantive comment in any channel is still unanswered.
 
-Classify by login, because the canonical fetch returns `author { login }` and no author type. Match case-insensitively on a substring, with or without the `[bot]` suffix, since the GraphQL API omits it. AI bot allowlist, the same list `/ship` uses in its 6a step: `coderabbit`, `copilot`, `greptile`, `sourcery`, `korbit`, `bito`, `qodo`, `codium`, `cursor`, `tabnine`, `gemini-code-assist`, `chatgpt-codex-connector`, `claude`. Auxiliary lint or dependency bots: `github-actions`, `dependabot`, `renovate`, `pre-commit-ci`, `lefthook`.
+Classify by login, because the canonical fetch returns `author { login }` and no author type. Match case-insensitively on a substring, with or without the `[bot]` suffix, since the GraphQL API omits it. AI bot allowlist, the same list `/deliver` uses in its 6a step: `coderabbit`, `copilot`, `greptile`, `sourcery`, `korbit`, `bito`, `qodo`, `codium`, `cursor`, `tabnine`, `gemini-code-assist`, `chatgpt-codex-connector`, `claude`. Auxiliary lint or dependency bots: `github-actions`, `dependabot`, `renovate`, `pre-commit-ci`, `lefthook`.
 
 ## Phase 3: Classify and Verify
 
@@ -304,7 +304,7 @@ In order. Show output for each. If any fails, stop and report.
 | Test | The project's full suite, with coverage if scripted |
 | Build | The project's build command |
 
-Use the same detection logic as `/ship pr` step 4.
+Use the same detection logic as `/deliver pr` step 4.
 
 ### Step 3: Push once at the end
 
@@ -397,7 +397,7 @@ rm /tmp/respond-reply-*.json /tmp/respond-query-*.graphql
 
 ## Phase 7: Monitor and Close
 
-After every push triggered by the batch, enter the Pipeline Monitoring loop from `/ship`. Reuse the same loop as a shared procedure. Loop until CI is green on the latest SHA AND no new threads have appeared since the last fetch. Bot threads that appear after the push go through the same triage, unless `--humans-only` was set, in which case they are deferred to `/ship --pipeline`.
+After every push triggered by the batch, enter the Pipeline Monitoring loop from `/deliver`. Reuse the same loop as a shared procedure. Loop until CI is green on the latest SHA AND no new threads have appeared since the last fetch. Bot threads that appear after the push go through the same triage, unless `--humans-only` was set, in which case they are deferred to `/deliver --pipeline`.
 
 Final output:
 
@@ -574,8 +574,8 @@ The skill prompts before adding any credit trailer. The default is no trailer un
 | Skill | When to use it |
 |-------|----------------|
 | `/review` | Performing a review on someone else's PR. Generates verdicts using the same Conventional Comments taxonomy |
-| `/ship --pipeline` | Unattended handling of AI bot threads and CI monitoring without human-thread work. When `RESPOND_DRIVES_PIPELINE=1` is set, `/ship --pipeline` delegates the AI-bot sweep to this skill via `--auto --include-bots`, unifying the vocabulary across both flows |
-| `/ship pr` | Creating or updating a PR before review starts |
+| `/deliver --pipeline` | Unattended handling of AI bot threads and CI monitoring without human-thread work. When `RESPOND_DRIVES_PIPELINE=1` is set, `/deliver --pipeline` delegates the AI-bot sweep to this skill via `--auto --include-bots`, unifying the vocabulary across both flows |
+| `/deliver pr` | Creating or updating a PR before review starts |
 | `/test` | Running tests after a code change before posting "Fixed in `<SHA>`" |
 | `/investigate` | When a reviewer reports a bug that does not reproduce, before drafting the reply |
 | `/plan` | When a reviewer requests an architectural change too large for inline reply |

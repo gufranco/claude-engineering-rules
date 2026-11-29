@@ -150,5 +150,5 @@ Run the full completion gates from [`../../rules/verification.md`](../../rules/v
 
 - `/investigate` -- Deep debugging when the root cause is unclear.
 - `/test` -- Run the test suite during verification.
-- `/ship pr` -- Create a PR after committing the fix.
+- `/deliver pr` -- Create a PR after committing the fix.
 - `/review` -- Self-review the fix before shipping.

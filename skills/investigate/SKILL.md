@@ -230,5 +230,5 @@ A 30-second flaky loop is barely better than no loop. A 2-second deterministic l
 - `/test` -- Run the test suite during verification.
 - `/incident` -- Document the incident if it was production-impacting.
 - `/module-audit` -- Survey the module structure when no correct seam exists for the regression test.
-- `/ship commit` -- Commit the fix after successful investigation.
+- `/deliver commit` -- Commit the fix after successful investigation.
 - `/review` -- Review the fix before shipping.

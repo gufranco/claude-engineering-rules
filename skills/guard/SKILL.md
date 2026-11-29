@@ -121,4 +121,4 @@ When guard mode is active, every file edit and destructive command follows these
 
 - `/investigate --freeze` -- Debugging with freeze protection uses the same mechanism.
 - `/plan` -- Creates the `plan.md` that scope checking uses.
-- `/ship commit` -- Commit after completing guarded work.
+- `/deliver commit` -- Commit after completing guarded work.

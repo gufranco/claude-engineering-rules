@@ -16,7 +16,7 @@ Expedited workflow for production emergencies. Prioritizes speed and minimal cha
 - A released version is broken in production and the fix cannot wait for the next release from main.
 - The root cause is known, or the failing code path is narrow enough to find within 30 minutes.
 - For an unclear root cause, run `/investigate` first and return here with the hypothesis it confirmed.
-- For a fix that can ride the next regular release, use the normal branch and `/ship` flow.
+- For a fix that can ride the next regular release, use the normal branch and `/deliver` flow.
 
 ## Arguments
 
@@ -154,6 +154,6 @@ When no release branch exists and the PR targeted `main`, tag that PR's merge co
 ## Related skills
 
 - `/investigate` -- When the root cause is unclear and structured debugging is needed before the fix.
-- `/ship commit` -- Commit the hotfix.
+- `/deliver commit` -- Commit the hotfix.
 - `/incident` -- Document the incident after the fix is deployed.
 - `/review` -- Expedited review of the hotfix PR.

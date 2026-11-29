@@ -23,7 +23,7 @@ Repository hygiene tool that finds stale branches, lingering PRs, merged branche
 
 - For refactoring or cleaning up code. Use `/review` or a manual refactor instead.
 - For dependency updates or vulnerability scanning. Use `/audit` instead.
-- For git commit, push, or PR creation. Use `/ship` instead.
+- For git commit, push, or PR creation. Use `/deliver` instead.
 
 ## Arguments
 
@@ -156,5 +156,5 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 
 ## Related skills
 
-- `/ship` - Commit, push, and create PRs.
+- `/deliver` - Commit, push, and create PRs.
 - [`/morning`](../morning/SKILL.md) - Cross-account sweep of open PRs, reviews, and issues. This skill covers one repository; that one covers every account.

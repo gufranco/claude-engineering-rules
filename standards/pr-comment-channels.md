@@ -220,7 +220,7 @@ Step 5 matters: a report of "0 open threads" is ambiguous between "all four chan
 - [`code-review.md`](code-review.md): review conduct and the Conventional Comments taxonomy
 - [`multi-account-cli.md`](multi-account-cli.md): the account-resolution pattern every `gh`, `glab`, and `curl` call follows
 - [`../skills/respond/SKILL.md`](../skills/respond/SKILL.md): the receive-side workflow that consumes this standard
-- [`../skills/ship/SKILL.md`](../skills/ship/SKILL.md): the pipeline loop whose bot sweep consumes this standard
+- [`../skills/deliver/SKILL.md`](../skills/deliver/SKILL.md): the pipeline loop whose bot sweep consumes this standard
 - [`../skills/review/SKILL.md`](../skills/review/SKILL.md): reads existing feedback before adding more
 
 ## Sources

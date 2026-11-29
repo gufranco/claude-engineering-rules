@@ -42,7 +42,7 @@ Workflows are skills, typed as slash commands inside a session:
 ```text
 /plan add rate limiting to the login endpoint
 /review --local
-/ship commit --push
+/deliver commit --push
 /investigate why the import job times out
 ```
 
@@ -67,7 +67,7 @@ graph LR
 | [`CLAUDE.md`](CLAUDE.md) + [`rules/`](rules) | Always-on engineering rules, tone, anti-hallucination, verification gates | Every conversation |
 | [`standards/`](standards) + [`rules/index.yml`](rules/index.yml) | Domain expertise that loads on trigger keywords | When the task needs it |
 | [`hooks/`](hooks) | Runtime blocks for destructive commands, secrets, banned patterns | Before every tool call |
-| [`skills/`](skills) | Documented multi-step workflows: ship, review, plan, audit | When the user invokes `/<name>` |
+| [`skills/`](skills) | Documented multi-step workflows: deliver, review, plan, audit | When the user invokes `/<name>` |
 | [`agents/`](agents) | Specialized subagents for focused review tasks | When delegated explicitly |
 | [`checklists/`](checklists) | 920-item review checklist for code, infra, and process | On demand during review |
 
@@ -142,7 +142,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 | Skill | What it does |
 |:------|:-------------|
-| [`/ship`](skills/ship/SKILL.md) | Delivery pipeline: commit, PR, release, CI checks, worktrees |
+| [`/deliver`](skills/deliver/SKILL.md) | Delivery pipeline: commit, PR, release, CI checks, worktrees |
 | [`/review`](skills/review/SKILL.md) | Three-pass code review, QA analysis, visual audit |
 | [`/respond`](skills/respond/SKILL.md) | Handle incoming review comments: classify, verify, draft replies, validate locally, post, resolve, monitor CI |
 | [`/assessment`](skills/assessment/SKILL.md) | Architecture completeness audit. Finds missing patterns, planted defects, and standout opportunities. Grades AI slop with [`tools/slop-scan.py`](tools/slop-scan.py), which runs the `ai-slop-blocker` detectors over every Markdown file and a commit range, and removes it by deletion. Outputs a machine-readable findings table that `/respond` can consume. Flags README badges that differ from the standard block |
@@ -382,15 +382,15 @@ Pick the skill by what you are trying to do, not by what the skill is called. Sc
 
 | Scenario | Start with |
 |:---------|:-----------|
-| "Commit and push" | `/ship commit --push` |
-| "Open a PR" | `/ship pr` |
-| "Create a tagged release" | `/ship release` |
-| "Is my code ready to ship" | `/review --local` then `/ship` |
-| "CI is failing" | `/ship checks` |
-| "Watch CI to green and address AI bot threads" | `/ship commit --pipeline` |
+| "Commit and push" | `/deliver commit --push` |
+| "Open a PR" | `/deliver pr` |
+| "Create a tagged release" | `/deliver release` |
+| "Is my code ready to ship" | `/review --local` then `/deliver` |
+| "CI is failing" | `/deliver checks` |
+| "Watch CI to green and address AI bot threads" | `/deliver commit --pipeline` |
 | "Land the PR after approval" | `/deploy land` |
 | "Canary deploy and monitor" | `/deploy canary` |
-| "Parallel work across branches" | `/ship worktree init` |
+| "Parallel work across branches" | `/deliver worktree init` |
 
 #### Debugging and incident response
 
@@ -449,7 +449,7 @@ Pick the skill by what you are trying to do, not by what the skill is called. Sc
 |:----------|:-------|:--------|
 | `/review` vs `/assessment` | `/review` for diff-level findings; `/assessment` for whole-system audit | `/review` catches bugs in what was written; `/assessment` finds patterns that should be present but are not |
 | `/review` vs `/audit` | `/audit` for security focus; `/review` for general quality | `/audit` runs STRIDE, dependency scans, and secret detection; `/review` runs the 71-category checklist |
-| `/respond` vs `/ship --pipeline` | `/respond` for an attended pass over human and AI-bot threads, bots included by default, `--humans-only` to skip them; `/ship --pipeline` for unattended AI-bot threads | Set `RESPOND_DRIVES_PIPELINE=1` to delegate the bot loop to `/respond` and unify the vocabulary across both flows |
+| `/respond` vs `/deliver --pipeline` | `/respond` for an attended pass over human and AI-bot threads, bots included by default, `--humans-only` to skip them; `/deliver --pipeline` for unattended AI-bot threads | Set `RESPOND_DRIVES_PIPELINE=1` to delegate the bot loop to `/respond` and unify the vocabulary across both flows |
 | `/investigate` vs `/profile` | `/investigate` for correctness; `/profile` for performance | `/investigate` debugs why something fails; `/profile` finds bottlenecks in working code |
 | `/refactor` vs `/migrate` | `/refactor` for internal restructure; `/migrate` for framework or version change | `/refactor` preserves behavior in your own code; `/migrate` follows the upstream's official upgrade docs |
 | `/explain` vs `/onboard` | `/explain` for a single file or function; `/onboard` for a whole project | `/explain` traces data flow with Mermaid; `/onboard` produces a "start here" guide with architecture map |

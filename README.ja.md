@@ -42,7 +42,7 @@ $ echo $?
 ```text
 /plan add rate limiting to the login endpoint
 /review --local
-/ship commit --push
+/deliver commit --push
 /investigate why the import job times out
 ```
 
@@ -67,7 +67,7 @@ graph LR
 | [`CLAUDE.md`](CLAUDE.md) + [`rules/`](rules) | 常時有効なエンジニアリングルール、文体、ハルシネーション対策、検証ゲート | すべての会話 |
 | [`standards/`](standards) + [`rules/index.yml`](rules/index.yml) | トリガーキーワードで読み込まれる専門分野の知識 | タスクが必要とするとき |
 | [`hooks/`](hooks) | 破壊的なコマンド、シークレット、禁止パターンを実行時にブロック | すべてのツール呼び出しの前 |
-| [`skills/`](skills) | ship、review、plan、auditなど、手順が文書化された複数ステップのワークフロー | ユーザーが`/<name>`を呼び出したとき |
+| [`skills/`](skills) | deliver、review、plan、auditなど、手順が文書化された複数ステップのワークフロー | ユーザーが`/<name>`を呼び出したとき |
 | [`agents/`](agents) | 特定のレビュー作業に特化したサブエージェント | 明示的に委任されたとき |
 | [`checklists/`](checklists) | コード、インフラ、プロセスを対象とする920項目のレビューチェックリスト | レビュー中に必要に応じて |
 
@@ -142,7 +142,7 @@ graph LR
 
 | スキル | 内容 |
 |:------|:-------------|
-| [`/ship`](skills/ship/SKILL.md) | デリバリーパイプライン。コミット、PR、リリース、CIのチェック、ワークツリー |
+| [`/deliver`](skills/deliver/SKILL.md) | デリバリーパイプライン。コミット、PR、リリース、CIのチェック、ワークツリー |
 | [`/review`](skills/review/SKILL.md) | 3段階のコードレビュー、QA分析、ビジュアル監査 |
 | [`/respond`](skills/respond/SKILL.md) | 届いたレビューコメントへの対応。分類、検証、返信の下書き、ローカルでの確認、投稿、解決、CIの監視 |
 | [`/assessment`](skills/assessment/SKILL.md) | アーキテクチャの完全性の監査です。欠けているパターン、仕込まれた欠陥、際立たせられる機会を見つけます。[`tools/slop-scan.py`](tools/slop-scan.py)でAIの冗長な文章を評価し、削除で取り除きます。このツールは`ai-slop-blocker`の検出器をすべてのMarkdownファイルとコミット範囲に適用します。`/respond`が読み込める機械可読の指摘表を出力します。標準のブロックと異なるREADMEのバッジも指摘します |
@@ -380,15 +380,15 @@ graph LR
 
 | シナリオ | 最初に使うもの |
 |:---------|:-----------|
-| 「コミットしてプッシュしたい」 | `/ship commit --push` |
-| 「PRを開きたい」 | `/ship pr` |
-| 「タグ付きのリリースを作りたい」 | `/ship release` |
-| 「コードを出荷できる状態か知りたい」 | `/review --local`の後に`/ship` |
-| 「CIが失敗している」 | `/ship checks` |
-| 「CIが通るまで見守り、AIボットのスレッドに対応したい」 | `/ship commit --pipeline` |
+| 「コミットしてプッシュしたい」 | `/deliver commit --push` |
+| 「PRを開きたい」 | `/deliver pr` |
+| 「タグ付きのリリースを作りたい」 | `/deliver release` |
+| 「コードを出荷できる状態か知りたい」 | `/review --local`の後に`/deliver` |
+| 「CIが失敗している」 | `/deliver checks` |
+| 「CIが通るまで見守り、AIボットのスレッドに対応したい」 | `/deliver commit --pipeline` |
 | 「承認後にPRを取り込みたい」 | `/deploy land` |
 | 「カナリアデプロイと監視」 | `/deploy canary` |
-| 「ブランチをまたいで並行作業したい」 | `/ship worktree init` |
+| 「ブランチをまたいで並行作業したい」 | `/deliver worktree init` |
 
 #### デバッグとインシデント対応
 
@@ -447,7 +447,7 @@ graph LR
 |:----------|:-------|:--------|
 | `/review`と`/assessment` | 差分レベルの指摘は`/review`、システム全体の監査は`/assessment` | `/review`は書かれたもののバグを捕まえ、`/assessment`はあるべきなのにないパターンを見つけます |
 | `/review`と`/audit` | セキュリティ重視なら`/audit`、全般的な品質なら`/review` | `/audit`はSTRIDE、依存関係のスキャン、シークレットの検出を行い、`/review`は71カテゴリのチェックリストを適用します |
-| `/respond`と`/ship --pipeline` | 人とAIボットのスレッドに付き添って対応するなら`/respond`（既定でボットも含み、`--humans-only`で除外）、無人でAIボットのスレッドを処理するなら`/ship --pipeline` | `RESPOND_DRIVES_PIPELINE=1`を設定すると、ボットのループを`/respond`に任せ、両方の流れで用語を統一できます |
+| `/respond`と`/deliver --pipeline` | 人とAIボットのスレッドに付き添って対応するなら`/respond`（既定でボットも含み、`--humans-only`で除外）、無人でAIボットのスレッドを処理するなら`/deliver --pipeline` | `RESPOND_DRIVES_PIPELINE=1`を設定すると、ボットのループを`/respond`に任せ、両方の流れで用語を統一できます |
 | `/investigate`と`/profile` | 正しさなら`/investigate`、パフォーマンスなら`/profile` | `/investigate`は失敗する理由をデバッグし、`/profile`は動いているコードのボトルネックを見つけます |
 | `/refactor`と`/migrate` | 内部の再構成なら`/refactor`、フレームワークやバージョンの変更なら`/migrate` | `/refactor`は自分のコードの振る舞いを保ち、`/migrate`は上流の公式のアップグレード手順に従います |
 | `/explain`と`/onboard` | 1つのファイルや関数なら`/explain`、プロジェクト全体なら`/onboard` | `/explain`はMermaidでデータの流れをたどり、`/onboard`はアーキテクチャの地図を含む「start here」ガイドを作ります |

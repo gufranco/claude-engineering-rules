@@ -9,11 +9,11 @@ sensitive: true
 
 ## Overview
 
-Post-merge deployment and monitoring skill. Picks up where `/ship` leaves off: merging the PR, verifying the deployment succeeds, and monitoring production health afterward.
+Post-merge deployment and monitoring skill. Picks up where `/deliver` leaves off: merging the PR, verifying the deployment succeeds, and monitoring production health afterward.
 
 ## When to Use
 
-Run `land` once `/ship pr` produced a green, approved PR, and `canary` right after a deploy lands, whether this session merged it or not.
+Run `land` once `/deliver pr` produced a green, approved PR, and `canary` right after a deploy lands, whether this session merged it or not.
 
 ### Subcommand Routing
 
@@ -39,7 +39,7 @@ Merge a PR, wait for the deployment pipeline, and verify production health.
 
 ### When to use
 
-- After `/ship pr` created a PR and CI is green.
+- After `/deliver pr` created a PR and CI is green.
 - When a PR is approved and ready to merge.
 
 ### Arguments
@@ -221,7 +221,7 @@ Monitor a recently deployed change for errors, performance regressions, and unex
 
 ## Related skills
 
-- `/ship pr` -- Create the PR that this skill merges.
-- `/ship checks` -- Diagnose CI failures before merging.
+- `/deliver pr` -- Create the PR that this skill merges.
+- `/deliver checks` -- Diagnose CI failures before merging.
 - `/incident` -- Document the incident if the deploy causes problems.
 - `/investigate` -- Debug issues found during canary monitoring.

@@ -63,7 +63,7 @@ def test_allows_a_search_whose_quoted_pattern_names_a_publishing_command(
     payload = tool_use(
         "Bash",
         {
-            "command": "grep -n 'gh pr create' skills/ship/SKILL.md "
+            "command": "grep -n 'gh pr create' skills/deliver/SKILL.md "
             "specs/current/pr-comments/spec.md"
         },
     )

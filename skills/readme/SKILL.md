@@ -897,6 +897,6 @@ Capture before the upgrade: baseline star count, weekly view count, clone count.
 
 ## Related skills
 
-- `/ship commit` - Commit the README changes.
-- `/ship pr` - Create a PR with the README update.
+- `/deliver commit` - Commit the README changes.
+- `/deliver pr` - Create a PR with the README update.
 - `/assessment` - Audit the implementation for completeness before documenting it.

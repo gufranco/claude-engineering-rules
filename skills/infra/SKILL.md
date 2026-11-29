@@ -194,5 +194,5 @@ Volumes: named Docker volumes + bind mounts to `~/Docker/<Service>/`. Ports boun
 ## Related skills
 
 - `/test` -- Run tests after migrations.
-- `/ship` -- Commit infrastructure changes.
+- `/deliver` -- Commit infrastructure changes.
 - `/audit docker` -- Dockerfile security checks.
