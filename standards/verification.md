@@ -144,6 +144,19 @@ When presenting verification findings or review results, assign a confidence sco
 
 A low-confidence finding that turns out to be real is a calibration learning. Track these to improve scoring accuracy.
 
+## Constants From Standards and Hardware Documents
+
+A number taken from a broadcast standard, a datasheet, a chip manual or a hardware reference is a claim about that document. It is verified only by reading the document itself in this session.
+
+- Primary sources: the standard or recommendation itself, such as an ITU-R Recommendation or a CFR section; the manufacturer's datasheet; for hardware with no public manufacturer document, the community reference built from measurements, such as the nesdev wiki or psx-spx, named as such.
+- Never confirmation: an encyclopedia article, a forum post, a search snippet, a model summary of a page, or a subagent's CONFIRMED. These may point to the primary source; they never stand in for it. A subagent that could not open the primary source reports NOT VERIFIED, never a verdict from a fallback.
+- A PDF that comes back as binary is extracted locally, `pdftotext -layout`, before it is called unreadable. A layout that leaves a cell ambiguous is checked against the rendered page.
+- Quote the exact text with its table, item, or section, next to the constant in the project's reference document. Code carries the constant under a name; the reference document carries the source.
+- A tolerance or a mask, such as `< 2 dB at 0.4 MHz, >= 6 dB at 0.6 MHz`, is a set of points. Implement the filter or value so that every point holds, and test each point. A single figure picked from inside the mask is documented as a choice with the rule that picked it.
+- A primary source that contradicts itself, such as a printed value that disagrees with the formula beside it, is reported with both quotes and resolved by the formula or a second primary source, never silently.
+- A value no primary source states, such as a convention or a derived ratio, is labelled derived, with its derivation, or unverified, with the check that would settle it.
+- Change no code on an unverified value. Report a partial check as partial: list what was confirmed, against which document, and what was not.
+
 ## Read Everything In Scope
 
 When a task asks to read, analyze, compare, or audit something, read every file in scope in full before reporting. Do this on the first pass, without waiting to be asked. A verdict built from grep hits, excerpts, or the first 40 lines of a file is a guess. Say "absent" only after reading the whole file it should be in.
