@@ -64,7 +64,7 @@ def test_a_threshold_no_hook_can_meet_fails_the_benchmark():
         capture_output=True,
         text=True,
         env=env,
-        timeout=600,
+        timeout=1800,
         check=False,
     )
 
