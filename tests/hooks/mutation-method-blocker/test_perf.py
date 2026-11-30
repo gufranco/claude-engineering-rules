@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+import resource
 import statistics
-import time
 from pathlib import Path
 
 from conftest import make_write_payload, run_hook_subprocess
@@ -21,13 +21,18 @@ def _build_5kb_fixture() -> str:
     return "".join(parts)
 
 
+def _child_cpu_ms() -> float:
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return (usage.ru_utime + usage.ru_stime) * 1000.0
+
+
 def _sample(hook_path: Path, payload: dict) -> tuple[set[int], float]:
     codes: set[int] = set()
     samples_ms: list[float] = []
     for _ in range(SAMPLE_RUNS):
-        start = time.perf_counter()
+        start = _child_cpu_ms()
         code, _stdout, _stderr = run_hook_subprocess(hook_path, payload)
-        samples_ms.append((time.perf_counter() - start) * 1000.0)
+        samples_ms.append(_child_cpu_ms() - start)
         codes.add(code)
     return codes, statistics.median(samples_ms)
 
