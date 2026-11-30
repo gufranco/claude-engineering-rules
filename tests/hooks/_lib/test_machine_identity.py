@@ -294,6 +294,26 @@ def test_a_missing_dictionary_keeps_coined_names(home, faker, monkeypatch, tmp_p
     assert area in _tokens(found, Kind.WORKSPACE)
 
 
+def test_a_folder_named_by_a_dictionary_word_is_not_an_identifier(
+    home, faker, monkeypatch, tmp_path
+):
+    # Arrange
+    import _lib.machine_identity as identity
+
+    area, word = _coined(faker), faker.lexify("Xw??lun").capitalize()
+    words = tmp_path / "words"
+    words.write_text(f"{word.lower()}\n{word}\n", encoding="utf-8")
+    repo = home / area / word / "project"
+    repo.mkdir(parents=True)
+    monkeypatch.setattr(identity, "DICTIONARY", words)
+
+    # Act
+    found = discover(home, repo)
+
+    # Assert
+    assert word not in _tokens(found, Kind.WORKSPACE)
+
+
 def test_ancestors_that_do_not_exist_list_no_siblings(home, faker) -> None:
     # Arrange
     outer, inner = _coined(faker), _coined(faker)
