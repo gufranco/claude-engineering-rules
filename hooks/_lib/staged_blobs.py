@@ -103,7 +103,7 @@ def _git(directory: str, *args: str, stdin: bytes = b"") -> bytes:
     return completed.stdout
 
 
-def _repository_root(directory: str) -> str | None:
+def repository_root(directory: str) -> str | None:
     if not os.path.isdir(directory):
         return None
     try:
@@ -228,7 +228,7 @@ def _without_merged_copies(
 
 
 def staged_documents(request: CommitRequest) -> list[StagedDocument]:
-    root = _repository_root(request.directory)
+    root = repository_root(request.directory)
     if root is None:
         return []
     return _without_merged_copies(root, _scanned_documents(root, request))

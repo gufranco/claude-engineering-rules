@@ -41,8 +41,24 @@ FORMATTER_CONFIGS = {
         "prettier.config.cjs",
         "prettier.config.mjs",
     ),
-    "shfmt": (".editorconfig",),
+    "python": ("ruff.toml", ".ruff.toml"),
+    "shfmt": (),
     "rubocop": (".rubocop.yml",),
+}
+MANIFEST_MENTIONS = {
+    "prettier": ("package.json", re.compile(r'"prettier"')),
+    "python": (
+        "pyproject.toml",
+        re.compile(r"""\[tool\.(?:ruff|black)\b|["'](?:ruff|black)\b"""),
+    ),
+    "shfmt": (
+        ".editorconfig",
+        re.compile(
+            r"^\s*\[[^\]]*\b(?:sh|bash|zsh)\b|^\s*(?:shell_variant|binary_next_line"
+            r"|switch_case_indent|space_redirects|keep_padding|function_next_line)\b",
+            re.MULTILINE,
+        ),
+    ),
 }
 TSC_TIMEOUT_SECONDS = 60
 FORMATTER_TIMEOUT_SECONDS = 60
@@ -98,9 +114,12 @@ def _claim(batch: Path) -> list[str]:
         claimed.unlink(missing_ok=True)
 
 
-def _package_names_prettier(directory: Path) -> bool:
-    package = directory / "package.json"
-    return package.is_file() and '"prettier"' in package.read_text(encoding="utf-8")
+def _manifest_configures(tool: str, directory: Path) -> bool:
+    name, mention = MANIFEST_MENTIONS.get(tool, ("", None))
+    manifest = directory / name
+    if mention is None or not manifest.is_file():
+        return False
+    return mention.search(manifest.read_text(encoding="utf-8")) is not None
 
 
 def configured(tool: str, path: Path) -> bool:
@@ -109,7 +128,7 @@ def configured(tool: str, path: Path) -> bool:
         return True
     return any(
         any((directory / marker).is_file() for marker in markers)
-        or (tool == "prettier" and _package_names_prettier(directory))
+        or _manifest_configures(tool, directory)
         for directory in walk_up(path.parent, limit=CONFIG_SEARCH_LIMIT)
     )
 

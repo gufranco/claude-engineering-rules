@@ -280,3 +280,23 @@ def test_blocks_input_it_cannot_read(raw, hooks_dir):
     # Assert
     assert proc.returncode == 2
     assert "could not read its input" in proc.stderr
+
+
+@pytest.mark.parametrize(("project", "code"), [("board", 0), ("elsewhere", 2)])
+def test_a_waiver_for_one_checkout_does_not_reach_the_same_path_in_another(
+    tool_use, run_hook, tmp_path, project, code
+):
+    # Arrange
+    waivers = tmp_path / "waivers.txt"
+    waivers.write_text("*/board/*/src/*.c\n", encoding="utf-8")
+    folder = tmp_path / project
+    folder.mkdir()
+    repo = new_git_repo(folder)
+    repo.stage("src/link.c", "/* sampled on the falling edge */\nint x;\n")
+    payload = commit_payload(tool_use, repo)
+
+    # Act
+    result = run_hook(HOOK, payload, env={"COMMENT_BLOCKER_WAIVERS": str(waivers)})
+
+    # Assert
+    assert result.code == code

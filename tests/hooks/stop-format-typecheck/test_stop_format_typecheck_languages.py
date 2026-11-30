@@ -31,6 +31,7 @@ def test_calls_prettier_once_for_js_files(tmp_path: Path) -> None:
 
 def test_python_uses_ruff_when_black_missing(tmp_path: Path) -> None:
     # Arrange
+    (tmp_path / "ruff.toml").write_text("", encoding="utf-8")
     py = tmp_path / "f.py"
     py.write_text("x\n", encoding="utf-8")
     batch = tmp_path / "batch.txt"
@@ -52,6 +53,9 @@ def test_python_uses_ruff_when_black_missing(tmp_path: Path) -> None:
 
 def test_python_prefers_ruff_when_both_are_available(tmp_path: Path) -> None:
     # Arrange
+    (tmp_path / "pyproject.toml").write_text(
+        "[tool.black]\n[tool.ruff]\n", encoding="utf-8"
+    )
     py = tmp_path / "f.py"
     py.write_text("x\n", encoding="utf-8")
     batch = tmp_path / "batch.txt"
@@ -139,7 +143,9 @@ def test_ruby_files_invoke_rubocop(tmp_path: Path) -> None:
 
 def test_shell_files_invoke_shfmt(tmp_path: Path) -> None:
     # Arrange
-    (tmp_path / ".editorconfig").write_text("", encoding="utf-8")
+    (tmp_path / ".editorconfig").write_text(
+        "[*.{sh,bash}]\nindent_size = 2\n", encoding="utf-8"
+    )
     target = tmp_path / "x.sh"
     target.write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
     batch = tmp_path / "batch.txt"
@@ -160,7 +166,13 @@ def test_shell_files_invoke_shfmt(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("tool", "name"), [("prettier", "notes.md"), ("shfmt", "run.sh")]
+    ("tool", "name"),
+    [
+        ("prettier", "notes.md"),
+        ("shfmt", "run.sh"),
+        ("ruff", "run.py"),
+        ("black", "run.py"),
+    ],
 )
 def test_a_formatter_the_project_does_not_configure_is_not_run(
     tmp_path: Path, tool: str, name: str
@@ -182,8 +194,62 @@ def test_a_formatter_the_project_does_not_configure_is_not_run(
     assert (result.returncode, log.exists()) == (0, False)
 
 
+def test_an_editorconfig_that_names_no_shell_file_leaves_scripts_alone(
+    tmp_path: Path,
+) -> None:
+    # Arrange
+    (tmp_path / ".editorconfig").write_text(
+        "[*]\nend_of_line = lf\n\n[*.{c,h,v}]\nindent_size = 2\n", encoding="utf-8"
+    )
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "truffle"\n', encoding="utf-8"
+    )
+    names = ("run.sh", "run.py")
+    for name in names:
+        (tmp_path / name).write_text("x\n", encoding="utf-8")
+    batch = tmp_path / "batch.txt"
+    batch.write_text("".join(f"{tmp_path / name}\n" for name in names))
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "calls.json"
+    _make_recording_stub(bin_dir, "shfmt", log)
+    _make_recording_stub(bin_dir, "ruff", log)
+
+    # Act
+    result = _run(batch, bin_dir=bin_dir)
+
+    # Assert
+    assert (result.returncode, log.exists()) == (0, False)
+
+
+def test_a_shfmt_key_enables_shfmt(tmp_path: Path) -> None:
+    # Arrange
+    (tmp_path / ".editorconfig").write_text(
+        "[*]\nswitch_case_indent = true\n", encoding="utf-8"
+    )
+    target = tmp_path / "run.sh"
+    target.write_text("x\n", encoding="utf-8")
+    batch = tmp_path / "batch.txt"
+    batch.write_text(f"{target}\n", encoding="utf-8")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "calls.json"
+    _make_recording_stub(bin_dir, "shfmt", log)
+
+    # Act
+    _run(batch, bin_dir=bin_dir)
+
+    # Assert
+    assert json.loads(log.read_text()) == [
+        {"tool": "shfmt", "args": ["-w", str(target)]}
+    ]
+
+
 def test_python_falls_back_to_black_when_ruff_is_missing(tmp_path: Path) -> None:
     # Arrange
+    (tmp_path / "pyproject.toml").write_text(
+        '[dependency-groups]\ndev = ["ruff==0.17.2"]\n', encoding="utf-8"
+    )
     py = tmp_path / "f.py"
     py.write_text("x\n", encoding="utf-8")
     batch = tmp_path / "batch.txt"

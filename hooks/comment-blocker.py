@@ -20,6 +20,7 @@ from _lib.hook_profile import should_run  # noqa: E402
 from _lib.staged_blobs import (  # noqa: E402
     StagedScanError,
     commit_request,
+    repository_root,
     staged_documents,
 )
 
@@ -73,8 +74,16 @@ def waived_patterns() -> tuple[str, ...]:
     return tuple(line for line in stripped if line and not line.startswith("#"))
 
 
-def change_findings(path: str, before: str, after: str, label: str) -> list[str]:
-    if any(fnmatch(path, pattern) for pattern in waived_patterns()):
+def is_waived(path: str, root: str) -> bool:
+    names = (path, os.path.join(root, path))
+    patterns = waived_patterns()
+    return any(fnmatch(name, pattern) for name in names for pattern in patterns)
+
+
+def change_findings(
+    path: str, before: str, after: str, label: str, root: str = ""
+) -> list[str]:
+    if is_waived(path, root):
         return []
     after_view = document_view(path, after)
     if after_view is None:
@@ -108,11 +117,12 @@ def commit_findings(tool_input: Mapping[str, object], cwd: str) -> list[str]:
     request = commit_request(command, cwd)
     if request is None:
         return []
+    root = repository_root(request.directory) or ""
     return [
         finding
         for document in staged_documents(request)
         for finding in change_findings(
-            document.path, document.before, document.after, STAGED_LABEL
+            document.path, document.before, document.after, STAGED_LABEL, root
         )
     ]
 
