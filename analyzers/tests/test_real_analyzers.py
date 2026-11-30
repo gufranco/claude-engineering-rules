@@ -22,6 +22,41 @@ FIXTURES: dict[str, tuple[str, str]] = {
             "struct S { int v; int get() { return v; } };\n"
         ),
     ),
+    "c-bugs": (
+        "a.c",
+        (
+            "#include <assert.h>\n"
+            "#include <stdint.h>\n"
+            "#include <stdio.h>\n"
+            "#include <stdlib.h>\n"
+            "#include <string.h>\n"
+            "#define SQUARE(x) ((x) * (x))\n"
+            "int *escape(void) { int local = 1; int *p = &local; return p; }\n"
+            "void asserts(int i) { assert(i++ == 1); }\n"
+            "long widen(int a, int b) { return a * b; }\n"
+            "long cast(int a) { return (long)(a * 1000); }\n"
+            "void forever(void) { int i = 0; while (i < 10) { } }\n"
+            "double ratio(int a, int b) { double r = a / b; return r; }\n"
+            "int repeat(int i) { return SQUARE(i++); }\n"
+            "char *copy(const char *s) { char *d = malloc(strlen(s));"
+            " memcpy(d, s, strlen(s)); return d; }\n"
+            "int promote(signed char c) { int v = c; return v; }\n"
+            "size_t size(const char *p) { return sizeof(p) / sizeof(p[0]) + sizeof(sizeof(p)); }\n"
+            "void fill(int *p) { memset(p, '0', 4); }\n"
+            "struct buf { char *p; };\n"
+            "void grow(struct buf *b) { b->p = realloc(b->p, 10); }\n"
+            'void semi(int a) { if (a); a = 2; printf("%d", a); }\n'
+            'int compare(const char *a) { if (strcmp(a, "x")) return 1; return strcmp(a, "y") == 2; }\n'
+            "int loop(size_t n) { int c = 0; for (uint8_t i = 0; i < n; i++) c++; return c; }\n"
+            'void unused(const char *a) { strcmp(a, "x"); }\n'
+            "int divide(void) { int z = 0; return 5 / z; }\n"
+            "int null(void) { int *p = 0; return *p; }\n"
+            "int assigned(void) { int x; int y = x; return y; }\n"
+            'void dead(int a) { int b; b = a; b = 3; printf("%d", b); b = 4; }\n'
+            "int bound(void) { int a[2] = {0, 1}; int i = 5; return a[i]; }\n"
+            "void leak(void) { char *p = malloc(4); if (p) p[0] = 1; }\n"
+        ),
+    ),
     "go": (
         "a.go",
         (

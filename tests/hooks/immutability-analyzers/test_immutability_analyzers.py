@@ -295,3 +295,61 @@ def test_files_past_the_per_turn_cap_stay_queued(run_hook, workspace):
         "1 more edited files were not analyzed" in message["systemMessage"],
         queue.read_text(encoding="utf-8").splitlines(),
     ) == (True, [str(sources[-1].resolve())])
+
+
+VERILATOR_STUB = """#!/bin/sh
+for last; do :; done
+grep -n narrow "$last" | while IFS=: read -r number _; do
+  echo "%Warning-WIDTHTRUNC: $last:$number:9: expects 4 bits"
+done
+exit 0
+"""
+
+
+def _rtl_stub(workspace) -> None:
+    stub = Path(workspace["env"]["PATH"].split(os.pathsep)[0]) / "verilator"
+    stub.write_text(VERILATOR_STUB, encoding="utf-8")
+    stub.chmod(0o755)
+
+
+def test_a_new_rtl_warning_blocks_and_an_existing_one_does_not(run_hook, workspace):
+    # Arrange
+    _rtl_stub(workspace)
+    source = workspace["repo"] / "top.sv"
+    source.write_text("narrow\n", encoding="utf-8")
+    _git(workspace["repo"], "add", ".")
+    _git(workspace["repo"], "commit", "-q", "--no-gpg-sign", "-m", "x")
+    source.write_text("narrow\nnarrow\n", encoding="utf-8")
+    _record(run_hook, workspace["env"], source)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    body = json.loads(result.stdout)
+    assert body["decision"] == "block"
+    assert body["reason"].count("verilator WIDTHTRUNC") == 1
+    assert "top.sv:2 " in body["reason"]
+
+
+def test_negative_slack_is_reported_once_beside_its_baseline(run_hook, workspace):
+    # Arrange
+    _rtl_stub(workspace)
+    repo = workspace["repo"]
+    manifest = repo / "outflow" / "build-manifest.json"
+    manifest.parent.mkdir()
+    manifest.write_text('{"worst_timing_slack_ns": "-4.059"}', encoding="utf-8")
+    sources = [repo / "a.sv", repo / "b.sv"]
+    for source in sources:
+        source.write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", "-f", ".")
+    _git(repo, "commit", "-q", "--no-gpg-sign", "-m", "x")
+    for source in sources:
+        _record(run_hook, workspace["env"], source)
+
+    # Act
+    result = _stop(run_hook, workspace["env"])
+
+    # Assert
+    message = json.loads(result.stdout)["systemMessage"]
+    assert message.count("-4.059 ns, the last commit has -4.059 ns") == 1

@@ -19,15 +19,18 @@ from _lib.changed_lines import changed_lines  # noqa: E402
 from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 from _lib.hook_warning import emit_user_notice, emit_warning  # noqa: E402
 from _lib.hook_profile import should_run  # noqa: E402
+from _lib.rtl_lint import is_rtl, lint_findings, slack_findings  # noqa: E402
 from _lib.source_scope import in_scope  # noqa: E402
 
 HOOK_ID = "immutability-analyzers"
 ENV_DISABLE = "IMMUTABILITY_ANALYZERS_DISABLE"
 MAX_FILES_PER_STOP = 40
 HEADER = (
-    "Immutability analyzers found problems in files edited this turn. Fix every "
-    "blocking item, or add the tool's own suppression comment naming why. "
-    "See ~/.claude/standards/immutability.md, Enforcement."
+    "Analyzers found problems in files edited this turn. Fix every blocking item, "
+    "or add the tool's own suppression comment naming why. See "
+    "~/.claude/standards/immutability.md, Enforcement, for mutation rules, "
+    "~/.claude/standards/embedded-c.md for C bug checks and "
+    "~/.claude/standards/rtl-fpga.md for RTL."
 )
 
 
@@ -52,7 +55,7 @@ def _record(batch: AnalyzerBatch, payload: dict[str, object]) -> int:
     if (
         path is not None
         and path.is_file()
-        and analyzers_for(path)
+        and (analyzers_for(path) or is_rtl(path))
         and in_scope(str(path))
     ):
         batch.record(path)
@@ -101,10 +104,26 @@ def _review_file(path: Path) -> Review:
     return Review(blocking=tuple(blocking), advisory=tuple(advisory))
 
 
+def _review_rtl(path: Path) -> Review:
+    slacks = slack_findings(path)
+    return Review(
+        blocking=(*lint_findings(path), *(s.text for s in slacks if s.worse)),
+        advisory=tuple(s.text for s in slacks if not s.worse),
+    )
+
+
+def _review_any(path: Path) -> Review:
+    return _review_rtl(path) if is_rtl(path) else _review_file(path)
+
+
+def _unique(items: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(items))
+
+
 def _merge(reviews: list[Review]) -> Review:
     return Review(
-        blocking=tuple(item for review in reviews for item in review.blocking),
-        advisory=tuple(item for review in reviews for item in review.advisory),
+        blocking=_unique(tuple(i for review in reviews for i in review.blocking)),
+        advisory=_unique(tuple(i for review in reviews for i in review.advisory)),
     )
 
 
@@ -173,7 +192,7 @@ def _review(batch: AnalyzerBatch, payload: dict[str, object]) -> int:
     if not pending:
         return 0
     queued = pending[MAX_FILES_PER_STOP:]
-    review = _merge([_review_file(path) for path in pending[:MAX_FILES_PER_STOP]])
+    review = _merge([_review_any(path) for path in pending[:MAX_FILES_PER_STOP]])
     report = _report(review, len(queued))
     return _settle(batch, review, report, bool(payload.get("stop_hook_active")), queued)
 

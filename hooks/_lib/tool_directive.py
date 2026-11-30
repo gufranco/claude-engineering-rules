@@ -32,6 +32,15 @@ TOOL_DIRECTIVE = re.compile(
       | svelte-ignore \b
       | go: (?: build | generate | embed | linkname | noinline | nosplit ) \b
       | \+build \b
+      | verilator \s+ (?: lint_ | tracing_ | public | no_ | split_ | clock | inline_
+          | isolate_ | parallel_ | sformat \b | sc_ | tag \b | unroll_ | forceable
+          | hier_ | timing_ | coverage_on \b )
+      | verilog_lint: \s* waive
+      | verilog_format: \s* (?: off | on ) \b
+      | verilog_syntax: \s* \S
+      | (?: synthesis | synopsys | pragma ) \s+ (?: translate_ (?: off | on )
+          | full_case | parallel_case | syn_ \w+ | (?: off | on ) \s* $ )
+      | vsg_ (?: off | on ) \b
       | nolint \b
       | NOLINT (?: NEXTLINE | BEGIN | END ) \b
       | clang-format \s+ (?: off | on ) \b

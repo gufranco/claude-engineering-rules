@@ -1,0 +1,4 @@
+create_clock -period 37.037 -name clk_ref [get_ports clk_ref]
+create_clock -period 6.897 -name clk_pixel [get_ports clk_pixel]
+create_clock -period 18.519 -name clk_sys [get_ports clk_sys]
+set_clock_groups -exclusive -group {clk_ref} -group {clk_sys}

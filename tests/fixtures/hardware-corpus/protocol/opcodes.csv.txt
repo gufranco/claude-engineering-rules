@@ -1,0 +1,6 @@
+value,name,direction,payload,length_encoding,capability_bit
+0x10,SET_REGISTER,write,2,none,
+0x20,DRAW_ROW,write,n,n_minus_1,
+0x30,READ_STATUS,read,1,none,
+0x40,FLASH_READ,read,n,n,0
+0x50,RESET_TARGET,write,0,none,1

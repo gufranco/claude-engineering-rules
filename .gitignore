@@ -43,6 +43,7 @@ settings.local.json
 solo-repos.txt
 machine-identifiers.txt
 comment-waivers.txt
+hardware-profile.json
 
 # Caches
 cache/

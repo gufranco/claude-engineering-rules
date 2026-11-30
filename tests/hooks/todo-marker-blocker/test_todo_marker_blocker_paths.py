@@ -1,5 +1,6 @@
 from __future__ import annotations
-from _helpers.hook_assertions import assert_allowed
+import pytest
+from _helpers.hook_assertions import assert_allowed, assert_blocked
 from _todo_marker_blocker_helpers import HOOK
 
 
@@ -221,3 +222,18 @@ def test_allows_marker_in_vendor(tool_use, run_hook):
 
     # Assert
     assert_allowed(result)
+
+
+@pytest.mark.parametrize("suffix", ["v", "sv", "vh", "svh", "vhd", "vhdl"])
+def test_blocks_an_unfinished_work_marker_in_hdl(tool_use, run_hook, suffix):
+    # Arrange
+    payload = tool_use(
+        "Write",
+        {"file_path": f"/repo/rtl/a.{suffix}", "content": "// TODO: reset\n"},
+    )
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "TODO")

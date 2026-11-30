@@ -65,7 +65,7 @@ Skills marked `disable-model-invocation: true` are hand-fired. They are missing 
 
 ## Core Principles
 
-Full checklist: [`checklists/checklist.md`](checklists/checklist.md), 71 categories. Full text of this section and the next four: [`standards/confidence-and-evidence.md`](standards/confidence-and-evidence.md).
+Full checklist: [`checklists/checklist.md`](checklists/checklist.md), 76 categories. Full text of this section and the next four: [`standards/confidence-and-evidence.md`](standards/confidence-and-evidence.md).
 
 - **Verify.** Read actual code. Never assume paths, signatures, or APIs.
 - **No secrets.** Never log, commit, expose, or read a secret into the conversation. Env vars, documented in `.env.example`.
@@ -144,7 +144,7 @@ Non-trivial work: clarify, plan, state quality trade-offs up front, decompose, t
 
 A gate that was not run failed. Full text: [`standards/completion-gates.md`](standards/completion-gates.md).
 
-1. **Self-review loop, required.** Read the full diff and every modified function; apply all 71 checklist categories; state findings per file; fix and re-read until clean.
+1. **Self-review loop, required.** Read the full diff and every modified function; apply all 76 checklist categories; state findings per file; fix and re-read until clean.
 2. Formatter, 3. full test suite, 4. linter with zero warnings, 5. clean build. Show output of each.
 6. **Render visible changes** in a real engine, or state which checks were skipped.
 7. Any fix from steps 3 to 6 returns to step 1.

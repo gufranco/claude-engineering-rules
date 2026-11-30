@@ -202,6 +202,17 @@ When reuse is the right choice and the licence allows it:
 
 Format and REUSE details: [`licensing.md`](licensing.md), section Copied Third-Party Code.
 
+### Forked Submodule Files
+
+A file copied out of a submodule and changed in the host repository is a derived work that an update silently misses.
+
+- It carries the original notice and a notice of change, as its licence requires, or lives in the submodule's own fork.
+- Its record names the upstream repository, the 40-character base commit, the upstream path, and the delta in one line per change. A test checks the commit's length and that the commit resolves.
+- Every submodule update compares the new upstream file with the base and merges the difference, or states why not.
+- Files under different licences combined into one binary or bitstream need a compatibility check before anything is published. GPL-2.0-only and GPL-3.0 text do not combine, and a published bitstream carries the source obligations of what it was synthesized from. The owner decides with counsel; the agent reports the combination and stops.
+- A source directory with no licence and no recorded origin is never described as owned by the project.
+- A boot program, a firmware or a font committed as hex or memory text is the same work as its binary. [`hooks/user-supplied-artifact-guard.py`](../hooks/user-supplied-artifact-guard.py) decodes such files and blocks one that carries a copyright notice.
+
 ## Source Records
 
 Every project that consulted outside material keeps one document answering where each part came from:

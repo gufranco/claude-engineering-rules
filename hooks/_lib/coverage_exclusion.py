@@ -19,6 +19,9 @@ INLINE_EXCLUSION = re.compile(
     r"|#\[\s*coverage\s*\(\s*off\s*\)\s*\]"
     r"|\[\s*(?:assembly:\s*)?ExcludeFromCodeCoverage\b"
     r"|@codeCoverageIgnore\b"
+    r"|\bverilator\s+coverage_(?:block_)?off\b"
+    r"|\bpragma\s+coverage\s+off\b"
+    r"|\bGCOVR?_EXCL_(?:LINE|START|STOP|BR_LINE|BR_START|BR_STOP)\b"
     r"|\bLCOV_EXCL_(?:LINE|START|STOP|BR_LINE|BR_START|BR_STOP)\b"
     r"|:nocov:",
     re.IGNORECASE,

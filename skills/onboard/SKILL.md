@@ -75,6 +75,8 @@ Read the manifest file to determine language, framework, and runtime version. Ch
 - Package manager
 - Runtime constraints
 
+In a hardware repository also record the board revisions, the pinned SDK and FPGA tool versions, which commands reach a board, which files invalidate a committed build image, and which publish a release. Name the standards that apply, and run no command that reaches a board.
+
 ### Step 2: Map directory structure
 
 Run `ls` on the project root and each top-level directory. Classify each directory by purpose:
@@ -100,6 +102,7 @@ Find the files where execution begins:
 - Route definitions: search for router setup, controller decorators, API route files
 - CLI entry points: `bin` field in package.json, files with shebang lines
 - Worker or job entry points: queue consumers, cron handlers
+- Firmware and FPGA: `app_main`, the boot and update path to the point an image is confirmed, the top module, the clock and reset tree, the pin and constraint files, the build image and its manifest, and the table of opcodes both sides share
 
 ### Step 4: Read configuration
 

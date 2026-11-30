@@ -1,0 +1,9 @@
+# Link protocol
+
+| Opcode | Name | Payload |
+|---|---|---|
+| 0x10 | Set register | address, value |
+| 0x20 | Draw row | length, then that many pixels |
+| 0x30 | Read status | one byte; bit 0 is flash, bit 1 is target reset, other bits reserved |
+| 0x40 | Flash read | length, then data |
+| 0x51 | Reset target | none |

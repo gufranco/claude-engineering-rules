@@ -481,8 +481,43 @@ on_demand:
 
   hardware-fidelity:
     path: standards/hardware-fidelity.md
-    description: "Modelling real silicon. Four-rung authority ladder placing manufacturer documentation above every implementation, making an emulator or an FPGA core or a wiki rung 3 at best and rung 4 for any fact the manufacturer printed. Requires finding and reading the datasheet, pinning its figures as a machine-checkable artifact carrying the verbatim quote per fact, marking unverified parts unverified rather than adopting a secondary value, separating an inference from a printed fact, and measuring the artefact when it is in hand. Defines what a cycle-accuracy claim must state, namely clocks per instruction from the document, whose clock rate it is, and what is not deterministic. Never start memory or registers clean. Where a program is masked into the part, run the program rather than describing it, and never invent the inputs. Evidence discipline, artifact identity, gates including machine independence and oldest-runtime, and the SNES family conventions."
-    triggers: [snes, "super nintendo", "super famicom", nes, famicom, emulator, emulation, silicon, datasheet, "data sheet", firmware, microcode, coprocessor, dsp, upd7725, upd77c25, upd96050, "cycle accurate", "cycle accuracy", "clocks per instruction", cartridge, rom, romset, "no-intro", redump, bios, mapper, "sound chip", opcode, instruction, "instruction set", "conformance corpus", oracle, "hardware fidelity", "real hardware", fpga, mame, bsnes, higan, ares, snes9x]
+    description: "Modelling real silicon. Four-rung authority ladder placing manufacturer documentation above every implementation, making an emulator or an FPGA core or a wiki rung 3 at best and rung 4 for any fact the manufacturer printed. Requires finding and reading the datasheet, pinning its figures as a machine-checkable artifact carrying the verbatim quote per fact, marking unverified parts unverified rather than adopting a secondary value, separating an inference from a printed fact, and measuring the artefact when it is in hand. Defines what a cycle-accuracy claim must state, namely clocks per instruction from the document, whose clock rate it is, and what is not deterministic. Never start memory or registers clean. Where a program is masked into the part, run the program rather than describing it, and never invent the inputs. When an FPGA core is the product, the claim is made on the shipped bitstream, each delta from upstream has a reason, and compatibility is reported per title and board. Evidence discipline, artifact identity, gates including machine independence and oldest-runtime, and conventions that bind only the SNES Python family."
+    triggers: [snes, "mega drive", genesis, 32x, "sega cd", "master system", sh2, "sh-2", 68000, m68k, z80, vdp, ym2612, "fpga core", "super nintendo", "super famicom", nes, famicom, emulator, emulation, silicon, datasheet, "data sheet", firmware, microcode, coprocessor, dsp, upd7725, upd77c25, upd96050, "cycle accurate", "cycle accuracy", "clocks per instruction", cartridge, rom, romset, "no-intro", redump, bios, mapper, "sound chip", opcode, instruction, "instruction set", "conformance corpus", oracle, "hardware fidelity", "real hardware", fpga, mame, bsnes, higan, ares, snes9x]
+  bench-evidence:
+    path: standards/bench-evidence.md
+    description: "What a claim about physical hardware needs. The operator gate before any command that reaches a board, three separate claims for simulated, programmed and verified at run time, the record fields that name board, revision, source, artifact digest, tool, command, conditions, repetitions and operator, what a single result covers and does not, how many attempts an intermittent fault needs, and how a cause is checked against extracted nets before it enters an erratum"
+    triggers: [bench, "lab record", "real board", "hardware test", "hardware run", flash the board, "program the fpga", esptool, openfpgaloader, "serial capture", oscilloscope, "logic analyzer", erratum, errata, bodge, "board revision", "power cycle", "cold boot", "verified on hardware", programmer, "operator acknowledgement"]
+
+  embedded-c:
+    path: standards/embedded-c.md
+    description: "C for microcontrollers, with each language rule tied to its C11 clause. Integer promotion, overflow, shifts and wrap-safe bounds, alignment and aliasing, struct padding, lifetimes of task arguments and DMA buffers, volatile versus atomics, bounded waits, retries and boot loops, watchdog and stack measurement, interrupt handlers, status returns that decide the user message, and a host-testable core"
+    triggers: [embedded, "embedded c", microcontroller, mcu, firmware, bare metal, rtos, freertos, "interrupt handler", isr, dma, watchdog, "stack overflow", volatile, "integer overflow", "undefined behavior", misra, "host test", asan, ubsan]
+
+  esp-idf:
+    path: standards/esp-idf.md
+    description: "ESP-IDF rules, each with the file and section of the 5.3.1 documentation or header it comes from. esp_err_t discipline, tasks and cores, spinlocks, watchdogs, interrupt allocation and IRAM safety, DMA buffers, NVS commits and migrations, Wi-Fi thresholds and reconnects, partition layout, padded signed image size, OTA confirmation and rollback, and signed updates without hardware Secure Boot"
+    triggers: [esp32, "esp-idf", esp_idf, idf.py, sdkconfig, esp_err_t, nvs, ota, "partition table", rollback, "secure boot", espressif, portmux, esp_wifi, "task watchdog"]
+
+  rtl-fpga:
+    path: standards/rtl-fpga.md
+    description: "RTL and FPGA design, each vendor rule tied to its Efinity, T120, AXI or I2C document section. Clock constraints derived from programmed PLLs, clock groups, synchronizers, reset reach and release, latches, inference, initial values and undefined memory, open inputs, handshakes and timeouts, pads and contention, speed grade, build identity, forked files, setup and hold baselines, and self-checking simulation"
+    triggers: [fpga, rtl, verilog, systemverilog, vhdl, hdl, ".sv", sdc, "timing closure", slack, "clock domain", cdc, metastability, synchronizer, pll, bitstream, efinity, efinix, trion, vivado, quartus, yosys, verilator, icarus, testbench, synthesis, "block ram", axi, upscaler]
+
+  hw-sw-protocol:
+    path: standards/hw-sw-protocol.md
+    description: "Protocols between firmware, programmable logic and host tools. One machine-readable table of opcodes checked against C, RTL and the document by a test that was seen to fail, length encodings, checksum coverage, capability gating, both compatibility directions, repeated capability reads, parked parsers, address bounds in the driver, read-back, and host tools that exit non-zero on an unconfirmed completion"
+    triggers: [opcode, "wire protocol", "spi protocol", "uart protocol", "register map", "capability bit", handshake, crc, "frame format", "memory map", "fpga spi", "command byte", "protocol parity"]
+
+  firmware-update-safety:
+    path: standards/firmware-update-safety.md
+    description: "Safe replacement of code on a device. A power-loss matrix with the only good copy named at every step, journal before destructive step, erase after a failed verify, exits for every crash state, artifact identity from committed pins and read back from the device, channels that never move to an older version, signing versus enforcement, confirmation after a health check that can fail, padded size budget, and reporting only confirmed completions"
+    triggers: ["firmware update", ota, "over the air", rollback, bootloader, "power loss", "torn write", "flash erase", journal, "rescue image", "update channel", "signed image", "signing key", downgrade, "build id", "stale artifact"]
+
+  embedded-testing:
+    path: standards/embedded-testing.md
+    description: "How the testing rules apply to firmware and RTL. 100 percent for host-testable C under AddressSanitizer and UndefinedBehaviorSanitizer, adapters with no decision plus a fake or a bench record, line, toggle and protocol coverage for RTL, a recorded baseline that never drops, Arrange Act Assert in C, fakes that reject what the device rejects, flow tests that never set internal state, literal expected values at pins, and negative tests that prove their cause"
+    triggers: ["firmware test", "embedded test", "host test", "c unit test", cmocka, unity, ceedling, asan, ubsan, sanitizer, testbench, cocotb, "toggle coverage", "protocol coverage", "flash fake", "hardware fake", "rtl test", "hdl test"]
+
   concurrency:
     path: standards/concurrency.md
     description: Race taxonomy (TOCTOU, lost update, write skew, phantom, double submit, duplicate delivery, interleaved multi-step mutation, cache stampede, stale writer, async reentrancy, filesystem races), isolation-level anomaly matrix, the correctness ladder from database constraint to in-process mutex, single-flight, bounded fan-out, per-language concurrency models, deterministic race tests, and the metrics that expose a race in production

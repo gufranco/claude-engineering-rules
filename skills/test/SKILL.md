@@ -48,6 +48,19 @@ Pick the row that matches the invocation, then follow that subcommand's section 
 - Node.js: `vitest.config.*` or vitest in devDeps, `jest.config.*` or jest in devDeps, `mocha` in devDeps.
 - Rust: `cargo test`. Go: `go test ./...`. Python: look for [`pytest.ini`](../../pytest.ini), `pyproject.toml` with `[tool.pytest]`.
 - Shell: check for `shellcheck`.
+- Host C: a `scripts/test-*.sh`, `CTest`, `ceedling` or Makefile test target. Run it under AddressSanitizer and UndefinedBehaviorSanitizer, and report a run without them as incomplete.
+- RTL: a bench script, `cocotb`, `Makefile` or `*_tb` modules under Icarus Verilog, Verilator or GHDL. A bench that does not fail non-zero is reported as waveform-only.
+
+### Firmware And RTL Suites
+
+Run them in a container, so the host needs Docker and git only. Use the project's image when it has one; otherwise a pinned one, mounted from the home directory:
+
+```bash
+docker run --rm -v "$PWD":/work -w /work espressif/idf:v5.3.1 timeout 1200 ./scripts/test-firmware.sh
+docker run --rm -v "$PWD":/work -w /work debian:trixie-slim sh -c 'apt-get update -qq && apt-get install -y -qq iverilog make && timeout 1200 ./scripts/test-rtl.sh'
+```
+
+The scripts named are examples: use the project's own. Run no command that reaches a board; that is `/bench`. Coverage and baseline rules are in [`../../standards/embedded-testing.md`](../../standards/embedded-testing.md).
 
 ### Steps
 
@@ -66,6 +79,8 @@ Run linters based on project configuration.
 - Node.js: `package.json` lint script.
 - Go: `golangci-lint run`.
 - Shell: `shellcheck` on `.sh`/`.zsh` files.
+- C: `clang-tidy` with the project's `compile_commands.json`.
+- Verilog: `verilator --lint-only -Wall`, reported as new warnings against the last commit.
 - Python: `ruff check .` or `flake8`.
 - GitHub Actions: `actionlint` on workflow files.
 

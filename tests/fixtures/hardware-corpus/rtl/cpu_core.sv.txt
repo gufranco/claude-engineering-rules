@@ -1,0 +1,17 @@
+module cpu_core (
+  input  logic clk,
+  input  logic reset_n,
+  output logic reset_out_n
+);
+  logic [3:0] step;
+
+  always_ff @(posedge clk) begin
+    if (!reset_n) begin
+      step <= 4'd0;
+      reset_out_n <= 1'b1;
+    end else begin
+      step <= step + 4'd1;
+      reset_out_n <= (step != 4'd9);
+    end
+  end
+endmodule

@@ -1496,3 +1496,71 @@ Apply to every frontend change. Reference: [`../rules/compliance-defaults.md`](.
 - [ ] Open data: machine-readable formats (CSV/JSON/RDF); open license; DCAT metadata
 - [ ] Election advertising: sponsor identification + targeting criteria disclosure + public ad repository
 - [ ] Geolocation truncated when full precision not needed
+
+### 72. Embedded C
+
+Applies to C or C++ for a microcontroller. Full text: [`../standards/embedded-c.md`](../standards/embedded-c.md), [`../standards/esp-idf.md`](../standards/esp-idf.md).
+
+- [ ] Every wait, retry and boot loop has a bound, a defined result at the bound, and leaves an update path reachable
+- [ ] Integer promotion, overflow, shift width and narrowing are safe; bounds are checked as `length <= limit - offset`
+- [ ] No cast from a byte buffer to a struct or integer pointer; no struct compared, hashed or stored by its bytes
+- [ ] Every object shared with an interrupt or another core is behind an atomic, a lock or a critical section; `volatile` is never the guard
+- [ ] No task argument, queued pointer or DMA buffer points into a stack frame that can return
+- [ ] Check and act sit under one lock: worker slots, cancellation, persistence
+- [ ] Every status return decides the result the user sees; a failed store never reports success
+- [ ] The watchdog stays on and is fed by progress; stack sizes carry a measured peak
+- [ ] State changes before its effect is emitted; a refresh keeps the selection by identity
+- [ ] Host-testable core has no SDK header, and its suite runs under AddressSanitizer and UndefinedBehaviorSanitizer
+
+### 73. RTL and Timing
+
+Applies to Verilog, SystemVerilog, VHDL, constraints and bitstreams. Full text: [`../standards/rtl-fpga.md`](../standards/rtl-fpga.md).
+
+- [ ] Every clock is constrained from the programmed PLL values, and every clock pair is related or grouped
+- [ ] Every crossing uses two marked registers, a handshake, gray code or an asynchronous FIFO, before any edge detection
+- [ ] Each reset change lists the blocks it must reach; no core's reset output reaches its own reset; release is synchronous
+- [ ] PLL and bus configuration releases reset only after every write was acknowledged
+- [ ] No latch, no open instance input, no width or sign mismatch, no functional code inside `translate_off`
+- [ ] `VALID` holds until sampled with `READY`; every bus wait has a timeout; a NACK has a path
+- [ ] An unknown opcode parks the parser, and the last item of a frame survives the end of the frame
+- [ ] RAM and ROM contents are initialized or written before read, and image loads are checked for non-zero content
+- [ ] Device timing model equals the fitted speed grade; pin directions agree across every file that states them
+- [ ] Setup and hold slack are read against the recorded baseline, and negative slack fails the release gate
+- [ ] Forked files were compared with the updated upstream; every core variant elaborates
+- [ ] Benches are self-checking, bounded, in CI, and compare with literals
+
+### 74. Hardware and Software Protocol
+
+Applies when an opcode, register, capability bit or frame changes. Full text: [`../standards/hw-sw-protocol.md`](../standards/hw-sw-protocol.md).
+
+- [ ] Table, firmware, RTL, host tool and document agree, and a parity test fails on a planted mismatch
+- [ ] Length encoding, byte order and checksum coverage are stated and tested at length 1 and the maximum
+- [ ] New opcodes are gated on a capability bit; an absent bit is normal; reserved bits reject the read
+- [ ] Both compatibility directions were tested: new firmware with old logic, and old firmware with new logic
+- [ ] Values that steer an action are read twice or checksummed; writes that matter are read back
+- [ ] The driver bounds addresses below and above, including address plus length and the wire width
+- [ ] Host tools exit non-zero on an unconfirmed completion
+
+### 75. Update and Power Loss
+
+Applies to OTA, bitstream update, rescue, partitions, channels and signing. Full text: [`../standards/firmware-update-safety.md`](../standards/firmware-update-safety.md).
+
+- [ ] A power-loss matrix names the only good copy at every step, with a test that stops at each step and restarts from it
+- [ ] Intent is journalled before a destructive step; torn records read as absent
+- [ ] A failed verify forces an erase on retry; no crash state refuses to start
+- [ ] Confirmation follows a health check that can fail, and nothing unbounded runs after it
+- [ ] Identity comes from committed pins, is recomputed in CI, and is read back from the device
+- [ ] A channel or device never moves to an older version; versions compare numerically
+- [ ] The size budget is the padded, signed artifact against its slot
+- [ ] The signing key exists only in the signing step; enforcement is a separate, owner-opened door
+
+### 76. Hardware Operations
+
+Applies to any command that reaches a board and any claim about one. Full text: [`../standards/bench-evidence.md`](../standards/bench-evidence.md).
+
+- [ ] The operator acknowledged that exact step, with device, artifact, size and SHA-256 shown
+- [ ] No fuse write, full erase, inferred port, silent `sudo` or retry without a new acknowledgement
+- [ ] Simulated, programmed and verified are separate claims, each with its own evidence
+- [ ] The record names board, revision, bodges, commit, artifact digest, tool, command, conditions, repetitions and operator
+- [ ] A short transfer, a warm reset or one board is never reported as more than itself
+- [ ] A cause in an erratum was checked against nets or a measurement, or is labelled a hypothesis

@@ -1,0 +1,44 @@
+module reader (
+  input  logic        clk,
+  input  logic        rst_n,
+  input  logic        start,
+  input  logic        arready,
+  output logic        arvalid,
+  output logic [31:0] araddr,
+  input  logic        rvalid,
+  input  logic [31:0] rdata,
+  output logic [31:0] word,
+  output logic        done
+);
+  typedef enum logic [1:0] {IDLE, REQUEST, WAIT_DATA} state_t;
+  state_t state;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      state <= IDLE;
+      arvalid <= 1'b0;
+      done <= 1'b0;
+      araddr <= 32'd0;
+      word <= 32'd0;
+    end else begin
+      done <= 1'b0;
+      case (state)
+        IDLE: if (start) state <= REQUEST;
+        REQUEST: begin
+          arvalid <= 1'b1;
+          if (arready) begin
+            arvalid <= 1'b0;
+            state <= WAIT_DATA;
+          end
+        end
+        WAIT_DATA: if (rvalid) begin
+          word <= rdata;
+          done <= 1'b1;
+          araddr <= araddr + 32'd4;
+          state <= IDLE;
+        end
+        default: state <= IDLE;
+      endcase
+    end
+  end
+endmodule

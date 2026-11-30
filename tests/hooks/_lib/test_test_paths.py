@@ -20,6 +20,11 @@ from _lib.test_paths import is_test_file  # noqa: E402
         ("pack.retail.test.py", True),
         ("src/OrdersSpec.kt", True),
         ("src/orders.ts", False),
+        ("rtl/fifo_tb.sv", True),
+        ("rtl/tb_fifo.v", True),
+        ("rtl/fifo.tb.vhd", True),
+        ("rtl/fifo.sv", False),
+        ("src/fifo_tb.c", False),
         ("docs/testing.md", False),
     ],
 )

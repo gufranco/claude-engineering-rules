@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール51件、オンデマンドの標準144件、スキル42件、フック104件、エージェント18件に加え、71カテゴリ・920項目のレビューチェックリストを備えています。
+常時ロードされるルール51件、オンデマンドの標準151件、スキル43件、フック109件、エージェント22件に加え、76カテゴリ・963項目のレビューチェックリストを備えています。
 
 ---
 
@@ -69,7 +69,7 @@ graph LR
 | [`hooks/`](hooks) | 破壊的なコマンド、シークレット、禁止パターンを実行時にブロック | すべてのツール呼び出しの前 |
 | [`skills/`](skills) | deliver、review、plan、auditなど、手順が文書化された複数ステップのワークフロー | ユーザーが`/<name>`を呼び出したとき |
 | [`agents/`](agents) | 特定のレビュー作業に特化したサブエージェント | 明示的に委任されたとき |
-| [`checklists/`](checklists) | コード、インフラ、プロセスを対象とする920項目のレビューチェックリスト | レビュー中に必要に応じて |
+| [`checklists/`](checklists) | コード、インフラ、プロセスを対象とする963項目のレビューチェックリスト | レビュー中に必要に応じて |
 
 ## 含まれるもの
 
@@ -136,7 +136,7 @@ graph LR
 
 ### スキル
 
-[`skills/`](skills/)に42件のスキルがあります。それぞれが`SKILL.md`を持つフォルダで、手順、出力形式、ルールを、[`tools/lint-skills.py`](tools/lint-skills.py)がCIで`--strict`付きで強制する6セクションのテンプレートに沿って記述しています。Overview、When to Use、Process、Common Rationalizations、Red Flags、Verificationの6つです。リンターはフロントマターを厳密なYAMLとして解析し、` #`によって黙って切り詰められる説明も拒否します。
+[`skills/`](skills/)に43件のスキルがあります。それぞれが`SKILL.md`を持つフォルダで、手順、出力形式、ルールを、[`tools/lint-skills.py`](tools/lint-skills.py)がCIで`--strict`付きで強制する6セクションのテンプレートに沿って記述しています。Overview、When to Use、Process、Common Rationalizations、Red Flags、Verificationの6つです。リンターはフロントマターを厳密なYAMLとして解析し、` #`によって黙って切り詰められる説明も拒否します。
 
 **スキルは2種類です。** モデルが呼び出すスキルは、トリガーフレーズを含む説明をすべてのセッションのコンテキストに置くため、Claudeが自分で使えます。ユーザーが呼び出すスキルは`disable-model-invocation: true`を設定します。説明がコンテキストから外れ、入力されるまでコストがかからず、起動できるのはユーザーだけです。手動で使うものはユーザー呼び出しです。`/deploy`、`/cleanup`、`/hotfix`、`/guard`、`/setup`、`/skill-new`、`/incident`、`/readme`、`/gan`、`/migrate`、`/assessment`、`/module-audit`、`/benchmark`、`/session-log`がこれにあたります。ほかのスキルから呼ばれる必要があるスキルはモデル呼び出しのままにするため、`/pr-summary`と`/fix-issue`はそうしています。`/morning`がこの2つに作業を渡すからです。
 
@@ -164,6 +164,7 @@ graph LR
 | [`/explain`](skills/explain/SKILL.md) | Mermaid図を使ったコードの説明 |
 | [`/fix-issue`](skills/fix-issue/SKILL.md) | GitHubのIssueを番号で指定し、テスト付きで修正 |
 | [`/guard`](skills/guard/SKILL.md) | ディレクトリの凍結とスコープの強制 |
+| [`/bench`](skills/bench/SKILL.md) | 基板への1回のハードウェア操作：事前確認、操作者の承認、実行、作業記録 |
 | [`/benchmark`](skills/benchmark/SKILL.md) | ベースラインを使ったパフォーマンス後退の検出 |
 | [`/profile`](skills/profile/SKILL.md) | N+1クエリ、欠けているインデックス、複雑さのホットスポット |
 | [`/onboard`](skills/onboard/SKILL.md) | コードベースのオンボーディング。アーキテクチャの地図と「Start Here」です。フェーズ0で信頼性スキャンを実行する前に確認し、`--trust`と`--verify`フラグで対話なしに事前決定できます |
@@ -313,7 +314,7 @@ graph LR
 
 [`agents/`](agents/)に18件の専門サブエージェントがあります。それぞれ[`TEMPLATE.md`](agents/TEMPLATE.md)のエージェントテンプレートに従い、[`_shared-principles.md`](agents/_shared-principles.md)の共通の規律を引き継ぎます。
 
-トークンの使用を減らすため、エージェントの起動は無効にしています。[`settings.json`](settings.json)は`Agent`、`Workflow`、`CronCreate`、`RemoteTrigger`、`SendMessage`を拒否し、`disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false`、`disableAgentView`を設定しています。上のエージェントはディスクに残りますが起動できず、サブエージェントに委任するスキルはその手順をインラインで実行します。再び有効にするには、これらの拒否エントリーとキーを削除します。
+サブエージェントは有効で、費用を抑えています。各エージェントの`model`フィールドがモデルを決め、[`settings.json`](settings.json)の`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`は、モデルを指定しないサブエージェントすべてに適用されます。呼び出し時またはエージェントのファイルで指定したモデルが優先されます。ハードウェア用の4つのエージェントはopusで動きます。トークンの使用を減らすため、`Workflow`、`CronCreate`、`RemoteTrigger`、`SendMessage`は拒否し、`disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false`、`disableAgentView`を設定しています。サブエージェントを無効にするには、`permissions.deny`に`Agent`を追加します。
 
 | エージェント | 目的 |
 |:------|:--------|
@@ -335,6 +336,10 @@ graph LR
 | [`scope-drift-detector`](agents/scope-drift-detector.md) | 差分を計画と比較し、スコープのずれを見つける |
 | [`test-scenario-generator`](agents/test-scenario-generator.md) | 優先度と追跡可能性を持つテストシナリオ |
 | [`type-design-analyzer`](agents/type-design-analyzer.md) | TypeScriptの型設計を、カプセル化、不変条件の表現、実行時の安全性の観点でレビューする |
+| [`rtl-reviewer`](agents/rtl-reviewer.md) | RTL、制約、ベンチのクロック、リセット、クロッシング、ハンドシェイクのレビュー |
+| [`firmware-reviewer`](agents/firmware-reviewer.md) | マイコンのC、ESP-IDF、起動と更新の流れのレビュー |
+| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 1つの通信プロトコルをファームウェア、RTL、ホストツール、文書で比較する |
+| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | ハードウェアに関する主張と記録の照合 |
 
 ### ワークフローの選び方
 
@@ -446,7 +451,7 @@ graph LR
 | 迷う組み合わせ | 選ぶもの | 理由 |
 |:----------|:-------|:--------|
 | `/review`と`/assessment` | 差分レベルの指摘は`/review`、システム全体の監査は`/assessment` | `/review`は書かれたもののバグを捕まえ、`/assessment`はあるべきなのにないパターンを見つけます |
-| `/review`と`/audit` | セキュリティ重視なら`/audit`、全般的な品質なら`/review` | `/audit`はSTRIDE、依存関係のスキャン、シークレットの検出を行い、`/review`は71カテゴリのチェックリストを適用します |
+| `/review`と`/audit` | セキュリティ重視なら`/audit`、全般的な品質なら`/review` | `/audit`はSTRIDE、依存関係のスキャン、シークレットの検出を行い、`/review`は76カテゴリのチェックリストを適用します |
 | `/respond`と`/deliver --pipeline` | 人とAIボットのスレッドに付き添って対応するなら`/respond`（既定でボットも含み、`--humans-only`で除外）、無人でAIボットのスレッドを処理するなら`/deliver --pipeline` | `RESPOND_DRIVES_PIPELINE=1`を設定すると、ボットのループを`/respond`に任せ、両方の流れで用語を統一できます |
 | `/investigate`と`/profile` | 正しさなら`/investigate`、パフォーマンスなら`/profile` | `/investigate`は失敗する理由をデバッグし、`/profile`は動いているコードのボトルネックを見つけます |
 | `/refactor`と`/migrate` | 内部の再構成なら`/refactor`、フレームワークやバージョンの変更なら`/migrate` | `/refactor`は自分のコードの振る舞いを保ち、`/migrate`は上流の公式のアップグレード手順に従います |
@@ -521,15 +526,15 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 920-item review checklist across 71 categories
+  checklists/            Unified 963-item review checklist across 76 categories
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             144 on-demand standards, including the full text of every rule
-  agents/                18 specialized subagents
-  skills/                42 slash-command skills
+  standards/             151 on-demand standards, including the full text of every rule
+  agents/                22 specialized subagents
+  skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 106 runtime hooks
+  hooks/                 109 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

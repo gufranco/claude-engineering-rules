@@ -45,6 +45,12 @@ SOURCE_EXTS: tuple[str, ...] = (
     ".sh",
     ".bash",
     ".zsh",
+    ".v",
+    ".vh",
+    ".sv",
+    ".svh",
+    ".vhd",
+    ".vhdl",
 )
 
 SKIP_SEGMENTS: tuple[str, ...] = (

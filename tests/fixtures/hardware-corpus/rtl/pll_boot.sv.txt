@@ -1,0 +1,30 @@
+module pll_boot (
+  input  logic clk,
+  input  logic por_n,
+  output logic scl,
+  output logic sda_out,
+  output logic system_reset_n
+);
+  logic write_done;
+  logic [3:0] index;
+
+  i2c_write u_write (
+    .clk(clk),
+    .rst_n(por_n),
+    .index(index),
+    .scl(scl),
+    .sda_out(sda_out),
+    .done(write_done),
+    .nack()
+  );
+
+  always_ff @(posedge clk) begin
+    if (!por_n) begin
+      index <= 4'd0;
+      system_reset_n <= 1'b0;
+    end else if (write_done) begin
+      index <= index + 4'd1;
+      if (index == 4'd11) system_reset_n <= 1'b1;
+    end
+  end
+endmodule

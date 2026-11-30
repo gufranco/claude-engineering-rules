@@ -89,6 +89,12 @@ def _clang_tidy(binary: str, path: Path, _scratch: Path) -> Invocation:
     return Invocation(argv=argv, cwd=path.parent)
 
 
+def _clang_tidy_bugs(binary: str, path: Path, scratch: Path) -> Invocation:
+    base = _clang_tidy(binary, path, scratch)
+    chosen = f"--config-file={config('clang-tidy-bugs.yaml')}"
+    return Invocation(argv=(base.argv[0], chosen, *base.argv[2:]), cwd=base.cwd)
+
+
 def _golangci(binary: str, path: Path, _scratch: Path) -> Invocation:
     module = _nearest(path.parent, "go.mod") or path.parent
     relative = path.parent.relative_to(module)
@@ -221,6 +227,37 @@ ANALYZERS: dict[str, Analyzer] = {
         _clang_tidy,
         parse_clang_tidy,
     ),
+    "c-bugs": Analyzer(
+        "clang-tidy",
+        "clang-tidy",
+        "brew install llvm",
+        frozenset({0, 1}),
+        _rules(
+            "bugprone-assert-side-effect",
+            "bugprone-implicit-widening-of-multiplication-result",
+            "bugprone-infinite-loop",
+            "bugprone-integer-division",
+            "bugprone-macro-repeated-side-effects",
+            "bugprone-misplaced-widening-cast",
+            "bugprone-signed-char-misuse",
+            "bugprone-sizeof-expression",
+            "bugprone-suspicious-realloc-usage",
+            "bugprone-suspicious-semicolon",
+            "bugprone-suspicious-string-compare",
+            "bugprone-too-small-loop-variable",
+            "bugprone-unused-return-value",
+            "clang-analyzer-core.DivideZero",
+            "clang-analyzer-core.NullDereference",
+            "clang-analyzer-core.StackAddressEscape",
+            "clang-analyzer-core.uninitialized.Assign",
+            "clang-analyzer-deadcode.DeadStores",
+            "clang-analyzer-security.ArrayBound",
+            "clang-analyzer-unix.Malloc",
+        ),
+        _rules(),
+        _clang_tidy_bugs,
+        parse_clang_tidy,
+    ),
     "go": Analyzer(
         "golangci-lint",
         "golangci-lint",
@@ -328,7 +365,9 @@ ANALYZERS: dict[str, Analyzer] = {
 }
 
 LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
-    **dict.fromkeys((".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp"), ("c",)),
+    **dict.fromkeys(
+        (".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp"), ("c", "c-bugs")
+    ),
     ".go": ("go",),
     ".py": ("python-ruff", "python-pyright"),
     ".rb": ("ruby",),

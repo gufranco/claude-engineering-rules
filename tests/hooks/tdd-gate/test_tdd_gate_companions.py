@@ -273,3 +273,45 @@ def test_a_doubled_test_suffix_still_names_the_source(tool_use, run_hook, tmp_pa
 
     # Assert
     assert_allowed(result)
+
+
+@pytest.mark.parametrize(
+    "bench", ["fifo_tb.sv", "tb_fifo.v", "fifo.tb.sv", "../sim/fifo_tb.v"]
+)
+def test_allows_an_hdl_module_with_a_bench(tool_use, run_hook, tmp_path, bench):
+    # Arrange
+    rtl = tmp_path / "rtl"
+    rtl.mkdir()
+    (tmp_path / "sim").mkdir()
+    (rtl / bench).write_text("module fifo_tb; endmodule\n")
+    content = {"file_path": str(rtl / "fifo.sv"), "content": "module fifo; endmodule\n"}
+
+    # Act
+    result = run_hook(HOOK, tool_use("Write", content))
+
+    # Assert
+    assert_allowed(result)
+
+
+def test_blocks_an_hdl_module_with_no_bench(tool_use, run_hook, tmp_path):
+    # Arrange
+    target = tmp_path / "fifo.sv"
+    content = {"file_path": str(target), "content": "module fifo; endmodule\n"}
+
+    # Act
+    result = run_hook(HOOK, tool_use("Write", content))
+
+    # Assert
+    assert_blocked(result, f"{tmp_path}/fifo_tb.sv")
+
+
+def test_allows_a_new_bench(tool_use, run_hook, tmp_path):
+    # Arrange
+    target = tmp_path / "fifo_tb.sv"
+    content = {"file_path": str(target), "content": "module fifo_tb; endmodule\n"}
+
+    # Act
+    result = run_hook(HOOK, tool_use("Write", content))
+
+    # Assert
+    assert_allowed(result)

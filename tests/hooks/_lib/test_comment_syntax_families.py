@@ -11,6 +11,23 @@ from _helpers.comment_syntax_support import (
 
 
 FAMILY_CASES: list[tuple[str, str, str, str]] = [
+    (
+        "rtl/a.v",
+        "// note\n",
+        "wire [7:0] a = 8'hFF;\n",
+        "// synthesis translate_off\n",
+    ),
+    (
+        "rtl/a.sv",
+        "localparam a = 8'hFF; // note\n",
+        '(* async_reg = "true" *) reg [1:0] a;\n',
+        "/* verilator lint_off WIDTH */\n",
+    ),
+    ("rtl/b.sv", "// verilator needs this\n", "wire a;\n", "// verilator public\n"),
+    ("rtl/a.vh", "/* note */\n", "`define A 1\n", "// verilog_lint: waive rule\n"),
+    ("rtl/a.svh", "// note\n", "`ifndef A\n", "// verilog_format: off\n"),
+    ("rtl/a.vhd", "-- note\n", "s <= '1' & x\"ff\";\n", "-- vsg_off\n"),
+    ("rtl/a.vhdl", "/* note */\n", "if clk'event then\n", "-- pragma translate_on\n"),
     ("fw/blink.ino", "// note\n", 'char *s = "// x";\n', "// NOLINTNEXTLINE\n"),
     (
         "gfx/a.glsl",

@@ -11,18 +11,25 @@ if str(HOOKS_DIR) not in sys.path:
 
 from _lib.analyzer_runs import ANALYZERS  # noqa: E402
 
-STANDARD = REPO_ROOT / "standards" / "immutability.md"
+STANDARDS = tuple(
+    REPO_ROOT / "standards" / name for name in ("immutability.md", "embedded-c.md")
+)
 ROW = re.compile(
     r"^\| (?P<language>[^|]+?) \| `(?P<tool>[^`]+)` \| `(?P<rule>[^`]+)` \| (?P<severity>Blocks|Warns) \|$"
 )
 
 
-def _documented() -> frozenset[tuple[str, str, str]]:
-    text = STANDARD.read_text(encoding="utf-8")
+def _catalog_lines(standard: Path) -> list[str]:
+    text = standard.read_text(encoding="utf-8")
     section = text.split("## Analyzer Catalog", 1)[1].split("\n## ", 1)[0]
+    return section.splitlines()
+
+
+def _documented() -> frozenset[tuple[str, str, str]]:
     return frozenset(
         (m.group("tool"), m.group("rule"), m.group("severity"))
-        for m in (ROW.match(line) for line in section.splitlines())
+        for standard in STANDARDS
+        for m in (ROW.match(line) for line in _catalog_lines(standard))
         if m is not None
     )
 

@@ -4,7 +4,7 @@ Full text of the Core Principles, Confidence, Anti-Hallucination, Scope Control,
 
 ## Core Principles
 
-Quick-scan before acting. The detailed verification items live in [`checklists/checklist.md`](../checklists/checklist.md), spanning 71 categories.
+Quick-scan before acting. The detailed verification items live in [`checklists/checklist.md`](../checklists/checklist.md), spanning 76 categories.
 
 - [ ] **Verify.** Read actual code. Do not assume paths, signatures, or APIs.
 - [ ] **No secrets.** Never log, commit, or expose secrets. Use env vars. Document in `.env.example`.

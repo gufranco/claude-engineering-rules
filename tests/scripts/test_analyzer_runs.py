@@ -25,13 +25,19 @@ def test_analyzers_for_maps_suffixes_to_tools():
     names = tuple(tuple(a.name for a in analyzers_for(p)) for p in paths)
 
     # Assert
-    assert names == (("clang-tidy",), ("ruff", "pyright"), ("detekt",), ())
+    assert names == (
+        ("clang-tidy", "clang-tidy"),
+        ("ruff", "pyright"),
+        ("detekt",),
+        (),
+    )
 
 
 def test_every_analyzer_config_file_exists():
     # Arrange
     names = (
         "clang-tidy.yaml",
+        "clang-tidy-bugs.yaml",
         "golangci.yml",
         "ruff.toml",
         "pyrightconfig.json",

@@ -161,6 +161,8 @@ Checks that need type information stay with the real tool: aliasing returns in G
 
 ## Analyzer Catalog
 
+The same hook runs a second clang-tidy pass for C bug checks; that catalog is in [`embedded-c.md`](embedded-c.md), and RTL lint is in [`rtl-fpga.md`](rtl-fpga.md).
+
 Literal 100% detection is impossible from source alone: writes through aliased pointers, reflection, FFI and native code escape every tool. The guarantee is narrower and checkable: every rule below is enforced, and each one is proven by a fixture that makes the real tool report it.
 
 Three layers enforce the directives:

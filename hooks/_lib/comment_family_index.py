@@ -52,6 +52,8 @@ from _lib.comment_families import (
     STARLARK,
     TEX,
     TOML,
+    VERILOG,
+    VHDL,
     VIM,
     YAML,
     ZIG,
@@ -90,6 +92,8 @@ EXTENSION_FAMILIES: dict[str, CommentFamily] = {
     **dict.fromkeys(
         (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"), JAVASCRIPT
     ),
+    **dict.fromkeys((".v", ".vh", ".sv", ".svh"), VERILOG),
+    **dict.fromkeys((".vhd", ".vhdl"), VHDL),
     ".rs": RUST,
     ".groovy": GROOVY,
     ".gradle": GROOVY,

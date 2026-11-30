@@ -242,7 +242,7 @@ Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17 during
 
 ## Pre-Completion Checklist
 
-Run through [`checklists/checklist.md`](../checklists/checklist.md). All 71 categories apply during implementation as a self-review loop: read the diff, check every applicable category, fix issues, re-read, repeat until clean. Category 8 covers testing, 13 dependencies, 17 zero warnings, 50 clean room verification, 51 deployment verification, and 52 design quality.
+Run through [`checklists/checklist.md`](../checklists/checklist.md). All 76 categories apply during implementation as a self-review loop: read the diff, check every applicable category, fix issues, re-read, repeat until clean. Category 8 covers testing, 13 dependencies, 17 zero warnings, 50 clean room verification, 51 deployment verification, and 52 design quality.
 
 ## Enforcement
 

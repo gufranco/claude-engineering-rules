@@ -4,6 +4,8 @@
 
 Tests should verify real behavior, not mock behavior.
 
+Code that runs on a microcontroller or an FPGA follows this file through [`embedded-testing.md`](embedded-testing.md), which says what applies to host C, device adapters and RTL.
+
 ## Priority
 
 1. **Integration**, preferred: real database, real services

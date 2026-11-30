@@ -30,6 +30,11 @@ DIRECTIVES = [
     "@codeCoverage" + "Ignore",
     "// LCOV_" + "EXCL_LINE",
     "# :no" + "cov:",
+    "// verilator cover" + "age_off",
+    "/*verilator cover" + "age_block_off*/",
+    "// pragma cover" + "age off",
+    "// GCOVR_" + "EXCL_START",
+    "// GCOV_" + "EXCL_LINE",
 ]
 
 

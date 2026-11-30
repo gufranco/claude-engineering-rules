@@ -1,0 +1,23 @@
+#include "bridge.h"
+
+#define PROTECTED_END 0x400000U
+#define FLASH_END 0x1000000U
+
+esp_err_t bridge_erase(uint32_t address, uint32_t length)
+{
+    if (address < PROTECTED_END || address + length > FLASH_END) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    return bridge_command(OP_ERASE, address, length);
+}
+
+esp_err_t bridge_erase_sector(uint32_t address)
+{
+    uint8_t frame[4] = {
+        OP_ERASE_SECTOR,
+        (uint8_t)(address >> 16),
+        (uint8_t)(address >> 8),
+        (uint8_t)address,
+    };
+    return link_send(frame, sizeof frame);
+}

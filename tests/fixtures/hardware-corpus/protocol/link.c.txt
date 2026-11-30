@@ -1,0 +1,26 @@
+#include "opcodes.h"
+#include "link.h"
+
+#define CAPABILITY_FLASH 0x01U
+#define CAPABILITY_RESET 0x02U
+
+bool link_supports(uint8_t bit)
+{
+    uint8_t value = link_read_byte(OP_READ_STATUS);
+    return (value & bit) != 0;
+}
+
+void link_draw_row(const uint8_t *pixels, uint8_t count)
+{
+    link_begin(OP_DRAW_ROW);
+    link_put(count);
+    link_put_all(pixels, count);
+    link_end();
+}
+
+uint32_t link_flash_crc(uint32_t address)
+{
+    link_begin(OP_FLASH_CRC);
+    link_put_address(address);
+    return link_get_u32();
+}

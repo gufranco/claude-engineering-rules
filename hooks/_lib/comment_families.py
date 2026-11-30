@@ -135,6 +135,10 @@ PHP = CommentFamily(
     blocks=(C_BLOCK,),
     strings=(DOUBLE, SINGLE, BACKTICK),
 )
+VERILOG = CommentFamily(
+    "verilog", lines=(SLASH_LINE,), blocks=(C_BLOCK,), strings=(DOUBLE,)
+)
+VHDL = CommentFamily("vhdl", lines=(DASH_LINE,), blocks=(C_BLOCK,), strings=(DOUBLE,))
 ZIG = CommentFamily(
     "zig",
     lines=(SLASH_LINE,),

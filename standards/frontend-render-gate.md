@@ -271,6 +271,10 @@ Run `agent-browser skills get core --full` before composing a longer flow; the C
 
 A one-off probe is the second evidence tier. When the project has its own browser suite, extending that suite still outranks it, because the probe does not run again.
 
+## Screens Drawn By A Device
+
+Firmware and RTL that draw a menu, a HUD or an overlay are a rendered surface. The project's simulator is the engine: it draws the changed screen at the target resolution, and the capture is the evidence. A capture card frame or a photograph of the real display is stronger, and carries a record from [`bench-evidence.md`](bench-evidence.md). Text stays inside the overscan safe area, and a screen nobody has drawn is reported as unverified.
+
 ## Mobile Has No Free Pass
 
 A widget test is the jsdom tier. It proves structure and says nothing about paint, platform accessibility semantics, or focus traversal on a device.

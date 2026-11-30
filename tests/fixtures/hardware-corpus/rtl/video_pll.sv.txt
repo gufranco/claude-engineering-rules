@@ -1,0 +1,6 @@
+package video_pll;
+  localparam int REFERENCE_KHZ = 27000;
+  localparam int MULTIPLY = 11;
+  localparam int DIVIDE = 2;
+  localparam int PIXEL_KHZ = REFERENCE_KHZ * MULTIPLY / DIVIDE;
+endpackage

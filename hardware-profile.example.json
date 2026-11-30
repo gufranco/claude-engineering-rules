@@ -1,0 +1,16 @@
+{
+  "scripts": [
+    {
+      "script": "*/example-board/scripts/logic.sh",
+      "verb": "program",
+      "kind": "write",
+      "artifacts": ["fpga/outflow/core.hex"],
+      "device": "the programmer, such as FT2232H 0403:6010"
+    },
+    {
+      "script": "*/example-board/scripts/radio.sh",
+      "verb": "capture",
+      "kind": "contact"
+    }
+  ]
+}

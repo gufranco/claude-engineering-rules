@@ -1,0 +1,6 @@
+#define OP_SET_REGISTER 0x10
+#define OP_DRAW_ROW 0x20
+#define OP_READ_STATUS 0x30
+#define OP_FLASH_READ 0x40
+#define OP_RESET_TARGET 0x50
+#define OP_FLASH_CRC 0x60

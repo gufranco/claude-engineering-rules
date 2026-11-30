@@ -1,0 +1,21 @@
+#include "board.h"
+#include "esp_ota_ops.h"
+
+static bool self_test(void)
+{
+    return true;
+}
+
+void app_main(void)
+{
+    if (self_test()) {
+        ESP_ERROR_CHECK(esp_ota_mark_app_valid_cancel_rollback());
+    }
+    board_prepare();
+    while (!link_core_released()) {
+        draw_next_splash_frame();
+        vTaskDelay(pdMS_TO_TICKS(16));
+    }
+    start_update_service();
+    start_menu();
+}

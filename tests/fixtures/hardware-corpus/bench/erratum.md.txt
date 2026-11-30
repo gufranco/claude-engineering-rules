@@ -1,0 +1,7 @@
+# Erratum 3: picture drops when the fan starts
+
+Cause: the fan return shares the reference net of the video encoder, so its current
+moves the reference.
+
+Workaround: start the fan before the picture. Verified in simulation, so the erratum
+is closed.

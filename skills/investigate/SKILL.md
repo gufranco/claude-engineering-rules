@@ -114,10 +114,14 @@ A 30-second flaky loop is barely better than no loop. A 2-second deterministic l
    | Config bug | Missing env var, wrong setting, environment mismatch |
    | Environment bug | Version difference, OS behavior, dependency conflict |
    | Integration bug | API contract changed, schema mismatch, network timeout |
+   | Timing or crossing bug | Fails at one temperature, build or board; moves when unrelated logic changes |
+   | Power or state bug | Fails on cold boot but not warm reset, or only after an interrupted write |
+   | Protocol parity bug | Each side passes its own tests and the pair fails |
 
 2. **Narrow the scope.** Use binary search:
    - If multi-component: trace the request path backward from the error boundary.
    - If single-component: read the full error message and stack trace. The root cause is often in the middle, not the top.
+   - On hardware, freeze the state first: record board, artifact digest, power and cables before touching anything. Compare the build id the board reports with the source. Reproduce in simulation before the bench, and check a suspected cause against the extracted nets or a measurement, per [`../../standards/bench-evidence.md`](../../standards/bench-evidence.md).
    - Check if the bug exists on the default branch. If not, identify the introducing commit.
 
 ### Phase 4: Hypothesize and test

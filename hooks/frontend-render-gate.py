@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import cast
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,9 +38,12 @@ from _lib.ui_evidence import (  # noqa: E402
 from _lib.ui_surface import (  # noqa: E402
     Surface,
     content_surface,
+    embedded_surface,
     may_be_tui,
     path_surface,
 )
+from _lib.hardware_repository import is_hardware_repository  # noqa: E402
+from _lib.hook_warning import emit_warning  # noqa: E402
 
 RENDER_LEVEL_CHECK = re.compile(
     r"(^|/)(e2e|acceptance|integration_test|playwright|cypress|puppeteer|maestro|patrol)(/|$)"
@@ -59,6 +63,7 @@ RENDER_LEVEL_CHECK = re.compile(
 GIT_COMMIT_INVOCATION = re.compile(r"\bgit\s+(?:-\S+\s+|--\S+(?:=\S+)?\s+)*commit\b")
 DEFAULT_BASES = ("origin/HEAD", "origin/main", "origin/master", "main", "master")
 
+CAPTURE_SUFFIXES = (".png", ".ppm", ".bmp", ".webp")
 MAX_LISTED = 10
 MAX_CONTENT_FILES = 60
 CONTENT_READ_LIMIT = 256 * 1024
@@ -90,12 +95,25 @@ TUI_GUIDANCE = (
     "  teatest golden files, or ratatui's TestBackend with insta snapshots.\n"
 )
 
+EMBEDDED_GUIDANCE = (
+    "  Run the project's menu or display simulator on the changed screen and keep\n"
+    "  the capture. Text and layout are checked at the target resolution, inside\n"
+    "  the overscan safe area.\n"
+)
+
 COMMIT_GUIDANCE = {
     Surface.WEB: WEB_GUIDANCE,
     Surface.MOBILE: MOBILE_GUIDANCE,
     Surface.DESKTOP: DESKTOP_GUIDANCE,
     Surface.TUI: TUI_GUIDANCE,
+    Surface.EMBEDDED: EMBEDDED_GUIDANCE,
 }
+
+UNVERIFIED_MESSAGE = (
+    "This commit changes what the device draws, and nothing in it is a capture. The "
+    "change is unverified until the simulator or the board has drawn it; say "
+    "unverified in the report until then.\n{files}\n" + EMBEDDED_GUIDANCE
+)
 
 BLOCK_MESSAGE = (
     "BLOCKED: this commit changes rendered output with no render-level check.\n\n"
@@ -133,6 +151,10 @@ CAPTURE_RECIPES = {
         "  TUI:     asciinema rec --headless --window-size 100x30 -c '<command>' run.cast\n"
         "           agg --font-size 32 run.cast run.gif\n"
         "           magick 'run.gif[-1]' after.png\n"
+    ),
+    Surface.EMBEDDED: (
+        "  device:  capture the simulator window or a capture card frame, then\n"
+        "           magick frame.png -filter point -resize 600% after.png\n"
     ),
 }
 
@@ -251,7 +273,25 @@ def surfaces_by_path(
         (path, content_surface(path, file_text(repo, f"{revision}:{path}")))
         for path, revision in candidates
     ]
-    return [(path, s) for path, s in [*by_path, *by_content] if s is not None]
+    found = [(path, s) for path, s in [*by_path, *by_content] if s is not None]
+    return [*found, *_embedded(repo, [path for path, _ in paths])]
+
+
+def _embedded(repo: str, paths: list[str]) -> list[tuple[str, Surface]]:
+    drawn = [(path, embedded_surface(path)) for path in paths]
+    named = [(path, surface) for path, surface in drawn if surface is not None]
+    return named if named and is_hardware_repository(Path(repo)) else []
+
+
+def unverified_note(repo: str, paths: list[str]) -> str:
+    drawn = [path for path, _ in _embedded(repo, paths)]
+    if not drawn or any_render_level_check(paths) or any_capture(paths):
+        return ""
+    return UNVERIFIED_MESSAGE.format(files=format_file_list(drawn))
+
+
+def any_capture(paths: list[str]) -> bool:
+    return any(path.lower().endswith(CAPTURE_SUFFIXES) for path in paths)
 
 
 def check_commit(command: str, cwd: str) -> int:
@@ -265,9 +305,10 @@ def check_commit(command: str, cwd: str) -> int:
         )
         return 2
     ui_files = surfaces_by_path(repo, [(path, "") for path in paths])
-    if not ui_files or any_render_level_check(paths):
+    blocking = [found for found in ui_files if found[1] is not Surface.EMBEDDED]
+    if not blocking or any_render_level_check(paths):
         return 0
-    print(_block_message(ui_files), file=sys.stderr)
+    print(_block_message(blocking), file=sys.stderr)
     return 2
 
 
@@ -406,6 +447,11 @@ def main() -> int:
     if command is not None and check_commit(command, cwd) != 0:
         return 2
     found, repos = _publications(payload, cwd)
+    if command is not None and not found:
+        repo = repo_dir(command, cwd)
+        note = unverified_note(repo, staged_files(repo) or [])
+        if note:
+            emit_warning(note)
     return check_publications(found, repos)
 
 

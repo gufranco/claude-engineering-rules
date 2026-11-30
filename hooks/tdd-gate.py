@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.project_scope import walk_up  # noqa: E402
 from _lib.audit_log import record as _audit  # noqa: E402
+from _lib.test_paths import HDL_SUFFIXES, is_test_file  # noqa: E402
 
 
 SOURCE_EXTS = {
@@ -33,6 +34,7 @@ SOURCE_EXTS = {
     ".clj",
     ".ex",
     ".exs",
+    *HDL_SUFFIXES,
 }
 
 EXCLUDED_DIR_PARTS = {
@@ -88,7 +90,6 @@ BARREL_STATEMENT = re.compile(
 from _lib.assertion_weakening import findings_for  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
-from _lib.test_paths import is_test_file  # noqa: E402
 
 WEAKENING_HOOK = "test-weakening"
 WEAKENING_BYPASS_ENV = "TEST_WEAKENING_DISABLE"
@@ -146,7 +147,17 @@ def stem_variants(stem: str) -> set[str]:
     return variants
 
 
-TEST_AFFIXES = ("test_", "spec_", "_test", "_spec", ".test", ".spec")
+TEST_AFFIXES = (
+    "test_",
+    "spec_",
+    "tb_",
+    "_test",
+    "_spec",
+    "_tb",
+    ".test",
+    ".spec",
+    ".tb",
+)
 
 
 def names_the_source(candidate: Path, variants: set[str]) -> bool:
@@ -162,12 +173,20 @@ def names_the_source(candidate: Path, variants: set[str]) -> bool:
     return stem in variants or stem.replace("-", "_") in variants
 
 
+def _bench_candidates(parent: Path, variant: str, suffix: str) -> list[Path]:
+    if suffix not in HDL_SUFFIXES:
+        return []
+    names = (f"{variant}_tb", f"tb_{variant}", f"{variant}.tb")
+    return [parent / f"{name}{end}" for name in names for end in HDL_SUFFIXES]
+
+
 def _sibling_test(parent: Path, variant: str, suffix: str) -> Path | None:
     sibling_candidates = [
         parent / f"{variant}.test{suffix}",
         parent / f"{variant}.spec{suffix}",
         parent / f"{variant}_test{suffix}",
         parent / f"test_{variant}{suffix}",
+        *_bench_candidates(parent, variant, suffix),
     ]
     for cand in sibling_candidates:
         if cand.exists():
@@ -193,9 +212,12 @@ def _nested_test(parent: Path, variants: set[str]) -> Path | None:
     return None
 
 
+ANCESTOR_TEST_DIRS = ("tests", "__tests__", "test", "sim", "tb", "bench")
+
+
 def _ancestor_test(parent: Path, variants: set[str]) -> Path | None:
     for cursor in walk_up(parent, limit=6):
-        for testdir_name in ("tests", "__tests__", "test"):
+        for testdir_name in ANCESTOR_TEST_DIRS:
             td = cursor / testdir_name
             if not td.is_dir():
                 continue
@@ -257,6 +279,12 @@ def _new_source_target(data: dict) -> Path | None:
     return target
 
 
+def _shared_location(target: Path) -> str:
+    if target.suffix in HDL_SUFFIXES:
+        return f"  - {target.parent}/{target.stem}_tb{target.suffix}\n"
+    return f"  - tests/{target.stem}/test_{target.stem}{target.suffix}\n"
+
+
 def _block_reason(target: Path) -> str:
     return (
         f"BLOCKED: creating production source `{target.name}` without a "
@@ -265,7 +293,7 @@ def _block_reason(target: Path) -> str:
         f"Fix: write a failing test at one of these paths first:\n"
         f"  - {target.parent}/{target.stem}.test{target.suffix}\n"
         f"  - {target.parent}/__tests__/{target.stem}.test{target.suffix}\n"
-        f"  - tests/{target.stem}/test_{target.stem}{target.suffix}\n"
+        f"{_shared_location(target)}"
         f"Then write the production code to make it pass.\n"
         f"Bypass (one-off): set TDD_GATE_DISABLE=1 in parent shell."
     )

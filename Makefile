@@ -66,10 +66,19 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/_lib/machine_leak_sources.py \
                    hooks/machine-leak-guard.py \
                    tools/machine-leak-scan.py \
+                   tools/protocol-parity.py \
+                   tools/score-hardware-agents.py \
                    hooks/_lib/sandbox_links.py \
                    hooks/sandbox-link-guard.py \
                    hooks/sandbox-link-audit.py \
                    hooks/docker-ephemeral-guard.py \
+                   hooks/hardware-action-guard.py \
+                   hooks/hardware-session-context.py \
+                   hooks/release-surface-guard.py \
+                   $(sort $(wildcard hooks/_lib/hardware_*.py)) \
+                   $(sort $(wildcard hooks/_lib/release_*.py)) \
+                   hooks/_lib/shell_expansion.py \
+                   hooks/_lib/rtl_lint.py \
                    hooks/host-health-check.py
 
 YAMLLINT   := $(call tool,yamllint)

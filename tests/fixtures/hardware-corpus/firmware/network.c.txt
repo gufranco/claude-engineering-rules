@@ -1,0 +1,32 @@
+#include "network.h"
+
+void network_forget(struct network *self)
+{
+    nvs_erase_key(self->handle, "ssid");
+    nvs_erase_key(self->handle, "pass");
+    nvs_commit(self->handle);
+    self->has_saved = false;
+    ui_toast("Network forgotten");
+}
+
+void network_on_address(struct network *self)
+{
+    if (self->cancelled) {
+        return;
+    }
+    nvs_set_str(self->handle, "ssid", self->candidate.ssid);
+    nvs_set_str(self->handle, "pass", self->candidate.pass);
+    nvs_commit(self->handle);
+}
+
+void network_on_cancel_pressed(struct network *self)
+{
+    self->cancelled = true;
+    esp_wifi_disconnect();
+}
+
+void network_request_scan(struct network *self)
+{
+    struct scan_request request = {.owner = self, .limit = 20};
+    xTaskCreate(scan_task, "scan", 4096, &request, 5, NULL);
+}

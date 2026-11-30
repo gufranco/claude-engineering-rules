@@ -1,0 +1,42 @@
+module decoder (
+  input  logic       clk,
+  input  logic       cs_n,
+  input  logic       byte_valid,
+  input  logic [7:0] byte_in,
+  output logic       reset_target,
+  output logic       row_write,
+  output logic [8:0] row_remaining
+);
+  typedef enum logic [2:0] {IDLE, REG_ADDR, REG_DATA, ROW_LEN, ROW_DATA} state_t;
+  state_t state;
+
+  always_ff @(posedge clk) begin
+    reset_target <= 1'b0;
+    row_write <= 1'b0;
+    if (cs_n) begin
+      state <= IDLE;
+      row_remaining <= 9'd0;
+    end else if (byte_valid) begin
+      case (state)
+        IDLE: case (byte_in)
+          8'h10: state <= REG_ADDR;
+          8'h20: state <= ROW_LEN;
+          8'h50: reset_target <= 1'b1;
+          default: state <= IDLE;
+        endcase
+        REG_ADDR: state <= REG_DATA;
+        REG_DATA: state <= IDLE;
+        ROW_LEN: begin
+          row_remaining <= {1'b0, byte_in} + 9'd1;
+          state <= ROW_DATA;
+        end
+        ROW_DATA: begin
+          row_write <= 1'b1;
+          row_remaining <= row_remaining - 9'd1;
+          if (row_remaining == 9'd1) state <= IDLE;
+        end
+        default: state <= IDLE;
+      endcase
+    end
+  end
+endmodule

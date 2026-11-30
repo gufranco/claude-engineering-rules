@@ -1,0 +1,16 @@
+#include "board.h"
+#include "esp_task_wdt.h"
+#include "driver/gpio.h"
+
+void board_wait_for_logic(void)
+{
+    while (gpio_get_level(LOGIC_DONE_PIN) == 0) {
+        vTaskDelay(1);
+    }
+}
+
+void board_prepare(void)
+{
+    esp_task_wdt_deinit();
+    board_wait_for_logic();
+}

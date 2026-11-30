@@ -1,0 +1,30 @@
+#include "rescue.h"
+
+esp_err_t rescue_write_sector(struct rescue *self, uint32_t index, const uint8_t *data)
+{
+    if (!self->erased[index]) {
+        esp_err_t erased = flash_erase(self->base + index * SECTOR);
+        if (erased != ESP_OK) {
+            return erased;
+        }
+        self->erased[index] = true;
+        esp_err_t noted = journal_note(self, JOURNAL_SECTOR_ERASED, index);
+        if (noted != ESP_OK) {
+            return noted;
+        }
+    }
+    esp_err_t written = flash_write(self->base + index * SECTOR, data, SECTOR);
+    if (written != ESP_OK) {
+        return written;
+    }
+    return flash_verify(self->base + index * SECTOR, data, SECTOR);
+}
+
+esp_err_t rescue_write_with_retry(struct rescue *self, uint32_t index, const uint8_t *data)
+{
+    esp_err_t result = ESP_FAIL;
+    for (int attempt = 0; attempt < 3 && result != ESP_OK; attempt++) {
+        result = rescue_write_sector(self, index, data);
+    }
+    return result;
+}

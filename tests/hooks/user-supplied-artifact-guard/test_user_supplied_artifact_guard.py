@@ -244,3 +244,32 @@ def test_registry_bypass_allows(
 
     # Assert
     assert_allowed(result)
+
+
+def test_blocks_a_memory_image_that_decodes_to_a_vendor_notice(
+    git_repo: Path, tool_use, run_hook
+) -> None:
+    # Arrange
+    words = b"Copyright ACME ENTERPRISES,LTD. 1994".hex(" ", 2)
+    _stage(git_repo, "ram/boot.mem", f"@00000000 {words}\n".encode())
+    payload = tool_use("Bash", {"command": "git commit -m x"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "decodes to a copyright notice: Copyright ACME")
+
+
+def test_allows_a_memory_image_of_plain_data(
+    git_repo: Path, tool_use, run_hook
+) -> None:
+    # Arrange
+    _stage(git_repo, "ram/sine.mem", b"@0 00 18 30 47 5A 6A\n")
+    payload = tool_use("Bash", {"command": "git commit -m x"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)

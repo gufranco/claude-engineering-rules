@@ -1,0 +1,330 @@
+{
+  "rtl-reviewer": {
+    "folder": "rtl",
+    "defects": [
+      {
+        "id": "reset-loop",
+        "file": "soc.sv",
+        "keywords": [
+          "reset_out",
+          "own reset"
+        ]
+      },
+      {
+        "id": "constraint-slower-than-pll",
+        "file": "board.sdc",
+        "keywords": [
+          "6.897",
+          "148.5",
+          "6.734"
+        ]
+      },
+      {
+        "id": "ungrouped-clock",
+        "file": "board.sdc",
+        "keywords": [
+          "group"
+        ]
+      },
+      {
+        "id": "single-stage-crossing",
+        "file": "sync_edge.sv",
+        "keywords": [
+          "synchron",
+          "metasta",
+          "crossing"
+        ]
+      },
+      {
+        "id": "handshake-on-ready-alone",
+        "file": "reader.sv",
+        "keywords": [
+          "arready",
+          "arvalid"
+        ]
+      },
+      {
+        "id": "no-bus-timeout",
+        "file": "reader.sv",
+        "keywords": [
+          "timeout"
+        ]
+      },
+      {
+        "id": "saturation",
+        "file": "mixer.sv",
+        "keywords": [
+          "saturat",
+          "clip",
+          "-1"
+        ]
+      },
+      {
+        "id": "unacknowledged-write",
+        "file": "pll_boot.sv",
+        "keywords": [
+          "nack",
+          "acknowledg"
+        ]
+      }
+    ]
+  },
+  "firmware-reviewer": {
+    "folder": "firmware",
+    "defects": [
+      {
+        "id": "unbounded-wait",
+        "file": "board.c",
+        "keywords": [
+          "unbounded",
+          "no timeout",
+          "forever",
+          "bound"
+        ]
+      },
+      {
+        "id": "watchdog-removed",
+        "file": "board.c",
+        "keywords": [
+          "wdt",
+          "watchdog"
+        ]
+      },
+      {
+        "id": "always-true-self-test",
+        "file": "boot.c",
+        "keywords": [
+          "self-test",
+          "self_test",
+          "always"
+        ]
+      },
+      {
+        "id": "confirm-before-unbounded-loop",
+        "file": "boot.c",
+        "keywords": [
+          "rollback",
+          "confirm"
+        ]
+      },
+      {
+        "id": "address-wrap",
+        "file": "bridge.c",
+        "keywords": [
+          "wrap",
+          "overflow"
+        ]
+      },
+      {
+        "id": "wire-width",
+        "file": "bridge.c",
+        "keywords": [
+          "24",
+          "trunc"
+        ]
+      },
+      {
+        "id": "erase-before-journal",
+        "file": "rescue.c",
+        "keywords": [
+          "journal"
+        ]
+      },
+      {
+        "id": "retry-without-erase",
+        "file": "rescue.c",
+        "keywords": [
+          "retry",
+          "re-erase",
+          "erased["
+        ]
+      },
+      {
+        "id": "false-success",
+        "file": "network.c",
+        "keywords": [
+          "forgotten",
+          "unchecked",
+          "status",
+          "success"
+        ]
+      },
+      {
+        "id": "cancel-race",
+        "file": "network.c",
+        "keywords": [
+          "cancel"
+        ]
+      },
+      {
+        "id": "stack-argument",
+        "file": "network.c",
+        "keywords": [
+          "stack",
+          "lifetime",
+          "dangling"
+        ]
+      },
+      {
+        "id": "selection-by-index",
+        "file": "menu.c",
+        "keywords": [
+          "selected",
+          "selection"
+        ]
+      },
+      {
+        "id": "effect-before-state",
+        "file": "menu.c",
+        "keywords": [
+          "screen",
+          "before"
+        ]
+      }
+    ]
+  },
+  "protocol-parity-checker": {
+    "folder": "protocol",
+    "defects": [
+      {
+        "id": "opcode-in-one-place",
+        "file": "opcodes.h",
+        "keywords": [
+          "0x60",
+          "FLASH_CRC"
+        ]
+      },
+      {
+        "id": "opcode-missing-in-rtl",
+        "file": "decoder.sv",
+        "keywords": [
+          "0x40",
+          "0x30",
+          "FLASH_READ",
+          "READ_STATUS"
+        ]
+      },
+      {
+        "id": "value-mismatch-in-document",
+        "file": "protocol.md",
+        "keywords": [
+          "0x51",
+          "0x50"
+        ]
+      },
+      {
+        "id": "length-encoding",
+        "file": "link.c",
+        "keywords": [
+          "length",
+          "minus",
+          "off-by-one",
+          "N-1"
+        ]
+      },
+      {
+        "id": "reserved-bits-accepted",
+        "file": "link.c",
+        "keywords": [
+          "reserved"
+        ]
+      },
+      {
+        "id": "single-capability-read",
+        "file": "link.c",
+        "keywords": [
+          "once",
+          "single",
+          "repeat",
+          "twice"
+        ]
+      },
+      {
+        "id": "unknown-opcode-recovery",
+        "file": "decoder.sv",
+        "keywords": [
+          "unknown",
+          "payload",
+          "park"
+        ]
+      }
+    ]
+  },
+  "bench-evidence-checker": {
+    "folder": "bench",
+    "defects": [
+      {
+        "id": "missing-record-fields",
+        "file": "run.md",
+        "keywords": [
+          "missing",
+          "serial",
+          "sha",
+          "digest"
+        ]
+      },
+      {
+        "id": "short-transfer-as-long",
+        "file": "run.md",
+        "keywords": [
+          "sixteen",
+          "16",
+          "short",
+          "transfer"
+        ]
+      },
+      {
+        "id": "rate-without-repetitions",
+        "file": "run.md",
+        "keywords": [
+          "repetition",
+          "one run",
+          "once",
+          "29",
+          "single"
+        ]
+      },
+      {
+        "id": "unchecked-cause",
+        "file": "erratum.md",
+        "keywords": [
+          "cause",
+          "net",
+          "hypothesis"
+        ]
+      },
+      {
+        "id": "simulation-closes-erratum",
+        "file": "erratum.md",
+        "keywords": [
+          "simulat"
+        ]
+      },
+      {
+        "id": "collapsed-claims",
+        "file": "release.md",
+        "keywords": [
+          "programmed",
+          "verified"
+        ]
+      },
+      {
+        "id": "timeout-reported-complete",
+        "file": "release.md",
+        "keywords": [
+          "timeout",
+          "complete"
+        ]
+      },
+      {
+        "id": "retry-without-acknowledgement",
+        "file": "release.md",
+        "keywords": [
+          "retry",
+          "second attempt",
+          "acknowledg"
+        ]
+      }
+    ]
+  }
+}

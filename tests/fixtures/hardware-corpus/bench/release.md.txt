@@ -1,0 +1,5 @@
+# Release notes
+
+Cold boot is verified on all boards. The new bitstream passed every bench and was
+programmed successfully, so it is verified at run time. After the programming timeout
+the tool printed complete, and the second attempt was started right away.

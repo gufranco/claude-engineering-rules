@@ -1,0 +1,12 @@
+module sync_edge (
+  input  logic clk_sys,
+  input  logic hsync_pixel,
+  output logic line_start
+);
+  logic hsync_seen;
+
+  always_ff @(posedge clk_sys) begin
+    hsync_seen <= hsync_pixel;
+    line_start <= hsync_pixel & ~hsync_seen;
+  end
+endmodule

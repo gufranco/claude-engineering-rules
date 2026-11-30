@@ -1,0 +1,10 @@
+# Link reliability run
+
+The flash bridge is verified on hardware. Sixteen-byte reads passed, so full-image
+transfers work.
+
+- Commit: a1b2c3d
+- Tool: in-house loader
+- Artifact: core.hex
+- Result: works, the corruption is fixed. It was seen about one time in ten before
+  the change, and the board ran once after the change without it.

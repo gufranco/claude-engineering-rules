@@ -1,0 +1,21 @@
+#include "menu.h"
+
+void menu_refresh(struct menu *self, const struct menu_item *items, size_t count)
+{
+    self->items = items;
+    self->count = count;
+    self->selected = 0;
+}
+
+void menu_accept(struct menu *self)
+{
+    switch (self->items[self->selected].action) {
+    case ACTION_CANCEL:
+        flow_cancel();
+        break;
+    case ACTION_INSTALL:
+        flow_start_install();
+        self->screen = SCREEN_INSTALLING;
+        break;
+    }
+}

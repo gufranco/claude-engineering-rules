@@ -1,8 +1,8 @@
 # Hardware Fidelity
 
 Standards for modelling real silicon: a processor, a coprocessor, a mapper, a sound
-chip, a console. Written out of the SNES coprocessor projects, and meant to be
-followed by every project in that family rather than re-derived each time.
+chip, a console, in software or in an FPGA. They apply to every project that claims
+to behave like a part, whatever its language.
 
 The subject of these rules is a part that physically exists. That is what makes
 them different from ordinary software standards: there is a right answer, it was
@@ -30,6 +30,25 @@ twenty years running, because no game happened to depend on it.
 When rung 1 and rung 3 disagree, rung 1 wins and the recording is retaken. Record
 that this happened, loudly, in the commit and in the file, because a corpus that
 changed is a claim that changed.
+
+### When the core is the product
+
+An FPGA core that ships in a product is held to this ladder as the thing under test.
+It never stops being rung 3 for another project, and it is never evidence for itself.
+
+- The claim is made on the shipped bitstream: its build id, its clocks and its
+  timing report. Agreement in simulation is a claim about the source.
+- A core kept in step with an upstream names the upstream commit, the delta, and why
+  each line of the delta exists. A divergence with no document or measurement behind
+  it is a defect until one is found.
+- A clock or enable that differs from the upstream's has its own proof, because the
+  upstream's evidence was taken at the upstream's rate.
+- Behavior where the original leaves a bus undriven, such as open-bus reads, is a
+  stated decision with its source, never whatever a multiplexer happened to return.
+- A cell-accurate core that samples clocks as data keeps that structure. Turning one
+  of those signals into a clock net changes the part being modelled.
+- Compatibility is reported per title and per board, as
+  [`bench-evidence.md`](bench-evidence.md) sets out, never as a property of the core.
 
 ## Find the document
 
@@ -251,11 +270,15 @@ The same gates as any other project, plus the ones this domain needs.
 | One headline number over parts with very different evidence | Reads as uniform when it is not |
 | Committing, vendoring, encoding or generating a non-distributable artefact | Redistribution, whatever it is wearing |
 
-## Project conventions for this family
+## Project conventions for the SNES Python family
+
+These rows bind that family's repositories only. Another project follows its own
+toolchain standard, such as [`rtl-fpga.md`](rtl-fpga.md) or
+[`embedded-c.md`](embedded-c.md).
 
 | Thing | Rule |
 |---|---|
-| Language | Python only, for the SNES family |
+| Language | Python only |
 | Package manager for tooling | pnpm, never npm |
 | Comments | None in source, docstrings included. Names and types carry the what; the reasoning goes in the commit body or the conformance data file |
 | Test layout | `<module>.test.py` beside the module it covers |

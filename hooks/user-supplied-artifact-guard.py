@@ -16,6 +16,7 @@ from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.git_invocation import strip_git_global_options  # noqa: E402
 from _lib.hook_profile import should_run  # noqa: E402
+from _lib.image_text import vendor_notice  # noqa: E402
 from _lib.output import block as _block  # noqa: E402
 
 from _lib.audit_log import record as _audit_record  # noqa: E402
@@ -197,7 +198,8 @@ def _classify(
                 return f"SHA-256 {actual[:12]} is declared in the artifacts manifest"
     if path.suffix.lower() in ARTIFACT_EXTENSIONS:
         return f"{path.suffix.lower()} is a user-supplied artifact extension"
-    return None
+    notice = vendor_notice(path)
+    return f"decodes to a copyright notice: {notice}" if notice else None
 
 
 def _audit(command: str, offenders: list[tuple[str, str]]) -> None:

@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本發佈</a>
 </p>
 
-51 條常駐規則、144 份按需載入的標準、42 個技能、104 個鈎子和 18 個代理，另加一份涵蓋 71 個類別、共 920 項的審查清單。
+51 條常駐規則、151 份按需載入的標準、43 個技能、109 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 963 項的審查清單。
 
 ---
 
@@ -69,7 +69,7 @@ graph LR
 | [`hooks/`](hooks) | 在執行時攔截破壞性指令、密鑰和禁用模式 | 每一次工具呼叫之前 |
 | [`skills/`](skills) | 有文件說明的多步驟工作流程：deliver、review、plan、audit | 用戶呼叫 `/<name>` 時 |
 | [`agents/`](agents) | 專注於特定審查任務的子代理 | 明確委派時 |
-| [`checklists/`](checklists) | 涵蓋程式碼、基礎設施和流程的 920 項審查清單 | 審查時按需使用 |
+| [`checklists/`](checklists) | 涵蓋程式碼、基礎設施和流程的 963 項審查清單 | 審查時按需使用 |
 
 ## 包含的內容
 
@@ -136,7 +136,7 @@ graph LR
 
 ### 技能
 
-[`skills/`](skills/) 中有 42 個技能。每個技能都是一個載有 `SKILL.md` 的資料夾，按照 [`tools/lint-skills.py`](tools/lint-skills.py) 在 CI 中以 `--strict` 強制執行的六部分範本記錄步驟、輸出格式和規則：Overview、When to Use、Process、Common Rationalizations、Red Flags、Verification。這個檢查工具亦會把 frontmatter 當作嚴格的 YAML 解析，並拒絕會被 ` #` 靜靜截斷的描述。
+[`skills/`](skills/) 中有 43 個技能。每個技能都是一個載有 `SKILL.md` 的資料夾，按照 [`tools/lint-skills.py`](tools/lint-skills.py) 在 CI 中以 `--strict` 強制執行的六部分範本記錄步驟、輸出格式和規則：Overview、When to Use、Process、Common Rationalizations、Red Flags、Verification。這個檢查工具亦會把 frontmatter 當作嚴格的 YAML 解析，並拒絕會被 ` #` 靜靜截斷的描述。
 
 **技能有兩類。** 由模型呼叫的技能會把附有觸發字句的描述放進每個工作階段的上下文，所以 Claude 可以自行使用。由用戶呼叫的技能設定 `disable-model-invocation: true`：它的描述不會進入上下文，在輸入之前不會產生任何成本，也只有用戶可以啟動。需要手動觸發的都是用戶呼叫的技能：`/deploy`、`/cleanup`、`/hotfix`、`/guard`、`/setup`、`/skill-new`、`/incident`、`/readme`、`/gan`、`/migrate`、`/assessment`、`/module-audit`、`/benchmark` 和 `/session-log`。需要被其他技能呼叫的技能維持由模型呼叫，所以 `/pr-summary` 和 `/fix-issue` 都是這樣：`/morning` 會把工作交給它們。
 
@@ -164,6 +164,7 @@ graph LR
 | [`/explain`](skills/explain/SKILL.md) | 配合 Mermaid 圖解釋程式碼 |
 | [`/fix-issue`](skills/fix-issue/SKILL.md) | 按編號修正 GitHub Issue，並附上測試 |
 | [`/guard`](skills/guard/SKILL.md) | 凍結目錄並強制限定範圍 |
+| [`/bench`](skills/bench/SKILL.md) | 對電路板的一次硬件操作：預檢、操作者確認、執行、實驗記錄 |
 | [`/benchmark`](skills/benchmark/SKILL.md) | 以基線偵測效能倒退 |
 | [`/profile`](skills/profile/SKILL.md) | N+1 查詢、欠缺的索引、複雜度熱點 |
 | [`/onboard`](skills/onboard/SKILL.md) | 程式碼庫上手：架構圖和 Start Here 指南。第 0 階段在執行可信度掃描前先詢問。`--trust` 和 `--verify` 旗標可以不經互動預先決定 |
@@ -187,7 +188,7 @@ graph LR
 
 ### 鈎子
 
-[`hooks/`](hooks/) 中有 99 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
+[`hooks/`](hooks/) 中有 109 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
 
 **繞過渠道。** 每個鈎子都支援兩種渠道，任何一種都可以放行，兩者可以並存。
 
@@ -313,7 +314,7 @@ graph LR
 
 [`agents/`](agents/) 中有 18 個專門的子代理。每個代理都依照 [`TEMPLATE.md`](agents/TEMPLATE.md) 的代理範本，並承襲 [`_shared-principles.md`](agents/_shared-principles.md) 的共同規範。
 
-為減少 token 用量，代理的啟動已關閉。[`settings.json`](settings.json) 拒絕 `Agent`、`Workflow`、`CronCreate`、`RemoteTrigger` 和 `SendMessage`，並設定了 `disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false` 和 `disableAgentView`。上面的代理仍保留在磁碟上，但無法啟動，會委派給子代理的技能改為在目前的工作階段內直接執行其步驟。要重新啟用，刪除這些拒絕項目和設定即可。
+子代理已啟用，並控制成本。每個代理的 `model` 欄位決定其模型，[`settings.json`](settings.json) 中的 `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` 適用於所有沒有指定模型的子代理。呼叫時或代理檔案中指定的模型優先於該變數。四個硬件代理使用 opus。為減少 token 用量，仍然拒絕 `Workflow`、`CronCreate`、`RemoteTrigger` 和 `SendMessage`，並設定了 `disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false` 和 `disableAgentView`。要停用子代理，把 `Agent` 加入 `permissions.deny`。
 
 | 代理 | 用途 |
 |:------|:--------|
@@ -335,6 +336,10 @@ graph LR
 | [`scope-drift-detector`](agents/scope-drift-detector.md) | 把差異與計劃比較，找出範圍偏移 |
 | [`test-scenario-generator`](agents/test-scenario-generator.md) | 附優先次序和可追溯性的測試情境 |
 | [`type-design-analyzer`](agents/type-design-analyzer.md) | 從封裝、不變式表達和執行時安全的角度審查 TypeScript 型別設計 |
+| [`rtl-reviewer`](agents/rtl-reviewer.md) | 審查 RTL、約束和測試平台的時鐘、重設、跨時鐘域和握手 |
+| [`firmware-reviewer`](agents/firmware-reviewer.md) | 審查微控制器 C 程式碼、ESP-IDF、啟動和更新流程 |
+| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 在韌體、RTL、主機工具和文件之間比對同一個通訊協定 |
+| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | 把硬件聲明與其記錄核對 |
 
 ### 工作流程選擇指南
 
@@ -446,7 +451,7 @@ graph LR
 | 難以取捨 | 選擇 | 原因 |
 |:----------|:-------|:--------|
 | `/review` 或 `/assessment` | 差異層面的問題用 `/review`；整個系統的審計用 `/assessment` | `/review` 找出已寫程式碼中的缺陷；`/assessment` 找出應該存在卻欠缺的模式 |
-| `/review` 或 `/audit` | 着重安全用 `/audit`；一般質素用 `/review` | `/audit` 執行 STRIDE、依賴掃描和密鑰偵測；`/review` 套用 71 個類別的清單 |
+| `/review` 或 `/audit` | 着重安全用 `/audit`；一般質素用 `/review` | `/audit` 執行 STRIDE、依賴掃描和密鑰偵測；`/review` 套用 76 個類別的清單 |
 | `/respond` 或 `/deliver --pipeline` | 需要有人在場處理人和 AI 機械人的討論串時用 `/respond`，預設包括機械人，以 `--humans-only` 略過；無人在場地處理 AI 機械人討論串時用 `/deliver --pipeline` | 設定 `RESPOND_DRIVES_PIPELINE=1` 可以把機械人循環交給 `/respond`，令兩條流程的用語一致 |
 | `/investigate` 或 `/profile` | 正確性用 `/investigate`；效能用 `/profile` | `/investigate` 追查某件事為何失敗；`/profile` 找出正常運作程式碼中的瓶頸 |
 | `/refactor` 或 `/migrate` | 內部重組用 `/refactor`；框架或版本變更用 `/migrate` | `/refactor` 在自己的程式碼中保持行為不變；`/migrate` 依照上游官方的升級文件 |
@@ -521,15 +526,15 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 920-item review checklist across 71 categories
+  checklists/            Unified 963-item review checklist across 76 categories
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             144 on-demand standards, including the full text of every rule
-  agents/                18 specialized subagents
-  skills/                42 slash-command skills
+  standards/             151 on-demand standards, including the full text of every rule
+  agents/                22 specialized subagents
+  skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 106 runtime hooks
+  hooks/                 109 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

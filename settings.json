@@ -1464,6 +1464,24 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 ~/.claude/hooks/hardware-action-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/release-surface-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 ~/.claude/hooks/repo-fetch-blocker.py"
           }
         ]
@@ -1754,6 +1772,10 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/host-health-check.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/hardware-session-context.py"
           }
         ]
       },

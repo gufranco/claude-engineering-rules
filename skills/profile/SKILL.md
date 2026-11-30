@@ -78,6 +78,10 @@ Flags can be combined with a path: `/profile src/api --db`.
    - **Missing pagination:** iterating over unbounded collections from the database or API.
    - **Redundant computations:** the same expensive computation performed multiple times when the result could be cached or memoized.
 
+   **Firmware and RTL** replace steps 3 to 7 when the target is a device:
+   - **Firmware:** task CPU share from `vTaskGetRunTimeStats`, stack high-water marks, largest free heap block, time inside critical sections and interrupt handlers, flash reads on a hot path, and the padded signed image size against its slot.
+   - **RTL:** worst setup and hold path per clock with its start and end registers, logic levels, fan-out, resource use against the device, and the measured bandwidth of each memory port against its demand. A number comes from the timing report or a simulation counter, with the build id beside it.
+
 8. **For each bottleneck found, produce a finding.**
 
    Each finding includes:
