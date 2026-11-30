@@ -152,7 +152,7 @@ Immutability costs allocations. The cost matters in a narrow set of places and i
 | [`../hooks/mutation-method-blocker.py`](../hooks/mutation-method-blocker.py) | TypeScript and JavaScript: array, collection, property, prototype, destructuring and loop-target writes, plus framework state rules |
 | [`../hooks/python-mutation-guard.py`](../hooks/python-mutation-guard.py) | Python, parsed with `ast`: mutable defaults, parameter mutation, `object.__setattr__` outside init hooks, `global`, module-level and class-level containers, and dataclasses without `frozen=True` as advisory |
 | [`../hooks/polyglot-immutability-guard.py`](../hooks/polyglot-immutability-guard.py) | Go, Rust, C, C++, Swift, Java, Kotlin, C#, Dart, Ruby, Lua |
-| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, pyright, rubocop, luacheck, detekt, PMD, swiftlint and the Dart analyzer on every edited file; see Analyzer Catalog |
+| [`../hooks/immutability-analyzers.py`](../hooks/immutability-analyzers.py) | End of turn: clang-tidy, golangci-lint, ruff, pyright, rubocop, luacheck, detekt, PMD and swiftlint on every edited file; see Analyzer Catalog |
 | Type checkers | `tsc` with the strict flag set, `mypy --strict` or `pyright`, the Rust, Swift, Kotlin and Java compilers |
 | Linters | `@typescript-eslint/prefer-readonly-parameter-types`, `ruff` B006 and RUF012, `golangci-lint`, `clang-tidy`, detekt, RuboCop, luacheck, the Dart analyzer |
 | Review | [`../checklists/checklist.md`](../checklists/checklist.md) categories 1 and 5 |
@@ -210,11 +210,8 @@ Three layers enforce the directives:
 | Java | `pmd` | `MutableStaticState` | Blocks |
 | Swift | `swiftlint` | `shared_static_var` | Warns |
 | Swift | `swiftlint` | `top_level_var` | Warns |
-| Dart | `dart` | `PREFER_FINAL_FIELDS` | Blocks |
-| Dart | `dart` | `PREFER_FINAL_IN_FOR_EACH` | Blocks |
-| Dart | `dart` | `PREFER_FINAL_LOCALS` | Blocks |
 
-Editor and command-line runs apply the same rules through user-level configs that the dotfiles installer links into `~/.clang-tidy`, `~/.golangci.yml`, `~/.config/ruff/ruff.toml`, `~/.config/rubocop/config.yml`, `~/.config/luacheck/.luacheckrc` and `~/analysis_options.yaml`; where the tool supports an include, those files include the configs in [`analyzers/`](../analyzers/) rather than copying them.
+Editor and command-line runs apply the same rules through user-level configs that the dotfiles installer links into `~/.clang-tidy`, `~/.golangci.yml`, `~/.config/ruff/ruff.toml`, `~/.config/rubocop/config.yml` and `~/.config/luacheck/.luacheckrc`; where the tool supports an include, those files include the configs in [`analyzers/`](../analyzers/) rather than copying them.
 
 The catalog is held to the code by [`tests/scripts/test_analyzer_catalog.py`](../tests/scripts/test_analyzer_catalog.py), and every row is proven against the real tool by `make test-analyzers`, which runs locally because CI runners do not carry these analyzers. Rules that need type information the tools lack outside a full build, such as detekt `VarCouldBeVal` and Dart `must_be_immutable`, are covered by the write-time hooks instead.
 

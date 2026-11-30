@@ -128,22 +128,6 @@ FIXTURES: dict[str, tuple[str, str]] = {
         "a.swift",
         ("var counter = 0\nstruct Config {\n    static var shared = Config()\n}\n"),
     ),
-    "dart": (
-        "a.dart",
-        (
-            "class Box {\n"
-            "  int _size = 1;\n"
-            "  int area(List<int> xs) {\n"
-            "    var w = 2;\n"
-            "    var factor = 3;\n"
-            "    for (var x in xs) {\n"
-            "      w += x;\n"
-            "    }\n"
-            "    return w * _size * factor;\n"
-            "  }\n"
-            "}\n"
-        ),
-    ),
 }
 
 

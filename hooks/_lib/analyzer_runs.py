@@ -12,7 +12,6 @@ from .analyzer_parsers import (
     RawFinding,
     parse_checkstyle,
     parse_clang_tidy,
-    parse_dart,
     parse_golangci,
     parse_luacheck,
     parse_pmd,
@@ -28,7 +27,6 @@ CLANG_TIDY_FALLBACKS = (
     "/opt/homebrew/opt/llvm/bin/clang-tidy",
     "/usr/local/opt/llvm/bin/clang-tidy",
 )
-DART_PUBSPEC = 'name: probe\nenvironment:\n  sdk: ">=3.0.0 <4.0.0"\n'
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,17 +201,6 @@ def _swiftlint(binary: str, path: Path, _scratch: Path) -> Invocation:
     return Invocation(argv=argv, cwd=path.parent)
 
 
-def _dart(binary: str, path: Path, scratch: Path) -> Invocation:
-    library = scratch / "lib"
-    library.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(config("analysis_options.yaml"), scratch / "analysis_options.yaml")
-    (scratch / "pubspec.yaml").write_text(DART_PUBSPEC, encoding="utf-8")
-    copy = library / path.name
-    shutil.copyfile(path, copy)
-    argv = (binary, "analyze", "--format=machine", str(copy))
-    return Invocation(argv=argv, cwd=scratch, path_map={str(copy): str(path)})
-
-
 def _rules(*names: str) -> frozenset[str]:
     return frozenset(names)
 
@@ -338,18 +325,6 @@ ANALYZERS: dict[str, Analyzer] = {
         _swiftlint,
         parse_swiftlint,
     ),
-    "dart": Analyzer(
-        "dart",
-        "dart",
-        "brew install dart-sdk",
-        frozenset({0, 1, 2, 3}),
-        _rules(
-            "PREFER_FINAL_FIELDS", "PREFER_FINAL_LOCALS", "PREFER_FINAL_IN_FOR_EACH"
-        ),
-        _rules(),
-        _dart,
-        parse_dart,
-    ),
 }
 
 LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
@@ -362,7 +337,6 @@ LANGUAGE_BY_SUFFIX: dict[str, tuple[str, ...]] = {
     ".kts": ("kotlin",),
     ".java": ("java",),
     ".swift": ("swift",),
-    ".dart": ("dart",),
 }
 
 

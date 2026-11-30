@@ -277,7 +277,7 @@ graph LR
 | [`python-mutation-guard.py`](hooks/python-mutation-guard.py) | PreToolUse Write/Edit/MultiEdit | ASTに基づくPythonのイミュータビリティです。変更可能な既定値、引数を通じたコレクションの変更、`global`、モジュールやクラスレベルのコンテナ、`object.__setattr__`による抜け道をブロックし、引数の属性への書き込みとfrozenでないdataclassは警告します |
 | [`polyglot-immutability-guard.py`](hooks/polyglot-immutability-guard.py) | PreToolUse Write/Edit/MultiEdit | Go、Rust、C、C++、Swift、Java、Kotlin、C#、Dart、Ruby、Luaの共有された変更可能な状態 |
 | [`idempotency-guard.py`](hooks/idempotency-guard.py) | PreToolUse Write/Edit/MultiEdit | 繰り返すと安全でない操作です。素の`mkdir`と`ln -s`、ガードのないrcファイルへの追記、Terraformの`timestamp()`と`uuid()`、無効にしたKafkaの冪等プロデューサー |
-| [`immutability-analyzers.py`](hooks/immutability-analyzers.py) | PostToolUse Write/Edit/MultiEdit, Stop | ターン内で編集したファイルに対し、[`analyzers/`](analyzers/)の設定でclang-tidy、golangci-lint、ruff、pyright、rubocop、luacheck、detekt、PMD、swiftlint、Dartのアナライザーを実行します。変更した行への指摘はブロックし、アナライザーがない場合もブロックします。変更していない行への指摘は、調べるべきアドバイザリーとしてモデルに渡します |
+| [`immutability-analyzers.py`](hooks/immutability-analyzers.py) | PostToolUse Write/Edit/MultiEdit, Stop | ターン内で編集したファイルに対し、[`analyzers/`](analyzers/)の設定でclang-tidy、golangci-lint、ruff、pyright、rubocop、luacheck、detekt、PMD、swiftlintを実行します。変更した行への指摘はブロックし、アナライザーがない場合もブロックします。変更していない行への指摘は、調べるべきアドバイザリーとしてモデルに渡します |
 | [`retro-pointer.py`](hooks/retro-pointer.py) | Stop | ブロックが溜まったとき、セッションの終わりに1行の要約を`systemMessage`としてユーザーに表示します |
 | [`review-state-guard.py`](hooks/review-state-guard.py) | PreToolUse Bash | ユーザーが書いていないレビューへの、誤ったREQUEST_CHANGES、DISMISS、DELETEをブロックします |
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | トークンを節約するため、CLIコマンドをRTK経由に書き換えます |

@@ -25,7 +25,6 @@ LUACHECK_LINE = re.compile(
     r"^(?P<path>.+?):(?P<line>\d+):\d+: \((?P<rule>[EW]\d+)\) (?P<message>.+)$",
     re.MULTILINE,
 )
-DART_FIELDS = 8
 
 
 def _json(output: str) -> object | None:
@@ -68,15 +67,6 @@ def parse_luacheck(output: str) -> Parsed:
             m.group("path"), int(m.group("line")), m.group("rule"), m.group("message")
         )
         for m in LUACHECK_LINE.finditer(output)
-    )
-
-
-def parse_dart(output: str) -> Parsed:
-    rows = (line.split("|", DART_FIELDS - 1) for line in output.splitlines())
-    return tuple(
-        RawFinding(row[3], int(row[4]), row[2], row[7])
-        for row in rows
-        if len(row) == DART_FIELDS and row[4].isdigit()
     )
 
 

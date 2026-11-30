@@ -40,7 +40,6 @@ def test_every_analyzer_config_file_exists():
         "detekt.yml",
         "pmd.xml",
         "swiftlint.yml",
-        "analysis_options.yaml",
     )
 
     # Act
@@ -167,26 +166,6 @@ def test_golangci_runs_the_package_from_the_module_root(tmp_path):
         tmp_path,
         "./internal/store",
         {"internal/store/a.go": str(source)},
-    )
-
-
-def test_dart_analyzes_a_copy_under_the_directive_options(tmp_path):
-    # Arrange
-    source = tmp_path / "card.dart"
-    source.write_text("class Card {}\n", encoding="utf-8")
-    scratch = tmp_path / "scratch"
-    scratch.mkdir()
-
-    # Act
-    invocation = _build("dart", source, scratch)
-
-    # Assert
-    assert (
-        (scratch / "analysis_options.yaml").read_text(encoding="utf-8"),
-        invocation.path_map,
-    ) == (
-        config("analysis_options.yaml").read_text(encoding="utf-8"),
-        {str(scratch / "lib" / "card.dart"): str(source)},
     )
 
 

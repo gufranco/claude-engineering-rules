@@ -277,7 +277,7 @@ graph LR
 | [`python-mutation-guard.py`](hooks/python-mutation-guard.py) | PreToolUse Write/Edit/MultiEdit | 以 AST 為本的 Python 不可變性：攔截可變的預設值、透過參數修改集合、`global`、模組和類別層級的容器，以及 `object.__setattr__` 後門；對參數屬性寫入和非 frozen 的 dataclass 發出警告 |
 | [`polyglot-immutability-guard.py`](hooks/polyglot-immutability-guard.py) | PreToolUse Write/Edit/MultiEdit | Go、Rust、C、C++、Swift、Java、Kotlin、C#、Dart、Ruby 和 Lua 中共用的可變狀態 |
 | [`idempotency-guard.py`](hooks/idempotency-guard.py) | PreToolUse Write/Edit/MultiEdit | 不能安全重複的操作：光寫的 `mkdir` 和 `ln -s`、沒有守衛的 rc 檔案附加、Terraform 的 `timestamp()` 和 `uuid()`、被關掉的 Kafka 冪等生產者 |
-| [`immutability-analyzers.py`](hooks/immutability-analyzers.py) | PostToolUse Write/Edit/MultiEdit, Stop | 以 [`analyzers/`](analyzers/) 中的設定，對本輪編輯過的檔案執行 clang-tidy、golangci-lint、ruff、pyright、rubocop、luacheck、detekt、PMD、swiftlint 和 Dart 分析器；改動行上的問題會攔截，欠缺分析器亦會攔截，未改動行上的問題則作為待調查的提示交給模型 |
+| [`immutability-analyzers.py`](hooks/immutability-analyzers.py) | PostToolUse Write/Edit/MultiEdit, Stop | 以 [`analyzers/`](analyzers/) 中的設定，對本輪編輯過的檔案執行 clang-tidy、golangci-lint、ruff、pyright、rubocop、luacheck、detekt、PMD 和 swiftlint；改動行上的問題會攔截，欠缺分析器亦會攔截，未改動行上的問題則作為待調查的提示交給模型 |
 | [`retro-pointer.py`](hooks/retro-pointer.py) | Stop | 攔截累積時，在工作階段結束時以 `systemMessage` 向用戶顯示一行摘要 |
 | [`review-state-guard.py`](hooks/review-state-guard.py) | PreToolUse Bash | 攔截對非用戶本人撰寫的審查誤用 REQUEST_CHANGES、DISMISS 或 DELETE |
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | 把 CLI 指令改寫為經 RTK 執行，以節省 token |

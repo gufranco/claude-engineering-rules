@@ -13,7 +13,6 @@ from _lib.analyzer_parsers import (  # noqa: E402
     RawFinding,
     parse_checkstyle,
     parse_clang_tidy,
-    parse_dart,
     parse_golangci,
     parse_luacheck,
     parse_pmd,
@@ -223,24 +222,6 @@ def test_parse_swiftlint_reads_rule_ids():
 
     # Assert
     assert findings == (RawFinding("/r/a.swift", 3, "shared_static_var", "static var"),)
-
-
-def test_parse_dart_reads_machine_format():
-    # Arrange
-    output = "ERROR|LINT|PREFER_FINAL_LOCALS|/t/lib/a.dart|10|5|3|Local variables should be final.\nnoise line\n"
-
-    # Act
-    findings = parse_dart(output)
-
-    # Assert
-    assert findings == (
-        RawFinding(
-            "/t/lib/a.dart",
-            10,
-            "PREFER_FINAL_LOCALS",
-            "Local variables should be final.",
-        ),
-    )
 
 
 def test_parsers_reject_unparsable_json():
