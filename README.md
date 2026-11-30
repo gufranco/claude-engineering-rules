@@ -144,7 +144,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 |:------|:-------------|
 | [`/deliver`](skills/deliver/SKILL.md) | Delivery pipeline: commit, PR, release, CI checks, worktrees |
 | [`/review`](skills/review/SKILL.md) | Three-pass code review, QA analysis, visual audit |
-| [`/respond`](skills/respond/SKILL.md) | Handle incoming review comments: classify, verify, draft replies, validate locally, post, resolve, monitor CI |
+| [`/respond`](skills/respond/SKILL.md) | Handle incoming review comments: classify, verify, draft replies, validate locally, post, resolve, monitor CI. Read-only on a repository the account cannot push to |
 | [`/assessment`](skills/assessment/SKILL.md) | Architecture completeness audit. Finds missing patterns, planted defects, and standout opportunities. Grades AI slop with [`tools/slop-scan.py`](tools/slop-scan.py), which runs the `ai-slop-blocker` detectors over every Markdown file and a commit range, and removes it by deletion. Outputs a machine-readable findings table that `/respond` can consume. Flags README badges that differ from the standard block |
 | [`/plan`](skills/plan/SKILL.md) | Spec folders with discovery, scope review, ADRs, scaffolding |
 | [`/audit`](skills/audit/SKILL.md) | Security audit, threat modeling, supply chain checks. `/audit trust` adds untrusted-project safety scanning with IOC catalog at [`trust-patterns.md`](skills/audit/trust-patterns.md) |

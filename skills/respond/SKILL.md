@@ -65,6 +65,7 @@ If no subcommand is given, default to the full workflow.
    ```
 
 5. Validate. If PR is `CLOSED` or `MERGED`, ask before proceeding. If no PR is found and no argument is passed, stop.
+   - When the repository belongs to someone else, or the acting account lacks push permission per `gh api repos/<o>/<r> --jq .permissions`, the run is read-only. Never resolve, minimize, reply, push, or trigger a bot. Run Phases 1 to 3 and report each finding's verdict with its reproduction, so the user can pass it on.
 6. Warn on uncommitted changes that conflict with the working tree the skill will modify.
 7. When the PR author is the acting account, run `python3 ~/.claude/hooks/ai-review-request.py --repo <owner/name> --pr <n> --account <account>` once. It subscribes the PR to every AI reviewer the repository supports and does nothing when that is already in place. The push in Phase 6 triggers the same check through the hook.
 
