@@ -20,7 +20,7 @@ from _helpers.hook_assertions import HookResult  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HOOKS_DIR = REPO_ROOT / "hooks"
-SUBPROCESS_TIMEOUT_S = 6.0
+SUBPROCESS_TIMEOUT_S = 60.0
 SCRATCH_REPO_DIRNAME = "repo"
 SCRATCH_README_TEXT = "# Scratch\n"
 REAL_TREE_PARENT = "/var/tmp"

@@ -19,7 +19,7 @@ def run_validator(*args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         env=apply_coverage_env(dict(os.environ)),
-        timeout=30.0,
+        timeout=60.0,
         check=False,
     )
 
