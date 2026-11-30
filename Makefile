@@ -68,7 +68,9 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    tools/machine-leak-scan.py \
                    hooks/_lib/sandbox_links.py \
                    hooks/sandbox-link-guard.py \
-                   hooks/sandbox-link-audit.py
+                   hooks/sandbox-link-audit.py \
+                   hooks/docker-ephemeral-guard.py \
+                   hooks/host-health-check.py
 
 YAMLLINT   := $(call tool,yamllint)
 ZIZMOR     := $(call tool,zizmor)

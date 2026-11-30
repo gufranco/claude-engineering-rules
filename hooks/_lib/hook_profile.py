@@ -65,6 +65,8 @@ STANDARD_HOOKS = MINIMAL_HOOKS | frozenset(
         "typeorm-schema-sync",
         "migration-idempotency",
         "dockerfile-compose-quality",
+        "docker-ephemeral-guard",
+        "host-health-check",
         "markdown-link-discipline",
         "doc-sync-guard",
         "conventional-commits",

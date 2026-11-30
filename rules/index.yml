@@ -196,7 +196,7 @@ always_loaded:
     triggers: [clean room, clean-room, reverse engineering, compatibility, drop-in, parity, black box, terms of service, trademark, provenance, rom, bios, dump, patch]
 
   docker-dependencies:
-    description: Short core for keeping every project dependency in the Docker image. The image carries the interpreter, libraries and every tool, pinned; the host carries Docker and git only; every documented command runs through the container; no native-tool fast path; a doctor checks the container and the engine, never host tool versions. Full text in standards/docker-dependencies.md
+    description: Short core for keeping every project dependency in the Docker image. The image carries the interpreter, libraries and every tool, pinned; the host carries Docker and git only; every documented command runs through the container; no native-tool fast path; a doctor checks the container and the engine, never host tool versions; every run, create and compose run carries --rm and every build carries --no-cache; a step that can hang runs under timeout inside the container. Full text in standards/docker-dependencies.md
     triggers: [docker, dockerfile, container, compose, "install python", winget, "host dependency", toolchain, doctor, prerequisites]
 
   emulator-runs:
@@ -281,8 +281,8 @@ on_demand:
 
   docker-dependencies:
     path: standards/docker-dependencies.md
-    description: Where each dependency lives when a project uses Docker. The host holds Docker and git, the image holds everything else pinned, user artifacts are bind-mounted read-only, install instructions list Docker and git then one container command, entry points are shell and PowerShell launchers, and the doctor checks the engine, the clone and the mounts
-    triggers: [docker, dockerfile, container, compose, "install python", winget, "host dependency", toolchain, doctor, prerequisites, "bind mount"]
+    description: Where each dependency lives when a project uses Docker. The host holds Docker and git, the image holds everything else pinned, user artifacts are bind-mounted read-only, install instructions list Docker and git then one container command, entry points are shell and PowerShell launchers, and the doctor checks the engine, the clone and the mounts. Containers carry --rm, builds carry --no-cache, a step that can hang runs under timeout inside the container, and the Colima VM is sized from the guest's working set
+    triggers: [docker, dockerfile, container, compose, "install python", winget, "host dependency", toolchain, doctor, prerequisites, "bind mount", "--rm", "--no-cache", colima, "docker build"]
 
   emulator-runs:
     path: standards/emulator-runs.md

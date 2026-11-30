@@ -1454,6 +1454,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 ~/.claude/hooks/docker-ephemeral-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 ~/.claude/hooks/repo-fetch-blocker.py"
           }
         ]
@@ -1740,6 +1749,10 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/project-workspace.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/host-health-check.py"
           }
         ]
       },

@@ -21,7 +21,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁�
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">Releases</a>
 </p>
 
-51 always-on rules, 144 on-demand standards, 42 skills, 104 hooks, and 18 agents, plus a 920-item review checklist in 71 categories.
+51 always-on rules, 144 on-demand standards, 42 skills, 106 hooks, and 18 agents, plus a 920-item review checklist in 71 categories.
 
 ---
 
@@ -187,7 +187,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 ### Hooks
 
-104 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
+106 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
 
 **Bypass channels.** Every hook supports two. Either grants a pass; both coexist.
 
@@ -244,6 +244,8 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | Blocks `gh run list --commit` with a SHA shorter than 40 characters, which matches no runs and exits 0, so a CI wait built on it reports done or not started |
 | [`dirty-tree-push-guard.py`](hooks/dirty-tree-push-guard.py) | PreToolUse Bash | Blocks `git push` while tracked files are modified and the call does not stage everything, so the pushed commit is the tree that was tested |
 | [`colima-temp-mount-guard.py`](hooks/colima-temp-mount-guard.py) | PreToolUse Bash | Blocks a Docker mount from `/tmp`, `/var/folders`, `$TMPDIR` or an `mktemp` folder outside the home directory when Colima runs Docker, since Colima mounts such a folder empty |
+| [`docker-ephemeral-guard.py`](hooks/docker-ephemeral-guard.py) | PreToolUse Bash | Blocks `docker run`, `docker create`, `docker container run` and `docker compose run` without `--rm`, and `docker build`, `docker buildx build`, `docker image build` and `docker compose build` without `--no-cache`, so an exited container is deleted and no build reuses or keeps layer cache. Reads each command segment, follows `sudo` and `command`, and skips `--help` and text inside quotes. Bypass `DOCKER_EPHEMERAL_GUARD_DISABLE=1` |
+| [`host-health-check.py`](hooks/host-health-check.py) | SessionStart | Reads `sysctl vm.swapusage` and, at 75% swap use or more, tells the session to run heavy builds one at a time and stop idle containers. Silent when `sysctl` is absent or its answer is unreadable. Bypass `HOST_HEALTH_CHECK_DISABLE=1` |
 | [`gh-token-guard.py`](hooks/gh-token-guard.py) | PreToolUse Bash | Requires inline `GH_TOKEN`, blocks `gh auth switch`. Exempts `gh auth` plus invocations that reach no API (`--version`, `--help` or `-h` anywhere in the call, `config`, `alias`, `completion`). Reads commands on every line, and ignores `gh` text inside single quotes or a quoted heredoc body |
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | Enforces the knowledge-note specification inside the second brain: missing frontmatter, missing `## For future agent` preamble, an undated volatile claim, a wikilink to a note that does not exist, a pointer with no resolvable target (FRESH-3), a write into the immutable raw folder, a removal outside trash. Skips `specs/`, `eval/` and [`tests/`](tests/), which hold plan artifacts rather than notes, and the vault's local workspace folder when `.git/info/exclude` registers it. Bypass `KNOWLEDGE_NOTE_DISABLE=1` |
 | [`memory-write-guard.py`](hooks/memory-write-guard.py) | PreToolUse Write/Edit/MultiEdit | Keeps the session memory directory a generated artifact while a second brain vault is configured: every Write or Edit into the memory directory is blocked, since `/brain compile` writes it as a script, and an edit to `MEMORY.md` passes only when it leaves the compiled block unchanged. Completely inert when `SECOND_BRAIN_VAULT` is unset or does not resolve, so a clone without a vault keeps the harness default. Bypass `MEMORY_WRITE_GUARD_DISABLE=1` |
@@ -531,7 +533,7 @@ $HOME/.claude/
   agents/                18 specialized subagents
   skills/                42 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 104 runtime hooks
+  hooks/                 106 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

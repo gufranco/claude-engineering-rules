@@ -31,6 +31,25 @@ Every documented command, the doctor included, goes through the container: a thi
 
 A doctor running inside the container reports the container's tools. The host-side checks are Docker's engine answering, the checkout being a git clone with its submodules, and the bind mounts arriving with content. On macOS with Colima, a mount outside the VM's shared folders arrives empty with no error, so the doctor checks that a known file is visible.
 
+## Ephemeral Containers and Builds
+
+Nothing Docker produces is kept past the run that needed it.
+
+| Command | Required flag | Why |
+|:--------|:--------------|:----|
+| `docker run`, `docker create`, `docker container run`, `docker compose run` | `--rm` | The container and its writable layer are deleted when it exits |
+| `docker build`, `docker buildx build`, `docker image build`, `docker compose build` | `--no-cache` | The build neither reads nor depends on layers left by an earlier one |
+
+The flags belong in the Makefile or script target, not only in commands typed in a session, since most runs go through a target. A target's recipe reads:
+
+```sh
+docker run --rm -v "$PWD:/work" -w /work "$IMAGE" timeout 1800 make test
+```
+
+`--rm` acts on exit. A container whose caller was killed, such as by a tool timeout, keeps running and keeps its CPU until its own command ends, so a step that can hang runs under `timeout` inside the container. Set the limit from the measured duration of the slowest run plus headroom.
+
+The Colima VM is sized from the guest's working set, never from what the host shows for it: the Linux guest fills any memory it is given with file cache that macOS cannot reclaim. Read `colima ssh -- free -m` and the guest's out-of-memory history before raising `memory` in the profile.
+
 ## What Not To Do
 
 - A fast path that uses a tool when the host has it. It is a second, untested configuration, and the host becomes a dependency again.
