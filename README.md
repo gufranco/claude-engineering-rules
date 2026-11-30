@@ -317,7 +317,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 18 specialized subagents in [`agents/`](agents/). Each follows the agent template at [`TEMPLATE.md`](agents/TEMPLATE.md) and inherits shared discipline from [`_shared-principles.md`](agents/_shared-principles.md).
 
-Agent spawning is off to cut token use. [`settings.json`](settings.json) denies `Agent`, `Workflow`, `CronCreate`, `RemoteTrigger`, and `SendMessage`, and sets `disableWorkflows`, `enableWorkflows: false`, `workflowKeywordTriggerEnabled: false`, and `disableAgentView`. The agents above stay on disk but cannot be launched, and skills that delegate to a subagent run their steps inline. To re-enable, remove those deny entries and keys.
+Subagents are on, and priced down. Each agent's `model` field picks its tier, and `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in [`settings.json`](settings.json) covers every subagent that names no model, such as the built-in `general-purpose` and `Plan`, which would otherwise inherit the session model. To push every subagent onto one model, also set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. The multi-agent features stay off to cut token use: the same file denies `Workflow`, `CronCreate`, `RemoteTrigger`, and `SendMessage`, and sets `disableWorkflows`, `enableWorkflows: false`, `workflowKeywordTriggerEnabled: false`, and `disableAgentView`. To turn subagents off again, add `Agent` to `permissions.deny`.
 
 | Agent | Purpose |
 |:------|:--------|

@@ -2,7 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 180,
   "env": {
-    "VAULT_AUTO_CAPTURE": "1"
+    "VAULT_AUTO_CAPTURE": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "attribution": {
     "commit": "",
@@ -85,7 +86,6 @@
       "Read(./**/*id_ed25519*)",
       "Edit(./**/*id_ed25519*)",
       "Read(**/node_modules/**)",
-      "Agent",
       "Workflow",
       "CronCreate",
       "RemoteTrigger",
