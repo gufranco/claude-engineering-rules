@@ -63,6 +63,7 @@ TOOL_DIRECTIVE = re.compile(
       | shellcheck \s+ (?: disable | enable | shell | source | source-path
           | external-sources ) \b
       | shfmt:
+      | bats \s+ (?: test_tags | file_tags ) =
       | -\*- \s* coding: \s* \S
       | SAFETY:
       | SPDX- [\w-]+ :

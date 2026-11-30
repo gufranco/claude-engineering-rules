@@ -163,6 +163,8 @@ def test_no_file_level_suppression_marker(tool_use, run_hook):
         ("/repo/src/app.py", "# fmt: off\nx = 1\n# fmt: on\n"),
         ("/repo/src/app.py", "# pylint: disable=too-many-locals\nx = 1\n"),
         ("/repo/scripts/run.sh", "# shellcheck disable=SC2086\necho $x\n"),
+        ("/repo/test/run.bats", "# bats test_tags=slow\nx=1\n"),
+        ("/repo/test/run.bats", "# bats file_tags=slow\nx=1\n"),
         ("/repo/src/lib.rs", "// SAFETY: ptr is non-null and aligned\nunsafe { *p }\n"),
         ("/repo/src/app.ts", "// SPDX-License-Identifier: Apache-2.0\nconst x = 1\n"),
         ("/repo/src/app.py", "# SPDX-FileCopyrightText: 2026 Example\nx = 1\n"),
