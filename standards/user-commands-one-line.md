@@ -71,7 +71,7 @@ Here `run.sh check` exits non-zero on a bad state, so the backfill cannot run af
 ## Exceptions
 
 - A single command needs no chaining, but still follows the bans above.
-- An interactive step that must read a terminal, such as a login, cannot run through `!`; give the user one line to run in their own terminal.
+- An interactive step that must read a terminal, such as a login, cannot run through `!`; give the user one line to run in their own terminal. A `!` line reads EOF at the first prompt, so `sudo` there fails with `a terminal is required to read the password`, and so does a tool that calls `sudo` partway through, such as a Homebrew cask writing under `/Library`. For a root step, prefer running it from the session: plain `sudo` succeeds through the Touch ID dialog when `/etc/pam.d/sudo_local` carries `pam_tid`, and otherwise `sudo -A` with `SUDO_ASKPASS` pointing at a `chmod 700` script that returns the `text returned` of an `osascript` `display dialog ... with hidden answer`. The password then goes from the dialog to `sudo` and never into the transcript; delete the script afterwards.
 - Commands shown for reference in documentation or a runbook are not commands handed to the user to run now.
 
 ## Enforcement
