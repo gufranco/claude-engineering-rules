@@ -42,6 +42,8 @@ def _messages(path: str, text: str) -> list[tuple[str, bool]]:
         ("/repo/src/feed.service.ts", False),
         ("/repo/src/models.py", False),
         ("/repo/tests/fixtures/data.json", False),
+        ("/repo/tests/hooks/__init__.py", False),
+        ("/repo/src/__tests__/__init__.py", False),
         ("/home/user/.claude/tests/hooks/test_guard.py", False),
     ],
 )

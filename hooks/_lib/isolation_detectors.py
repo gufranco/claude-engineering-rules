@@ -32,6 +32,7 @@ from .test_paths import is_test_file
 
 JS_SUFFIXES = frozenset({".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"})
 PY_SUFFIX = ".py"
+PACKAGE_MARKER = "__init__.py"
 JS_RETRY_CONFIG = re.compile(r"^(?:playwright|vitest)\.config\.[cm]?[jt]s$")
 PY_RETRY_CONFIGS = frozenset({"pytest.ini", "pyproject.toml", "setup.cfg", "tox.ini"})
 OWN_SUITE_SEGMENT = "/.claude/tests/"
@@ -56,7 +57,7 @@ def _suffix(path: str) -> str:
 
 def is_test_source(path: str) -> bool:
     name = PurePosixPath(path).name
-    if _suffix(path) not in JS_SUFFIXES | {PY_SUFFIX}:
+    if _suffix(path) not in JS_SUFFIXES | {PY_SUFFIX} or name == PACKAGE_MARKER:
         return False
     if name == "conftest.py" or (name.startswith("test_") and name.endswith(PY_SUFFIX)):
         return True
