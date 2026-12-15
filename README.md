@@ -21,7 +21,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁�
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">Releases</a>
 </p>
 
-51 always-on rules, 151 on-demand standards, 43 skills, 109 hooks, and 22 agents, plus a 963-item review checklist in 76 categories.
+51 always-on rules, 151 on-demand standards, 43 skills, 112 hooks, and 22 agents, plus a 967-item review checklist in 76 categories.
 
 ---
 
@@ -69,7 +69,7 @@ graph LR
 | [`hooks/`](hooks) | Runtime blocks for destructive commands, secrets, banned patterns | Before every tool call |
 | [`skills/`](skills) | Documented multi-step workflows: deliver, review, plan, audit | When the user invokes `/<name>` |
 | [`agents/`](agents) | Specialized subagents for focused review tasks | When delegated explicitly |
-| [`checklists/`](checklists) | 963-item review checklist for code, infra, and process | On demand during review |
+| [`checklists/`](checklists) | 967-item review checklist for code, infra, and process | On demand during review |
 
 ## What's Included
 
@@ -148,7 +148,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`/assessment`](skills/assessment/SKILL.md) | Architecture completeness audit. Finds missing patterns, planted defects, and standout opportunities. Grades AI slop with [`tools/slop-scan.py`](tools/slop-scan.py), which runs the `ai-slop-blocker` detectors over every Markdown file and a commit range, and removes it by deletion. Outputs a machine-readable findings table that `/respond` can consume. Flags README badges that differ from the standard block |
 | [`/plan`](skills/plan/SKILL.md) | Spec folders with discovery, scope review, ADRs, scaffolding |
 | [`/audit`](skills/audit/SKILL.md) | Security audit, threat modeling, supply chain checks. `/audit trust` adds untrusted-project safety scanning with IOC catalog at [`trust-patterns.md`](skills/audit/trust-patterns.md) |
-| [`/test`](skills/test/SKILL.md) | Test execution, perf, lint, CI smoke, stub generation |
+| [`/test`](skills/test/SKILL.md) | Test execution, perf, lint, CI smoke, stub generation, test isolation proof |
 | [`/deploy`](skills/deploy/SKILL.md) | Post-merge landing and canary monitoring |
 | [`/investigate`](skills/investigate/SKILL.md) | Systematic debugging with hypothesis testing, 3-strike limit |
 | [`/research`](skills/research/SKILL.md) | Multi-source research with entity resolution and citation discipline |
@@ -188,7 +188,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 ### Hooks
 
-109 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
+112 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
 
 **Bypass channels.** Every hook except `hardware-action-guard` and `release-surface-guard` supports two. Either grants a pass; both coexist.
 
@@ -226,6 +226,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`console-log-blocker.py`](hooks/console-log-blocker.py) | PreToolUse Write/Edit | Blocks `console.*` in non-test code. No allow marker; only third-party tool directives are honored. |
 | [`conventional-commits.py`](hooks/conventional-commits.py) | PreToolUse Bash | Validates conventional commit format |
 | [`commit-test-weakening.py`](hooks/commit-test-weakening.py) | PreToolUse Bash | Blocks a commit whose test files, summed across every changed and untracked test file that defines a test case and compared with the last commit, lose test cases or assertions or gain skip markers. It reads the working tree, so a test removed by a shell script is caught as well as one removed with Edit, and a test moved to another file nets to zero. Bypass `COMMIT_TEST_WEAKENING_DISABLE=1` |
+| [`test-isolation-push-gate.py`](hooks/test-isolation-push-gate.py) | PreToolUse Bash | Blocks a `git push` whose outgoing commits change a Jest, Vitest or pytest test file with no proof for its current content. The proof comes from [`tools/test-isolation-proof.py`](tools/test-isolation-proof.py), which runs the files alone, shuffled, twice on one database, after and before their sibling test files, in parallel with them and under CPU contention, and records each file's SHA-256 in the git directory. An unreadable repository blocks. |
 | [`coverage-exclusion-guard.py`](hooks/coverage-exclusion-guard.py) | PreToolUse Write/Edit/MultiEdit | Blocks an edit that adds a coverage exclusion directive to source, such as `istanbul ignore`, `c8 ignore`, `pragma: no cover`, `#[coverage(off)]`, `LCOV_EXCL_LINE`, `GCOVR_EXCL_START`, or a Verilator or simulator coverage-off pragma, and an edit to a coverage config that writes a threshold under 100. A new omit or exclude entry asks for confirmation, since only generated and vendored paths may be excluded. Prose files are exempt. Bypass `COVERAGE_EXCLUSION_GUARD_DISABLE=1`. |
 | [`dangerous-command-blocker.py`](hooks/dangerous-command-blocker.py) | PreToolUse Bash | 190 patterns: destructive shell commands, reverse shells, cloud deletions, IaC destroy. A heredoc body fed to `cat`, `tee`, `git`, `gh` or `glab` is data and is not matched; a body fed to a shell still is. A Docker or Podman flag such as `-f`, `-a` or `-v` counts only as its own token inside the same call, a protected path such as `.git`, `.env` or `.claude` counts only as an argument of the `rm` call itself, `.git` counts only as a whole path component, so a bare mirror named like `name.git` is an ordinary path, and deleting a `.env` file under a literal `/tmp` or `/private/tmp` path is allowed unless the path climbs out with `..`. Git global options such as `-C` and `-c` are stripped before matching, so `git -C <dir> push --force` blocks like the plain form, and `-f` or a cluster such as `-fu` counts as a force push. A build-directory cleanup skips the remaining checks only when every segment of the command is that cleanup. Input that is not valid JSON blocks. Protected-branch pushes are allowed when the repository the push targets, following `cd` and `-C`, is listed in a machine-local `solo-repos.txt`, seeded from [`solo-repos.example.txt`](solo-repos.example.txt); a push whose target cannot be determined never qualifies. Deleting a test file and searching `/` or the home directory with `find`, `grep -r`, `rg`, or `fd` raise a confirmation prompt, except a test file that is untracked and in no commit |
 | [`doc-sync-guard.py`](hooks/doc-sync-guard.py) | PreToolUse Bash | Blocks a `git commit` whose staged diff makes existing documentation false. Four certain checks: a variable the code reads that `.env.example` does not name, and an export, CLI flag, or package script removed while tracked markdown still names it. Checks the repository a leading `cd` or `git -C` names, and includes unstaged changes for `commit -a`. Changelogs, ADRs, and specs are exempt as historical records. Bypass `DOC_SYNC_DISABLE=1` |
@@ -242,6 +243,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`gateguard-fact-force.py`](hooks/gateguard-fact-force.py) | PreToolUse Write/Edit/MultiEdit | Forces reading a file before the first edit per session unless the user named the path. Operationalizes the pre-flight "Confidence" rule |
 | [`gcloud-config-guard.py`](hooks/gcloud-config-guard.py) | PreToolUse Bash | Forces `--configuration` per call |
 | [`gh-run-watch-blocker.py`](hooks/gh-run-watch-blocker.py) | PreToolUse Bash | Blocks `gh run watch` and equivalents that poll every 3s and burn the API rate budget, including `glab ci view --live` and `glab ci status --wait` or `--live`. Text in single quotes or a quoted heredoc body is not read as a command. Bypass `GH_RUN_WATCH_DISABLE=1` |
+| [`ci-rerun-guard.py`](hooks/ci-rerun-guard.py) | PreToolUse Bash | Blocks `gh run rerun`, a rerun through `gh api` and `glab ci retry` unless the command names a runner cause inline, such as `CI_RERUN_REASON='runner lost communication'`. A reason that mentions timing, a flake or a test is refused, because a failed test is read with `--log-failed` and fixed. |
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | Blocks `gh run list --commit` with a SHA shorter than 40 characters, which matches no runs and exits 0, so a CI wait built on it reports done or not started |
 | [`dirty-tree-push-guard.py`](hooks/dirty-tree-push-guard.py) | PreToolUse Bash | Blocks `git push` while tracked files are modified and the call does not stage everything, so the pushed commit is the tree that was tested |
 | [`colima-temp-mount-guard.py`](hooks/colima-temp-mount-guard.py) | PreToolUse Bash | Blocks a Docker mount from `/tmp`, `/var/folders`, `$TMPDIR` or an `mktemp` folder outside the home directory when Colima runs Docker, since Colima mounts such a folder empty |
@@ -281,6 +283,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`check-then-act-blocker.py`](hooks/check-then-act-blocker.py) | PreToolUse Write/Edit/MultiEdit | Flags a read that decides a write followed by that write. Warns by default through `additionalContext`, which the model reads; blocks under `CHECK_THEN_ACT_ENFORCE=1` |
 | [`transaction-scope-guard.py`](hooks/transaction-scope-guard.py) | PreToolUse Write/Edit/MultiEdit | Flags network I/O and timers inside a transaction, and array-mode transactions carrying dependent writes |
 | [`dedup-store-guard.py`](hooks/dedup-store-guard.py) | PreToolUse Write/Edit/MultiEdit | Blocks in-memory deduplication ledgers that empty on restart, in TypeScript, JavaScript, Python, Go, Java, Kotlin, C#, Ruby, Dart, Rust, Elixir and Clojure |
+| [`test-isolation-guard.py`](hooks/test-isolation-guard.py) | PreToolUse Write/Edit/MultiEdit | Blocks test code that depends on other tests, on order or on runner speed: a delete or update with no `where`, `TRUNCATE`, rows seeded in `beforeAll`, retries, an awaited fixed wait at test level, a wall-clock budget, `Math.random()` or `random.*`, `jest.useFakeTimers()` over real I/O, and a `virtual: true` mock of an installed package. Whole-table reads, cache flushes, seeded identities and `Date.now()` identities are advisories. Covers TypeScript, JavaScript and Python tests, Playwright and Vitest retry settings, and pytest `--reruns`. |
 | [`concurrent-fanout-guard.py`](hooks/concurrent-fanout-guard.py) | PreToolUse Write/Edit/MultiEdit | Flags unbounded `Promise.all` over caller-supplied input |
 | [`python-mutation-guard.py`](hooks/python-mutation-guard.py) | PreToolUse Write/Edit/MultiEdit | AST-based Python immutability: blocks mutable defaults, collection mutation through parameters, `global`, module and class level containers, and `object.__setattr__` escapes; warns on parameter attribute writes and non-frozen dataclasses |
 | [`polyglot-immutability-guard.py`](hooks/polyglot-immutability-guard.py) | PreToolUse Write/Edit/MultiEdit | Shared mutable state in Go, Rust, C, C++, Swift, Java, Kotlin, C#, Dart, Ruby and Lua |
@@ -534,7 +537,7 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 963-item review checklist across 76 categories
+  checklists/            Unified 967-item review checklist across 76 categories
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
@@ -542,7 +545,7 @@ $HOME/.claude/
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 109 runtime hooks
+  hooks/                 112 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

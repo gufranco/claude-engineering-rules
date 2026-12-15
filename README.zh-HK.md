@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本發佈</a>
 </p>
 
-51 條常駐規則、151 份按需載入的標準、43 個技能、109 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 963 項的審查清單。
+51 條常駐規則、151 份按需載入的標準、43 個技能、112 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
 
 ---
 
@@ -69,7 +69,7 @@ graph LR
 | [`hooks/`](hooks) | 在執行時攔截破壞性指令、密鑰和禁用模式 | 每一次工具呼叫之前 |
 | [`skills/`](skills) | 有文件說明的多步驟工作流程：deliver、review、plan、audit | 用戶呼叫 `/<name>` 時 |
 | [`agents/`](agents) | 專注於特定審查任務的子代理 | 明確委派時 |
-| [`checklists/`](checklists) | 涵蓋程式碼、基礎設施和流程的 963 項審查清單 | 審查時按需使用 |
+| [`checklists/`](checklists) | 涵蓋程式碼、基礎設施和流程的 967 項審查清單 | 審查時按需使用 |
 
 ## 包含的內容
 
@@ -148,7 +148,7 @@ graph LR
 | [`/assessment`](skills/assessment/SKILL.md) | 架構完整性審計。找出欠缺的模式、預先埋下的缺陷和可以出色發揮的機會。以 [`tools/slop-scan.py`](tools/slop-scan.py) 為 AI 冗詞評分並以刪除的方式去除，這個工具會在每個 Markdown 檔案和一段提交範圍上執行 `ai-slop-blocker` 的偵測器。輸出一份 `/respond` 可以讀取的機器可讀問題表。亦會標出與標準徽章區塊不一致的 README |
 | [`/plan`](skills/plan/SKILL.md) | 包含需求探索、範圍覆檢、ADR 和骨架生成的規格資料夾 |
 | [`/audit`](skills/audit/SKILL.md) | 安全審計、威脅建模、供應鏈檢查。`/audit trust` 借助 [`trust-patterns.md`](skills/audit/trust-patterns.md) 的 IOC 目錄，為不可信的項目加入安全掃描 |
-| [`/test`](skills/test/SKILL.md) | 測試執行、效能、lint、CI 冒煙測試、樁程式碼生成 |
+| [`/test`](skills/test/SKILL.md) | 測試執行、效能、lint、CI 冒煙測試、樁程式碼生成、測試隔離證明 |
 | [`/deploy`](skills/deploy/SKILL.md) | 合併後的落地和金絲雀監察 |
 | [`/investigate`](skills/investigate/SKILL.md) | 以假設驗證進行有系統的除錯，最多嘗試三次 |
 | [`/research`](skills/research/SKILL.md) | 附實體辨識和引用規範的多來源研究 |
@@ -188,7 +188,7 @@ graph LR
 
 ### 鈎子
 
-[`hooks/`](hooks/) 中有 109 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
+[`hooks/`](hooks/) 中有 112 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
 
 **繞過渠道。** 每個鈎子都支援兩種渠道，任何一種都可以放行，兩者可以並存。
 
@@ -226,6 +226,7 @@ graph LR
 | [`console-log-blocker.py`](hooks/console-log-blocker.py) | PreToolUse Write/Edit | 攔截非測試程式碼中的 `console.*`。沒有放行標記，只遵從第三方工具的指令。 |
 | [`conventional-commits.py`](hooks/conventional-commits.py) | PreToolUse Bash | 驗證 Conventional Commits 格式 |
 | [`commit-test-weakening.py`](hooks/commit-test-weakening.py) | PreToolUse Bash | 把所有定義了測試案例的已改動和未追蹤測試檔案加總，與上一次提交相比，測試案例或斷言減少、或略過標記增加的提交會被攔截。它讀取工作區，因此用 shell 腳本刪除的測試和用 Edit 刪除的一樣會被發現，移到另一個檔案的測試則互相抵消。繞過方式為 `COMMIT_TEST_WEAKENING_DISABLE=1` |
+| [`test-isolation-push-gate.py`](hooks/test-isolation-push-gate.py) | PreToolUse Bash | 當送出的提交更改了 Jest、Vitest 或 pytest 測試檔，而該檔目前的內容沒有證明時，封鎖 `git push`。證明由 [`tools/test-isolation-proof.py`](tools/test-isolation-proof.py) 產生：它把檔案單獨執行、打亂次序、在同一資料庫執行兩次、在相鄰測試檔之前和之後執行、與它們並行執行，以及在 CPU 負載下執行，並把每個檔案的 SHA-256 記錄在 git 目錄。無法讀取儲存庫時會封鎖。 |
 | [`coverage-exclusion-guard.py`](hooks/coverage-exclusion-guard.py) | PreToolUse Write/Edit/MultiEdit | 攔截在原始碼加入覆蓋率排除指令的編輯，例如 `istanbul ignore`、`c8 ignore`、`pragma: no cover`、`#[coverage(off)]` 或 `LCOV_EXCL_LINE`，亦攔截把覆蓋率設定的門檻寫到 100 以下的編輯。只有生成的程式碼和第三方程式碼的路徑可以排除，所以新增 omit 或 exclude 項目時會要求確認。文字檔案不受限制。繞過：`COVERAGE_EXCLUSION_GUARD_DISABLE=1`。 |
 | [`dangerous-command-blocker.py`](hooks/dangerous-command-blocker.py) | PreToolUse Bash | 190 種模式：破壞性的 shell 指令、反向 shell、雲端資源刪除、IaC 的 destroy。傳給 `cat`、`tee`、`git`、`gh` 或 `glab` 的 heredoc 正文屬於數據，不作配對；傳給 shell 的正文仍會配對。Docker 或 Podman 的 `-f`、`-a`、`-v` 等旗標只有作為同一次呼叫中的獨立參數時才計算；`.git`、`.env`、`.claude` 等受保護路徑只有作為 `rm` 呼叫本身的參數時才計算；`.git` 只有作為完整的路徑組成部分時才計算，所以 `name.git` 這類裸鏡像是普通路徑；刪除字面路徑 `/tmp` 或 `/private/tmp` 下的 `.env` 檔案是容許的，除非路徑以 `..` 跳出。配對前會去掉 `-C`、`-c` 等 git 全局選項，所以 `git -C <dir> push --force` 與一般寫法一樣會被攔截，`-f` 或 `-fu` 這類組合亦算強制推送。只有當指令的每一段都是清理建置目錄時，這種清理才可以略過其餘檢查。不是有效 JSON 的輸入會被攔截。當推送的目標儲存庫（會追蹤 `cd` 和 `-C`）列在本機的 `solo-repos.txt` 中時，容許推送到受保護分支，這個檔案以 [`solo-repos.example.txt`](solo-repos.example.txt) 為範本；無法確定目標的推送不計在內。刪除測試檔案，以及以 `find`、`grep -r`、`rg` 或 `fd` 搜尋 `/` 或主目錄，會彈出確認，但未被追蹤且不在任何提交中的測試檔案除外 |
 | [`doc-sync-guard.py`](hooks/doc-sync-guard.py) | PreToolUse Bash | 攔截暫存差異會令現有文件變假的 `git commit`。四項肯定的檢查：程式碼讀取了 `.env.example` 沒有列出的變數，以及刪除了已追蹤 Markdown 仍在提及的匯出、CLI 旗標或套件腳本。檢查前置的 `cd` 或 `git -C` 指定的儲存庫，並在 `commit -a` 時包括未暫存的改動。變更記錄、ADR 和規格作為歷史記錄不在此列。繞過：`DOC_SYNC_DISABLE=1` |
@@ -242,6 +243,7 @@ graph LR
 | [`gateguard-fact-force.py`](hooks/gateguard-fact-force.py) | PreToolUse Write/Edit/MultiEdit | 除非用戶點名了路徑，否則每個工作階段在第一次編輯檔案前都必須先讀它。這是 pre-flight 中 Confidence 規則的落實 |
 | [`gcloud-config-guard.py`](hooks/gcloud-config-guard.py) | PreToolUse Bash | 每次呼叫都強制指定 `--configuration` |
 | [`gh-run-watch-blocker.py`](hooks/gh-run-watch-blocker.py) | PreToolUse Bash | 攔截每 3 秒輪詢一次、耗盡 API 速率額度的 `gh run watch` 及其等效指令，包括 `glab ci view --live` 和 `glab ci status --wait` 或 `--live`。單引號內或帶引號的 heredoc 正文中的文字不會當作指令。繞過：`GH_RUN_WATCH_DISABLE=1` |
+| [`ci-rerun-guard.py`](hooks/ci-rerun-guard.py) | PreToolUse Bash | 封鎖 `gh run rerun`、經 `gh api` 的重跑和 `glab ci retry`，除非指令內寫明執行器的原因，例如 `CI_RERUN_REASON='runner lost communication'`。提及時序、偶發失敗或測試的原因會被拒絕，因為失敗的測試要用 `--log-failed` 讀取並修正。 |
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | 攔截使用短於 40 個字元的 SHA 的 `gh run list --commit`，這種呼叫配對不到任何執行並以 exit 0 結束，以它為基礎的 CI 等候會報告已完成或未開始 |
 | [`gh-token-guard.py`](hooks/gh-token-guard.py) | PreToolUse Bash | 要求內嵌的 `GH_TOKEN`，攔截 `gh auth switch`。`gh auth` 以及不存取 API 的呼叫（`--version`、呼叫中任何位置的 `--help` 或 `-h`、`config`、`alias`、`completion`）不受限制。會讀取每一行的指令，並忽略單引號內或帶引號的 heredoc 正文中的 `gh` 文字 |
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | 在第二大腦中強制執行知識筆記規格：欠缺 frontmatter、欠缺 `## For future agent` 前言、沒有日期而可能變動的說法、指向不存在筆記的 wiki 連結、沒有可解析目標的指標（FRESH-3）、寫入不可變的 raw 資料夾，以及在 trash 以外刪除。略過存放計劃產物而非筆記的 `specs/`、`eval/` 和 [`tests/`](tests/)，以及在 `.git/info/exclude` 中登記的知識庫本地工作區資料夾。繞過：`KNOWLEDGE_NOTE_DISABLE=1` |
@@ -274,6 +276,7 @@ graph LR
 | [`check-then-act-blocker.py`](hooks/check-then-act-blocker.py) | PreToolUse Write/Edit/MultiEdit | 標示決定某次寫入的讀取以及隨後的那次寫入。預設透過模型會讀取的 `additionalContext` 發出警告；在 `CHECK_THEN_ACT_ENFORCE=1` 下攔截 |
 | [`transaction-scope-guard.py`](hooks/transaction-scope-guard.py) | PreToolUse Write/Edit/MultiEdit | 標示交易中的網絡 I/O 和計時器，以及包含互相依賴寫入的陣列模式交易 |
 | [`dedup-store-guard.py`](hooks/dedup-store-guard.py) | PreToolUse Write/Edit/MultiEdit | 在 TypeScript、JavaScript、Python、Go、Java、Kotlin、C#、Ruby、Dart、Rust、Elixir 和 Clojure 中，攔截重新啟動後就會清空的記憶體去重記錄 |
+| [`test-isolation-guard.py`](hooks/test-isolation-guard.py) | PreToolUse Write/Edit/MultiEdit | 封鎖依賴其他測試、執行次序或執行器速度的測試程式碼：沒有 `where` 的 delete 或 update、`TRUNCATE`、在 `beforeAll` 建立的資料列、重試、測試層級中等待的固定延遲、實際時間上限、`Math.random()` 或 `random.*`、在真實 I/O 上使用 `jest.useFakeTimers()`，以及對已安裝套件使用 `virtual: true` 的模擬。讀取整張表、清空快取、來自種子的識別碼和 `Date.now()` 識別碼只會提出建議。涵蓋 TypeScript、JavaScript 和 Python 測試、Playwright 和 Vitest 的重試設定，以及 pytest 的 `--reruns`。 |
 | [`concurrent-fanout-guard.py`](hooks/concurrent-fanout-guard.py) | PreToolUse Write/Edit/MultiEdit | 標示對呼叫方傳入數據沒有上限的 `Promise.all` |
 | [`python-mutation-guard.py`](hooks/python-mutation-guard.py) | PreToolUse Write/Edit/MultiEdit | 以 AST 為本的 Python 不可變性：攔截可變的預設值、透過參數修改集合、`global`、模組和類別層級的容器，以及 `object.__setattr__` 後門；對參數屬性寫入和非 frozen 的 dataclass 發出警告 |
 | [`polyglot-immutability-guard.py`](hooks/polyglot-immutability-guard.py) | PreToolUse Write/Edit/MultiEdit | Go、Rust、C、C++、Swift、Java、Kotlin、C#、Dart、Ruby 和 Lua 中共用的可變狀態 |
@@ -526,7 +529,7 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 963-item review checklist across 76 categories
+  checklists/            Unified 967-item review checklist across 76 categories
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
@@ -534,7 +537,7 @@ $HOME/.claude/
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 109 runtime hooks
+  hooks/                 112 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

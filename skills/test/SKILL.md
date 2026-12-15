@@ -34,6 +34,7 @@ Pick the row that matches the invocation, then follow that subcommand's section 
 | `/test perf <url>` | Load test an HTTP endpoint |
 | `/test stubs <path>` | Generate test stubs for uncovered code |
 | `/test flaky` | Detect flaky tests by running the suite multiple times |
+| `/test isolation <files>` | Prove changed tests pass alone, shuffled, twice on one database, beside their neighbours, in parallel and under load |
 
 ---
 
@@ -149,6 +150,41 @@ Load test HTTP endpoints. Auto-detects the best available tool.
 1. Flag: p99 > 1s, error rate > 1%.
 2. **Compare mode**: run once, wait for user signal, run again. Side-by-side comparison with percentage changes.
 3. Clean up temp files.
+
+---
+
+## isolation
+
+Prove that each changed test file passes in every arrangement another run can put it in. Repeating the whole suite, as `flaky` does, rarely reorders tests or leaves rows behind, so it misses most isolation defects.
+
+### Steps
+
+1. List the changed test files: `git diff --name-only <base>...HEAD` plus untracked test files.
+2. Find the folder the runner starts in, the one holding the Jest or Vitest config or `pyproject.toml`, and the command CI uses there.
+3. Run the proof from that folder:
+
+   ```bash
+   python3 ~/.claude/tools/test-isolation-proof.py --cwd <package dir> --command '<runner command>' <files>
+   ```
+
+4. Read every `FAIL` line. Each names the mode and the run that broke:
+
+   | Mode | A failure means |
+   |---|---|
+   | alone | The test needs something another file sets up |
+   | shuffled | Tests in the file depend on each other's order or state |
+   | twice on one database | The test collides with rows or files it left behind |
+   | after or before its neighbours | A sibling file leaks state into it, or it leaks into them |
+   | parallel with its neighbours | Two files share rows, keys, ports, or files |
+   | under CPU contention | A wall-clock budget, a fixed wait, or a race the scheduler hides |
+
+5. Fix the cause in the test or the code per [`standards/testing.md`](../../standards/testing.md) "Data Ownership", then rerun until every mode passes. The tool records the proof for the exact file content in the git directory; the push gate reads that record.
+
+### Rules
+
+- A failing mode is a defect in this change. Never lower `--seeds` or `--repeat` to get a pass.
+- Never add a retry, a longer timeout, or a sleep to make a mode pass.
+- An unsupported mode, such as parallel without `pytest-xdist`, is a failure: install the plugin with the owner's approval, or report it.
 
 ---
 

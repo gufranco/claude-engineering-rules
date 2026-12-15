@@ -40,6 +40,14 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/polyglot-immutability-guard.py \
                    hooks/idempotency-guard.py \
                    hooks/dedup-store-guard.py \
+                   hooks/test-isolation-guard.py \
+                   hooks/ci-rerun-guard.py \
+                   hooks/test-isolation-push-gate.py \
+                   hooks/_lib/test_isolation_detectors.py \
+                   hooks/_lib/test_isolation_python.py \
+                   hooks/_lib/test_isolation_text.py \
+                   hooks/_lib/test_isolation_proof.py \
+                   tools/test-isolation-proof.py \
                    hooks/_lib/suppression.py \
                    hooks/_lib/audit_log.py \
                    hooks/_lib/project_workspace.py \

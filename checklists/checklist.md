@@ -235,13 +235,17 @@ Full testing philosophy, policies, and guidelines: [`standards/testing.md`](../s
 #### Determinism
 
 - [ ] No dependency on current time, unseeded random values, network calls, shared database state, execution order, timing delays, or file system state. See [`standards/testing.md`](../standards/testing.md) Deterministic Tests for the full flakiness table
+- [ ] Each test owns its data: rows created in the test or `beforeEach`, never shared from `beforeAll`; identities from `randomUUID`, never from the seed; every read, delete, and update scoped to rows the test owns. See [`standards/testing.md`](../standards/testing.md) Data Ownership
+- [ ] Code that reads or writes a whole table or a singleton row runs in a database of its own
+- [ ] No retries, no fixed sleep waiting for a condition, no fake timers over `nextTick` or `setImmediate` while real I/O runs
+- [ ] Each changed test passes alone, shuffled, twice on the same database, and beside its neighbours
 - [ ] Snapshot tests strip non-deterministic values: timestamps, UUIDs, random tokens
 
 #### Mock policy (STRICT, blocking issue)
 
 See [`standards/testing.md`](../standards/testing.md) Mocks Policy for the full mock policy with rationale.
 
-- [ ] Database, Redis, queues, and caches use real connections via docker-compose, with `beforeAll()` seed and `afterAll()` cleanup
+- [ ] Database, Redis, queues, and caches use real connections via docker-compose, with each test seeding and removing its own rows
 - [ ] Own services and modules tested with real implementations, not mocks
 - [ ] Only external third-party APIs, time, and randomness are mocked
 - [ ] Any mock of internal infrastructure is a **blocking issue**
@@ -257,7 +261,7 @@ See [`standards/testing.md`](../standards/testing.md) Mocks Policy for the full 
 
 - [ ] Test scenario planning: each requirement mapped to test scenarios with P0/P1/P2 priority before implementation
 - [ ] Test tagging for selective execution: `@unit`, `@integration`, `@e2e`, `@slow`, `@smoke`
-- [ ] Test resource isolation: random ports, per-worker DB schemas, OS temp directories, env var restore after each test
+- [ ] Test resource isolation: random ports, per-worker databases, OS temp directories, env var restore after each test
 - [ ] Hidden effect tests for write operations: failed operations do not mutate data. Assert both the error AND that the database is unchanged
 - [ ] Overdoing tests for targeted operations: control records remain untouched after operating on a different record
 

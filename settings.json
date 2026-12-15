@@ -1428,6 +1428,24 @@
         "hooks": [
           {
             "type": "command",
+            "command": "python3 ~/.claude/hooks/ci-rerun-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/test-isolation-push-gate.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "python3 ~/.claude/hooks/gh-short-sha-guard.py"
           }
         ]
@@ -1564,6 +1582,15 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/dedup-store-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/test-isolation-guard.py"
           }
         ]
       },

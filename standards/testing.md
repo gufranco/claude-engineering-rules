@@ -38,7 +38,7 @@ it('marks a pending task done when it is completed', () => {
 **Allowed:** External third-party APIs outside your control, systems you do not own and cannot run locally, Time/Date, Randomness
 
 **NEVER Mock:**
-- **Database**: connect to a real database. Add it to docker-compose for the test environment. Use `beforeAll()` to seed, `afterAll()` to clean up
+- **Database**: connect to a real database. Add it to docker-compose for the test environment. Each test creates the rows it needs and removes them afterwards, per [Data Ownership](#data-ownership-strict)
 - **Redis, caches, queues**: connect to real instances. Add them to docker-compose
 - **Your own services and modules**: if the code calls an internal service, the test calls the real service. Mocking your own code proves the mock works, not the code
 
@@ -261,7 +261,9 @@ Use a fake data generator to produce test data. Never use hardcoded static value
 
 Static values hide couplings. A test passing with `"test@example.com"` might fail with `"María.O'Connor+tag@subdomain.example.co.uk"`. Fake generators catch these edge cases.
 
-**Seeding:** seed the generator per test file or describe block. Same seed produces the same sequence on every run.
+**Seeding:** reseed the generator before each test from that test's own name, so a test gets the same values on every run whatever ran before it. A seed set once per file hands each test whatever the earlier tests left in the sequence, so adding, skipping, or reordering a test changes the values of every test after it. Never share one seed constant across files.
+
+**Values, not identities.** The seeded generator supplies descriptive values. Anything that must be unique in a shared store comes from a source that is unique per run, per [Data Ownership](#data-ownership-strict): a seeded identity is replayed on every run and collides with the rows a crashed run left behind and with every other file that uses the same seed.
 
 **Filler, not the input under test.** Generate filler values: emails, names, ids, timestamps, anything the assertion does not depend on. A literal that is itself the behavior under test stays literal, such as the exact command string a hook must block or the worked example an expected value comes from, because it is the oracle.
 
@@ -280,13 +282,26 @@ Static values hide couplings. A test passing with `"test@example.com"` might fai
 const user = { name: 'John Doe', email: 'test@example.com' };
 ```
 
-**Good:** realistic values, deterministic through the seed.
+**Good:** realistic values, deterministic per test, identities unique per run.
 
 ```typescript
+import { randomUUID } from 'node:crypto';
 import { faker } from '@faker-js/faker';
-faker.seed(12345);
-const user = { name: faker.person.fullName(), email: faker.internet.email() };
+
+beforeEach(() => {
+  faker.seed(seedFrom(expect.getState().currentTestName ?? ''));
+});
+
+const user = {
+  id: randomUUID(),
+  name: faker.person.fullName(),
+  email: `${randomUUID()}@test.local`,
+};
 ```
+
+`seedFrom` is any stable string-to-integer hash, such as the first eight hex digits of a SHA-256. In pytest, an autouse fixture reseeds from `request.node.nodeid`.
+
+Values the product validates, such as emails, usernames, and phone numbers, are drawn from the space its validators accept: a provider the validator never rejects, or a project helper that returns an allowed value. A generator that sometimes produces a value the product rightly rejects turns a correct test into one that fails at random.
 
 During code review, static test data is a **blocking issue** with the same severity as mocking internal infrastructure.
 
@@ -439,6 +454,31 @@ These scenarios catch bugs that standard happy-path and validation tests miss. I
 
 Typos, config values, single-line fixes with no behavior change: a short list of 1-3 scenarios or "no new scenarios, existing tests cover this" is enough.
 
+## Data Ownership (STRICT)
+
+A test shares its database, cache, queue, and file system with the other tests in its file, with every file that runs in the same worker, with parallel workers, and with whatever a crashed run left behind. Each test owns the data it creates and touches nothing else.
+
+| Rule | Failure it prevents | Do |
+|---|---|---|
+| Each test creates the rows it uses | Rows seeded in `beforeAll` are shared, and the tests that run first change them, so order decides the result | Seed in the test's Arrange or in `beforeEach`, through a named helper that returns what it created |
+| Identities are unique per run | A seeded or constant key is inserted again on the next run and collides with leftovers and with other files | Primary keys, unique columns, emails, usernames, external ids, idempotency keys, cache keys, queue and channel names come from `crypto.randomUUID()`, `uuid.uuid4()`, or a per-process counter combined with one. `Date.now()` alone is not unique |
+| Reads are scoped to owned rows | A count or list over the whole table includes another test's rows | Filter by the ids the test created or by a run-unique tag it wrote |
+| Writes are scoped to owned rows | A whole-table delete, update, truncate, or cache flush removes another test's data mid-run | Every delete and update in a test carries a `where` over ids the test owns |
+| Cleanup covers what the call could write | A service that walks a whole table writes rows for entities the test never seeded, and those rows break another suite's teardown | Delete by the scope argument the service was given, such as `gameId`, in `afterEach` |
+| Passing never depends on cleanup having run | A crashed, interrupted, or timed-out run skips `afterEach` and `afterAll` | Unique identities make leftovers harmless; cleanup keeps the store small and is not what makes the test pass |
+
+### Choosing the isolation boundary
+
+1. **Data the test owns, inside a database per worker.** The default: per-worker databases cloned from a migrated template, and every test following the table above.
+2. **A database of its own.** Required when the code under test reads or writes a whole table or a singleton row, such as global configuration, feature flags, a leaderboard, or a "pending items" queue. No scoping in the test can hide another test's rows from that code.
+3. **A transaction rolled back after each test.** Allowed only when the code under test opens no transaction and no connection of its own. It hides isolation-level behavior, so never for write-path or race tests.
+
+A cache flush is allowed only on a cache database the worker owns. A shared Redis or Valkey takes per-test key prefixes and a scoped delete.
+
+### What the database must not contain for the test to pass
+
+Nothing. A test passes against a database that already holds rows from other tests, from earlier runs, and from runs that crashed. A test that needs an empty table needs a database of its own.
+
 ## Deterministic Tests
 
 Every test must produce the same result on every run, on every machine. A test that passes 99% of the time is a broken test.
@@ -447,12 +487,18 @@ Every test must produce the same result on every run, on every machine. A test t
 
 | Source of flakiness | Fix |
 |---------------------|-----|
-| Current time | Inject a fixed clock or mock `Date.now()` |
-| Random values | Seed the fake data generator per test file. Never use unseeded random generation |
+| Current time | Inject a fixed clock or set the system time to a fixed instant. A test whose outcome depends on the hour, the day, or the gap between two `Date.now()` calls fails at midnight, at month end, or when two calls land in the same millisecond |
+| Random values | Reseed the fake data generator before each test. Never `Math.random()`, `random.random()`, or an unseeded generator in a test |
 | Network calls | Mock external APIs (allowed by mock policy) |
-| Shared database state | Isolate per test: unique IDs, transactions that rollback, or fresh schema |
-| Test execution order | No shared mutable state between tests. Each test sets up its own data |
-| Timing and delays | Never use `setTimeout` or `sleep` in assertions. Use deterministic signals (events, callbacks, polling with timeout) |
+| Shared database state | Follow [Data Ownership](#data-ownership-strict): each test owns its rows, identities are unique per run, reads and deletes are scoped to what the test owns |
+| Test execution order | No state shared between tests: no rows from `beforeAll`, no module-level variable one test writes and another reads, no mock or fake timer left installed. Each test sets up and tears down its own |
+| Timing and delays | Never a fixed sleep to wait for something to happen. Wait on the event, or poll with a bounded deadline that fails loudly when it expires |
+| Wall-clock budgets | No real expiry, tick, deadline, or elapsed-time bound that a slow runner can miss: a 50 ms expiry checked after async setup, a 200 ms repair timer racing a 500 ms backoff, a timeout that also pays for opening a connection. Move a fake clock to the instant, or trigger the step from the code's own seam. A performance bound belongs in a benchmark with a controlled environment, never in the suite |
+| Race tests | Force the interleaving: hold the first caller until the others have arrived, or block one transaction on a lock the test holds and detect the wait, as in [`concurrency.md`](concurrency.md) "Interleaving with a barrier". A race left to the scheduler passes when the calls happen not to overlap. A branch reached only by losing a race gets its own test that forces the loss |
+| Background work | Every promise, retry loop, interval, subscription, or fire-and-forget write a test starts is awaited or stopped before the test ends. Code under test exposes the handle for it, such as `settled()` or `stop()`. Work that outlives its test lands in the next one |
+| UI async | Wait for the state with `findBy` or `waitFor`, never for time. A stubbed `requestAnimationFrame`, mock, or spy is restored in `afterEach` |
+| Fake timers over real I/O | Fake only the clock. Faking `nextTick`, `setImmediate`, or microtasks stalls database and socket clients that schedule work on them |
+| Retries | Never configure retries: `jest.retryTimes`, `pytest --reruns`, Playwright `retries`, a CI step that reruns failures. A retry turns a defect into a pass |
 | File system | Use temp directories, clean up in `afterEach` |
 | The developer's machine | Set the git identity inside any repository the test creates, point `HOME` at a temp directory before reading a dotfile, and assert each platform branch on the platform that takes it |
 
@@ -461,6 +507,20 @@ A test that passes only where the author ran it fails first in CI. Typical cause
 If a test fails intermittently, fix or delete it. Flaky tests erode trust in the entire suite and train developers to ignore failures.
 
 A test that failed once and passed on a rerun is flaky, including one that failed only while other suites, containers or builds ran beside it. A green rerun never clears it and is never a push gate. Reproduce the failure under comparable load, find the cause, and fix the code or the test before pushing; when the code hides the evidence, such as a tool's stderr sent to `/dev/null`, capture it with a `PATH` shim during the reproduction.
+
+A CI job is rerun only for a runner cause, such as a lost runner, a cancellation, a registry outage, or the spending limit, and the cause is named inline: `CI_RERUN_REASON='runner lost communication' gh run rerun <run-id> --failed`. A failed test is read with `gh run view <run-id> --log-failed` and fixed.
+
+### Proving Isolation
+
+Every changed test file passes the proof before it is pushed:
+
+```bash
+python3 ~/.claude/tools/test-isolation-proof.py --cwd <package dir> --command '<runner command>' <test files>
+```
+
+It runs the files alone, shuffled under the reverse order and three seeds, twice against the same database, after and before the sibling test files in one worker, in parallel with them, and five times under CPU contention. Jest, Vitest, and pytest are supported; a mode a runner cannot run is a failure. A passing proof is recorded in the git directory against the exact file content, and the push gate refuses a push whose changed test files have no record for their current content. `/test isolation` walks through it.
+
+A failure that appears only under contention reproduces by slowing one side, such as 100 ms on each new connection or a random 0 to 200 ms delay before a call. Reproduce it that way, watch it fail, then fix the code or the test and watch the same reproduction pass.
 
 ## Test Tagging
 
@@ -494,7 +554,7 @@ When changing the database schema, apply the change to the local dev database an
 Tests running in parallel must not compete for shared resources.
 
 - **Ports**: use random or OS-assigned ports, port 0. Never hardcode, 3000, 8080: they fail in parallel runs or when the port is in use
-- **Database schemas**: use per-test or per-worker schemas, unique database names, or transactional rollback to prevent test data collisions
+- **Database schemas**: use per-worker databases, with each test owning its rows, or a database per test file when the code reads whole tables. See [Choosing the isolation boundary](#choosing-the-isolation-boundary)
 - **File system**: use OS-provided temp directories with unique prefixes per test. Clean up in `afterEach`
 - **Environment variables**: restore originals after each test. Leaked changes cause order-dependent failures
 
@@ -568,3 +628,6 @@ Detect performance regressions before they reach production.
 
 Enforced by: [`hooks/mock-internal-blocker.py`](../hooks/mock-internal-blocker.py).
 Enforced by: [`hooks/tdd-gate.py`](../hooks/tdd-gate.py).
+Enforced by: [`hooks/test-isolation-guard.py`](../hooks/test-isolation-guard.py).
+Enforced by: [`hooks/test-isolation-push-gate.py`](../hooks/test-isolation-push-gate.py).
+Enforced by: [`hooks/ci-rerun-guard.py`](../hooks/ci-rerun-guard.py).

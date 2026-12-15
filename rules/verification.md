@@ -11,7 +11,7 @@ No completion claim without fresh evidence run in this session. Previous runs, c
 - Never read test results with `tail -N`; gate on the exit code and read the full output for the counts.
 - A check that errored or would not parse is failed, never skipped. Gate on exit codes, never on grepping output. Confirm which stream carries the payload before parsing.
 - Calibrate an existence oracle both ways before trusting it: a name that cannot exist reports absent, one that exists reports present.
-- Before blaming your change, stash it and rerun. A randomized-order suite failing outside the diff reruns with order fixed, `-p no:randomly` for pytest.
+- Before blaming your change, stash it and rerun. A randomized-order suite failing outside the diff reruns with order fixed, `-p no:randomly` for pytest, to attribute it; the order dependence it reveals is then fixed, never accepted.
 - A blocked tool call ran nothing. Re-read the target and repeat the whole command. A pass after a block is the first real check.
 - Run `date` before reasoning about today, deadlines, or elapsed time.
 - A timestamp written into a file is copied from `date -u` run in the same response, never estimated or carried from an earlier reading.

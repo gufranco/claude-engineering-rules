@@ -115,6 +115,16 @@
       "tool_name": "Write"
     }
   },
+  "ci-rerun-guard": {
+    "env": {},
+    "payload": {
+      "hook_event_name": "PreToolUse",
+      "tool_input": {
+        "command": "gh run rerun 40507014427 --failed"
+      },
+      "tool_name": "Bash"
+    }
+  },
   "comment-blocker": {
     "env": {},
     "payload": {
@@ -531,6 +541,27 @@
         "file_path": "/repo/tests/a.bats"
       },
       "tool_name": "Write"
+    }
+  },
+  "test-isolation-guard": {
+    "env": {},
+    "payload": {
+      "hook_event_name": "PreToolUse",
+      "tool_input": {
+        "content": "afterEach(async () => {\n  await getDatabase().delete(schema.post);\n});\n",
+        "file_path": "/repo/backend/api/__tests__/feed.integration.test.ts"
+      },
+      "tool_name": "Write"
+    }
+  },
+  "test-isolation-push-gate": {
+    "env": {},
+    "payload": {
+      "hook_event_name": "PreToolUse",
+      "tool_input": {
+        "command": "git -C /nonexistent/project push origin main"
+      },
+      "tool_name": "Bash"
     }
   },
   "todo-marker-blocker": {

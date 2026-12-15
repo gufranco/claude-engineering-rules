@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール51件、オンデマンドの標準151件、スキル43件、フック109件、エージェント22件に加え、76カテゴリ・963項目のレビューチェックリストを備えています。
+常時ロードされるルール51件、オンデマンドの標準151件、スキル43件、フック112件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
 
 ---
 
@@ -69,7 +69,7 @@ graph LR
 | [`hooks/`](hooks) | 破壊的なコマンド、シークレット、禁止パターンを実行時にブロック | すべてのツール呼び出しの前 |
 | [`skills/`](skills) | deliver、review、plan、auditなど、手順が文書化された複数ステップのワークフロー | ユーザーが`/<name>`を呼び出したとき |
 | [`agents/`](agents) | 特定のレビュー作業に特化したサブエージェント | 明示的に委任されたとき |
-| [`checklists/`](checklists) | コード、インフラ、プロセスを対象とする963項目のレビューチェックリスト | レビュー中に必要に応じて |
+| [`checklists/`](checklists) | コード、インフラ、プロセスを対象とする967項目のレビューチェックリスト | レビュー中に必要に応じて |
 
 ## 含まれるもの
 
@@ -148,7 +148,7 @@ graph LR
 | [`/assessment`](skills/assessment/SKILL.md) | アーキテクチャの完全性の監査です。欠けているパターン、仕込まれた欠陥、際立たせられる機会を見つけます。[`tools/slop-scan.py`](tools/slop-scan.py)でAIの冗長な文章を評価し、削除で取り除きます。このツールは`ai-slop-blocker`の検出器をすべてのMarkdownファイルとコミット範囲に適用します。`/respond`が読み込める機械可読の指摘表を出力します。標準のブロックと異なるREADMEのバッジも指摘します |
 | [`/plan`](skills/plan/SKILL.md) | 発見、スコープの見直し、ADR、スキャフォールドを含む仕様フォルダ |
 | [`/audit`](skills/audit/SKILL.md) | セキュリティ監査、脅威モデリング、サプライチェーンのチェックです。`/audit trust`は、[`trust-patterns.md`](skills/audit/trust-patterns.md)のIOCカタログを使って、信頼できないプロジェクトの安全性スキャンを追加します |
-| [`/test`](skills/test/SKILL.md) | テストの実行、パフォーマンス、リント、CIのスモーク、スタブの生成 |
+| [`/test`](skills/test/SKILL.md) | テストの実行、パフォーマンス、リント、CIのスモーク、スタブの生成、テスト分離の証明 |
 | [`/deploy`](skills/deploy/SKILL.md) | マージ後のランディングとカナリアの監視 |
 | [`/investigate`](skills/investigate/SKILL.md) | 仮説検証による体系的なデバッグ、3回までの試行制限 |
 | [`/research`](skills/research/SKILL.md) | エンティティ解決と引用の規律を伴う複数ソースの調査 |
@@ -226,6 +226,7 @@ graph LR
 | [`console-log-blocker.py`](hooks/console-log-blocker.py) | PreToolUse Write/Edit | テスト以外のコードでの`console.*`をブロックします。許可マーカーはなく、サードパーティのツールの指示だけに従います。 |
 | [`conventional-commits.py`](hooks/conventional-commits.py) | PreToolUse Bash | Conventional Commitsの形式を検証します |
 | [`commit-test-weakening.py`](hooks/commit-test-weakening.py) | PreToolUse Bash | テストケースを定義する変更済みおよび未追跡のテストファイルを合計し、直前のコミットと比べてテストケースやアサーションが減るか、スキップマーカーが増えるコミットをブロックします。作業ツリーを読むため、Editで削除したテストだけでなくシェルスクリプトで削除したテストも検出し、別のファイルへ移したテストは差し引きゼロになります。バイパスは`COMMIT_TEST_WEAKENING_DISABLE=1` |
+| [`test-isolation-push-gate.py`](hooks/test-isolation-push-gate.py) | PreToolUse Bash | 送信するコミットがJest、Vitest、pytestのテストファイルを変更し、その現在の内容に対する証明がない `git push` をブロックします。証明は [`tools/test-isolation-proof.py`](tools/test-isolation-proof.py) が作ります。ファイルを単独、シャッフル、同じデータベースで2回、隣のテストファイルの前後、並列、CPU負荷下で実行し、各ファイルのSHA-256をgitディレクトリに記録します。リポジトリを読めない場合はブロックします。 |
 | [`coverage-exclusion-guard.py`](hooks/coverage-exclusion-guard.py) | PreToolUse Write/Edit/MultiEdit | `istanbul ignore`、`c8 ignore`、`pragma: no cover`、`#[coverage(off)]`、`LCOV_EXCL_LINE`など、ソースにカバレッジ除外の指示を加える編集と、カバレッジ設定のしきい値を100未満にする編集をブロックします。除外できるのは生成コードとベンダーのパスだけなので、新しいomitやexcludeのエントリーには確認を求めます。文章のファイルは対象外です。バイパスは`COVERAGE_EXCLUSION_GUARD_DISABLE=1`。 |
 | [`dangerous-command-blocker.py`](hooks/dangerous-command-blocker.py) | PreToolUse Bash | 190のパターンです。破壊的なシェルコマンド、リバースシェル、クラウドの削除、IaCのdestroyを扱います。`cat`、`tee`、`git`、`gh`、`glab`に渡すヒアドキュメントの本文はデータとして扱い照合しませんが、シェルに渡す本文は照合します。DockerやPodmanの`-f`、`-a`、`-v`などのフラグは、同じ呼び出しの中の独立したトークンである場合だけ数えます。`.git`、`.env`、`.claude`などの保護されたパスは、`rm`の呼び出しそのものの引数である場合だけ数えます。`.git`はパスの1つの要素全体である場合だけ数えるため、`name.git`のようなベアミラーは普通のパスです。リテラルの`/tmp`や`/private/tmp`のパスにある`.env`の削除は、`..`で外に出ない限り許可します。照合の前に`-C`や`-c`などのgitグローバルオプションを取り除くため、`git -C <dir> push --force`も素の形と同じくブロックされ、`-f`や`-fu`のような組み合わせも強制プッシュとみなします。ビルドディレクトリの掃除が残りのチェックを飛ばせるのは、コマンドのすべてのセグメントがその掃除である場合だけです。有効なJSONでない入力はブロックします。保護されたブランチへのプッシュは、`cd`と`-C`をたどったプッシュ先のリポジトリが、[`solo-repos.example.txt`](solo-repos.example.txt)から作るマシンローカルの`solo-repos.txt`に載っている場合に許可されます。プッシュ先が特定できない場合は対象になりません。テストファイルの削除と、`find`、`grep -r`、`rg`、`fd`による`/`やホームディレクトリの検索には確認を求めます。ただし、追跡されておらずどのコミットにも含まれないテストファイルは除きます |
 | [`doc-sync-guard.py`](hooks/doc-sync-guard.py) | PreToolUse Bash | ステージした差分が既存のドキュメントを偽にする`git commit`をブロックします。確実な4つのチェックです。コードが読むのに`.env.example`に記載のない変数と、追跡されているMarkdownがまだ名前を挙げているのに削除されたエクスポート、CLIフラグ、パッケージスクリプトです。先頭の`cd`や`git -C`が指すリポジトリをチェックし、`commit -a`ではステージしていない変更も含めます。変更履歴、ADR、仕様は履歴の記録として対象外です。バイパスは`DOC_SYNC_DISABLE=1` |
@@ -242,6 +243,7 @@ graph LR
 | [`gateguard-fact-force.py`](hooks/gateguard-fact-force.py) | PreToolUse Write/Edit/MultiEdit | ユーザーがパスを指定した場合を除き、セッションごとに最初の編集の前にファイルを読むことを強制します。pre-flightの「Confidence」ルールを実装するものです |
 | [`gcloud-config-guard.py`](hooks/gcloud-config-guard.py) | PreToolUse Bash | 呼び出しごとに`--configuration`を強制します |
 | [`gh-run-watch-blocker.py`](hooks/gh-run-watch-blocker.py) | PreToolUse Bash | 3秒ごとにポーリングしてAPIのレート予算を使い切る`gh run watch`とその同等品をブロックします。`glab ci view --live`、`glab ci status --wait`や`--live`も含みます。単一引用符の中や引用符付きヒアドキュメントの本文のテキストはコマンドとして読みません。バイパスは`GH_RUN_WATCH_DISABLE=1` |
+| [`ci-rerun-guard.py`](hooks/ci-rerun-guard.py) | PreToolUse Bash | `gh run rerun`、`gh api` 経由の再実行、`glab ci retry` を、`CI_RERUN_REASON='runner lost communication'` のようにランナー側の原因をコマンド内で示さない限りブロックします。タイミング、フレーク、テストに触れる理由は拒否します。失敗したテストは `--log-failed` で読んで修正します。 |
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | 40文字より短いSHAを使う`gh run list --commit`をブロックします。この呼び出しはどの実行にも一致せずexit 0で終わるため、それに基づくCIの待機は完了または未開始と報告してしまいます |
 | [`gh-token-guard.py`](hooks/gh-token-guard.py) | PreToolUse Bash | インラインの`GH_TOKEN`を必須にし、`gh auth switch`をブロックします。`gh auth`と、APIに届かない呼び出し（`--version`、呼び出し中のどこかにある`--help`や`-h`、`config`、`alias`、`completion`）は対象外です。すべての行のコマンドを読み、単一引用符の中や引用符付きヒアドキュメントの本文にある`gh`のテキストは無視します |
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | セカンドブレインの中でナレッジノートの仕様を強制します。フロントマターの欠落、`## For future agent`の前文の欠落、日付のない変わりうる主張、存在しないノートへのウィキリンク、解決できる参照先のないポインター（FRESH-3）、変更できないrawフォルダへの書き込み、trash以外での削除です。ノートではなく計画の成果物を置く`specs/`、`eval/`、[`tests/`](tests/)と、`.git/info/exclude`が登録しているボールトのローカルワークスペースのフォルダは飛ばします。バイパスは`KNOWLEDGE_NOTE_DISABLE=1` |
@@ -274,6 +276,7 @@ graph LR
 | [`check-then-act-blocker.py`](hooks/check-then-act-blocker.py) | PreToolUse Write/Edit/MultiEdit | 書き込みを決める読み取りと、それに続く書き込みを指摘します。既定ではモデルが読む`additionalContext`で警告し、`CHECK_THEN_ACT_ENFORCE=1`のときはブロックします |
 | [`transaction-scope-guard.py`](hooks/transaction-scope-guard.py) | PreToolUse Write/Edit/MultiEdit | トランザクション内のネットワークI/Oとタイマー、依存する書き込みを含む配列モードのトランザクションを指摘します |
 | [`dedup-store-guard.py`](hooks/dedup-store-guard.py) | PreToolUse Write/Edit/MultiEdit | 再起動で空になるインメモリの重複排除の台帳を、TypeScript、JavaScript、Python、Go、Java、Kotlin、C#、Ruby、Dart、Rust、Elixir、Clojureでブロックします |
+| [`test-isolation-guard.py`](hooks/test-isolation-guard.py) | PreToolUse Write/Edit/MultiEdit | 他のテスト、実行順序、ランナーの速度に依存するテストコードをブロックします。対象は `where` のないdeleteやupdate、`TRUNCATE`、`beforeAll` で作る行、リトライ、テスト直下で待つ固定の待機、実時間の上限、`Math.random()` や `random.*`、実I/Oに対する `jest.useFakeTimers()`、インストール済みパッケージの `virtual: true` モックです。テーブル全体の読み取り、キャッシュのフラッシュ、シード由来のID、`Date.now()` のIDは助言です。TypeScript、JavaScript、Pythonのテスト、PlaywrightとVitestのリトライ設定、pytestの `--reruns` を対象にします。 |
 | [`concurrent-fanout-guard.py`](hooks/concurrent-fanout-guard.py) | PreToolUse Write/Edit/MultiEdit | 呼び出し側から渡された入力に対する、上限のない`Promise.all`を指摘します |
 | [`python-mutation-guard.py`](hooks/python-mutation-guard.py) | PreToolUse Write/Edit/MultiEdit | ASTに基づくPythonのイミュータビリティです。変更可能な既定値、引数を通じたコレクションの変更、`global`、モジュールやクラスレベルのコンテナ、`object.__setattr__`による抜け道をブロックし、引数の属性への書き込みとfrozenでないdataclassは警告します |
 | [`polyglot-immutability-guard.py`](hooks/polyglot-immutability-guard.py) | PreToolUse Write/Edit/MultiEdit | Go、Rust、C、C++、Swift、Java、Kotlin、C#、Dart、Ruby、Luaの共有された変更可能な状態 |
@@ -526,7 +529,7 @@ $HOME/.claude/
   CLAUDE.md              Core engineering rules, always loaded
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
-  checklists/            Unified 963-item review checklist across 76 categories
+  checklists/            Unified 967-item review checklist across 76 categories
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
@@ -534,7 +537,7 @@ $HOME/.claude/
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 109 runtime hooks
+  hooks/                 112 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
