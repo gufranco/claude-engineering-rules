@@ -31,6 +31,7 @@ from _lib.test_isolation_proof import (  # noqa: E402
     parse_node_ids,
     plan,
     updated_record,
+    without_random_order,
 )
 
 __all__ = ["Runner", "content_hash", "default_command", "main"]
@@ -42,6 +43,7 @@ DEFAULT_COMMANDS = {
 }
 XDIST_FLAG = re.compile(r"^\s+-n\b", re.MULTILINE)
 QUIET_FLAGS = frozenset({"-q", "-qq", "--quiet"})
+ADDOPTS = "PYTEST_ADDOPTS"
 GIT_TIMEOUT_S = 30
 TAIL_LINES = 25
 BUSY = "import time\nend = time.monotonic() + {limit}\nwhile time.monotonic() < end:\n    pass\n"
@@ -148,6 +150,13 @@ def _neighbours(files: Sequence[str], limit: int) -> tuple[str, ...]:
     return tuple(path for path in siblings if path not in files)[:limit]
 
 
+def _runner_environment(extra: Sequence[tuple[str, str]] = ()) -> dict[str, str]:
+    inherited = dict(os.environ)
+    if ADDOPTS in inherited:
+        inherited = {**inherited, ADDOPTS: without_random_order(inherited[ADDOPTS])}
+    return {**inherited, **dict(extra)}
+
+
 def _capture(
     argv: Sequence[str], cwd: Path, timeout: int
 ) -> subprocess.CompletedProcess[str]:
@@ -155,6 +164,7 @@ def _capture(
         return subprocess.run(
             list(argv),
             cwd=cwd,
+            env=_runner_environment(),
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -233,7 +243,7 @@ def _execute(run: Run, cwd: Path, timeout: int) -> tuple[bool, str, str]:
         done = subprocess.run(
             list(run.argv),
             cwd=cwd,
-            env={**os.environ, **dict(run.env)},
+            env=_runner_environment(run.env),
             capture_output=True,
             text=True,
             timeout=timeout,

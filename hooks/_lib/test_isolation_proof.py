@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import shlex
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
@@ -266,4 +267,28 @@ def missing_proofs(
             for path, digest in current.items()
             if not _proves(record.get(path), digest)
         )
+    )
+
+
+RANDOM_ORDER_PLUGINS = frozenset({"randomly", "no:randomly"})
+RANDOM_ORDER_PREFIX = "--randomly-"
+RANDOM_SEED_FLAG = "--randomly-seed"
+
+
+def _random_order_word(words: Sequence[str], index: int) -> bool:
+    word = words[index]
+    previous = words[index - 1] if index else ""
+    following = words[index + 1] if index + 1 < len(words) else ""
+    return (
+        word.startswith(RANDOM_ORDER_PREFIX)
+        or (word == "-p" and following in RANDOM_ORDER_PLUGINS)
+        or (previous == "-p" and word in RANDOM_ORDER_PLUGINS)
+        or previous == RANDOM_SEED_FLAG
+    )
+
+
+def without_random_order(addopts: str) -> str:
+    words = shlex.split(addopts)
+    return shlex.join(
+        word for index, word in enumerate(words) if not _random_order_word(words, index)
     )

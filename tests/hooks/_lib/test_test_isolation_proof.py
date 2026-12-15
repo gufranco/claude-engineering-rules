@@ -16,6 +16,7 @@ from _lib.test_isolation_proof import (  # noqa: E402
     parse_node_ids,
     plan,
     updated_record,
+    without_random_order,
 )
 
 FILES = ("/repo/src/a.test.ts",)
@@ -269,3 +270,24 @@ def test_pytest_shuffle_always_tries_the_reverse_order_first() -> None:
 
     # Assert
     assert (runs[0].argv[3:], len(runs)) == (tuple(reversed(ids)), 3)
+
+
+@pytest.mark.parametrize(
+    ("addopts", "expected"),
+    [
+        ("--randomly-seed=11 --no-cov", "--no-cov"),
+        ("--randomly-seed 11 -p randomly --tb=short", "--tb=short"),
+        ("-p no:randomly --randomly-dont-reset-seed -x", "-x"),
+        ("-q --maxfail=2", "-q --maxfail=2"),
+        ("", ""),
+    ],
+)
+def test_random_order_options_leave_pytest_addopts(addopts: str, expected: str) -> None:
+    # Arrange
+    options = addopts
+
+    # Act
+    kept = without_random_order(options)
+
+    # Assert
+    assert kept == expected

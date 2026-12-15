@@ -42,6 +42,15 @@ def tool() -> ModuleType:
     return module
 
 
+OUTER_RUNNER_VARIABLES = ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTEST_XDIST_")
+
+
+@pytest.fixture(autouse=True)
+def outer_runner_settings_stay_outside(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in [key for key in os.environ if key.startswith(OUTER_RUNNER_VARIABLES)]:
+        monkeypatch.delenv(name)
+
+
 def _git(root: Path, *args: str) -> None:
     subprocess.run(
         ["git", "-C", str(root), *args], check=True, capture_output=True, timeout=30
@@ -367,3 +376,19 @@ def test_the_script_runs_as_a_command():
         0,
         True,
     )
+
+
+def test_random_order_options_in_pytest_addopts_do_not_break_the_proof(
+    tool, repo, capsys, monkeypatch
+):
+    # Arrange
+    _write(repo, {"tests/test_math.py": CLEAN})
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--randomly-seed=11 -p no:cacheprovider")
+
+    # Act
+    code = tool.main(
+        ["--cwd", str(repo), "--command", PYTEST, *FAST, "tests/test_math.py"]
+    )
+
+    # Assert
+    assert (code, capsys.readouterr().out.count("PASS ")) == (0, 7)
