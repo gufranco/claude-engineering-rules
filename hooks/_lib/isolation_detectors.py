@@ -6,8 +6,8 @@ from pathlib import Path, PurePosixPath
 
 from .guard_runner import Edit, Finding
 from .polyglot_mutation_common import CommentStyle, mask_source
-from .test_isolation_python import PY_DETECTORS
-from .test_isolation_text import (
+from .isolation_python import PY_DETECTORS
+from .isolation_text import (
     BUDGET,
     FLUSH,
     RANDOM,

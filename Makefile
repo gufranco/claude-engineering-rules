@@ -43,10 +43,10 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/test-isolation-guard.py \
                    hooks/ci-rerun-guard.py \
                    hooks/test-isolation-push-gate.py \
-                   hooks/_lib/test_isolation_detectors.py \
-                   hooks/_lib/test_isolation_python.py \
-                   hooks/_lib/test_isolation_text.py \
-                   hooks/_lib/test_isolation_proof.py \
+                   hooks/_lib/isolation_detectors.py \
+                   hooks/_lib/isolation_python.py \
+                   hooks/_lib/isolation_text.py \
+                   hooks/_lib/isolation_proof.py \
                    tools/test-isolation-proof.py \
                    hooks/_lib/suppression.py \
                    hooks/_lib/audit_log.py \

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator, Sequence
 
-from .test_isolation_text import (
+from .isolation_text import (
     BUDGET,
     READ,
     RANDOM,

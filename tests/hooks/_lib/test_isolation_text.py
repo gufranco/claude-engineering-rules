@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 
-from _lib.test_isolation_text import Source, in_literal, last_argument, positive  # noqa: E402
+from _lib.isolation_text import Source, in_literal, last_argument, positive  # noqa: E402
 
 
 @pytest.mark.parametrize(

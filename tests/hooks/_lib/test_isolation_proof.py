@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 
-from _lib.test_isolation_proof import (  # noqa: E402
+from _lib.isolation_proof import (  # noqa: E402
     Runner,
     Target,
     content_hash,

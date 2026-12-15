@@ -15,8 +15,8 @@ from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 from _lib.hook_profile import should_run  # noqa: E402
 from _lib.outgoing_commits import MAX_OUTGOING_COMMITS, PushInvocation, find_pushes  # noqa: E402
 from _lib.output import block  # noqa: E402
-from _lib.test_isolation_detectors import is_test_source  # noqa: E402
-from _lib.test_isolation_proof import RECORD_NAME, content_hash, missing_proofs  # noqa: E402
+from _lib.isolation_detectors import is_test_source  # noqa: E402
+from _lib.isolation_proof import RECORD_NAME, content_hash, missing_proofs  # noqa: E402
 
 HOOK = "test-isolation-push-gate"
 ENV_DISABLE = "TEST_ISOLATION_PROOF_DISABLE"

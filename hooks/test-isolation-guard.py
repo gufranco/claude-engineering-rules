@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.guard_runner import Edit, Finding, GuardSpec, run_guard  # noqa: E402
-from _lib.test_isolation_detectors import applies_to, find  # noqa: E402
+from _lib.isolation_detectors import applies_to, find  # noqa: E402
 
 WHY = (
     "A test shares its database, cache, clock and scheduler with the other tests in\n"

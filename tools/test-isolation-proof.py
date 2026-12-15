@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hooks"))
 
-from _lib.test_isolation_detectors import is_test_source  # noqa: E402
-from _lib.test_isolation_proof import (  # noqa: E402
+from _lib.isolation_detectors import is_test_source  # noqa: E402
+from _lib.isolation_proof import (  # noqa: E402
     NO_RANDOMLY,
     RECORD_NAME,
     SEQUENCER_SOURCE,

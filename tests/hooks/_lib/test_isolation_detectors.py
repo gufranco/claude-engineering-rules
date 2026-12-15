@@ -9,7 +9,7 @@ from faker import Faker
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 
 from _lib.guard_runner import Edit  # noqa: E402
-from _lib.test_isolation_detectors import applies_to, chain_after, find  # noqa: E402
+from _lib.isolation_detectors import applies_to, chain_after, find  # noqa: E402
 
 FAKER_SEED = 20261215
 TS_TEST = "/repo/backend/api/__tests__/feed.integration.test.ts"
