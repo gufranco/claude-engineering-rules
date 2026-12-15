@@ -392,3 +392,33 @@ def test_random_order_options_in_pytest_addopts_do_not_break_the_proof(
 
     # Assert
     assert (code, capsys.readouterr().out.count("PASS ")) == (0, 7)
+
+
+SLOW_IMPORT = (
+    "import time\n\ntime.sleep(2)\n\n\ndef test_imports():\n    assert 1 + 1 == 2\n"
+)
+
+
+def test_collection_is_not_bound_by_the_per_run_timeout(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"tests/test_slow_import.py": SLOW_IMPORT})
+
+    # Act
+    code = tool.main(
+        [
+            "--cwd",
+            str(repo),
+            "--command",
+            PYTEST,
+            "--seeds",
+            "1",
+            "--repeat",
+            "1",
+            "--timeout",
+            "1",
+            "tests/test_slow_import.py",
+        ]
+    )
+
+    # Assert
+    assert (code, "timed out after 1 s" in capsys.readouterr().out) == (1, True)

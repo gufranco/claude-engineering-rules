@@ -44,6 +44,7 @@ DEFAULT_COMMANDS = {
 XDIST_FLAG = re.compile(r"^\s+-n\b", re.MULTILINE)
 QUIET_FLAGS = frozenset({"-q", "-qq", "--quiet"})
 ADDOPTS = "PYTEST_ADDOPTS"
+COLLECT_TIMEOUT_S = 300
 GIT_TIMEOUT_S = 30
 TAIL_LINES = 25
 BUSY = "import time\nend = time.monotonic() + {limit}\nwhile time.monotonic() < end:\n    pass\n"
@@ -178,6 +179,7 @@ def _pytest_facts(
     command: tuple[str, ...], cwd: Path, files: Sequence[str], timeout: int
 ) -> tuple[tuple[str, ...], bool]:
     verbose = tuple(arg for arg in command if arg not in QUIET_FLAGS)
+    timeout = max(timeout, COLLECT_TIMEOUT_S)
     collected = _capture(
         (*verbose, *NO_RANDOMLY, "--collect-only", "-q", *files), cwd, timeout
     )
