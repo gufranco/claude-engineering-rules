@@ -181,7 +181,7 @@ graph LR
 | [`/module-audit`](skills/module-audit/SKILL.md) | 浅いモジュールを探すコードベース監査です。変更前後のMermaidによる推奨と、削除テストによる分類を示します |
 | [`/concise-mode`](skills/concise-mode/SKILL.md) | オプトインの簡潔な応答モードです。前置きや社交辞令を省き、コードブロック、エラー文字列、破壊的な操作の確認はそのまま残します |
 | [`/cross-model`](skills/cross-model/SKILL.md) | 重大な判断、特に確信があるときに、別のモデルへ直交する推論を求めます。ベンダーを決めつけず、インストールされているモデルのCLIを探し、回答は中継として再検証します |
-| [`/brain`](skills/brain/SKILL.md) | セカンドブレインのボールトの読み書きです。capture、ingest、ask、link、health、refresh、falsify、wrong、compile、evalがあります。`falsify`は古いだけでなく誤っている事実を探し、`wrong`は原因付きで取りこぼしを記録するため、主な失敗のパターンが見えるようになります |
+| [`/brain`](skills/brain/SKILL.md) | セカンドブレインのボールトの読み書きです。capture、ingest、ask、link、health、refresh、falsify、wrong、compile、evalがあります。`falsify`は古いだけでなく誤っている事実を探し、`wrong`は原因付きで取りこぼしを記録するため、主な失敗のパターンが見えるようになります。`ingest`は文書をmarkitdownで、録音をwhisper-cliで変換し、`ask`はツールを勧める前に却下済みの決定を確認します |
 | [`/interview-me`](skills/interview-me/SKILL.md) | 指定が不十分な依頼について、1問ずつ意図を明確にし、実装の前に高い確信度まで詰めます |
 | [`/aside`](skills/aside/SKILL.md) | 進行中のタスクを凍結し、状態を変えずに横道の質問に答え、止めたところから正確に再開します |
 | [`/skill-new`](skills/skill-new/SKILL.md) | 強制されるフロントマターとセクションのテンプレートで新しいスキルを作成し、スキルのリンターで検証します |
@@ -307,7 +307,7 @@ graph LR
 | [`user-commands-one-line.py`](hooks/user-commands-one-line.py) | Stop | ターンを終える返信を読み、`! `で始まる行が2行以上ある場合、`! `の行がstrictモードの外で`;`により手順をつないでいる場合、`\|\| true`で失敗を握りつぶしている場合、または変数から組み立てたパスを`${VAR:?}`なしで再帰削除する場合にブロックします。`last_assistant_message`か、最後の利用者プロンプト以降のトランスクリプト末尾を読みます。Stopフックがすでに続行させたターンは飛ばします。バイパスは`USER_COMMANDS_ONE_LINE_DISABLE=1` |
 | [`user-supplied-artifact-guard.py`](hooks/user-supplied-artifact-guard.py) | PreToolUse Bash | 利用者が自分で用意すべきファイルをgitの履歴に入れないようにします。`artifacts.manifest.json`で宣言されたダイジェストに一致するファイルや、ROM、ディスクイメージ、ファームウェア、モデルの重みであることが明らかな拡張子を持つファイルについて、`git commit`と、パスを明示した`git add`をブロックします。ダイジェストのチェックの前にサイズで絞り込みます。バイパスは`USER_SUPPLIED_ARTIFACT_DISABLE=1` |
 | [`vault-compile.py`](hooks/vault-compile.py) | SessionStart | カタログを注入する前に、このプロジェクトのメモリディレクトリをボールトから再コンパイルするため、メモリがコマンドの実行忘れで1回分遅れることはありません。コンパイルで何かが変わったときだけ出力し、失敗の経路はすべてexit 0です。1回分遅れたメモリディレクトリのほうが、起動できないセッションよりましだからです。コンパイルは`VAULT_COMPILE_TIMEOUT_SECONDS`（既定は20）で打ち切られ、タイムアウトは記録されます。バイパスは`VAULT_COMPILE_DISABLE=1` |
-| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | セカンドブレインのカタログをセッションごとに1回注入するため、ボールトの内容は最初の質問の後に探すのではなく、その前から分かっています。ボールトの保守が遅れていることも報告します。止まったループは、することのないループと同じく黙っているからです。以前のセッションがキューに入れたキャプチャも示します |
+| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | セカンドブレインのインデックスのハブを、各セクションのカタログを示す数KBのファイルとしてセッションごとに1回注入するため、ボールトの内容は最初の質問の後に探すのではなく、その前から分かっています。ボールトの保守が遅れていることも報告します。止まったループは、することのないループと同じく黙っているからです。以前のセッションがキューに入れたキャプチャも示します |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | プロンプトに最も近いセカンドブレインのノートを、タイトルと前文だけ注入します。`/brain eval`が採点するのと同じ関数で順位付けするため、想起の後退を計測できます。読み取り専用で、ボールトが解決でき、ノートが最低スコアを超えたときだけ出力します。バイパスは`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | トランスクリプトがコンパクションで消える前に、セッションで作業した内容を今日のボールトのノートに追記します。詳細が残っている最後の瞬間だからです。ロックを取って追記するため、並行するセッションが互いに上書きすることはありません |
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | ターンが思い込みを正したか原因を明らかにしたかを判断し、そうであれば次のセッションが記録するようにキューに入れます。次のセッションは尋ねずに、ユーザーのタスクと並行してキューを処理します。追記専用の行を1行書くだけで何も起動しません。プロセスには長く残る教訓と余談を見分けられず、その判断を持つ無人の書き手は推測を事実として記録してしまうからです。バイパスは`VAULT_CAPTURE_QUEUE_DISABLE=1` |

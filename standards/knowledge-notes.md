@@ -89,6 +89,23 @@ This is the mechanical form of the supersede chain in [`memory-supersede.md`](..
 
 Git records when a file changed; it cannot record when a fact became true, who said it, or when it was learned. `learned` and `source` carry what the commit history structurally cannot, which makes them required rather than decorative.
 
+## Decisions
+
+A decision note carries two fields beyond the four required keys:
+
+| Field | Values | Enforced by |
+|---|---|---|
+| `status` | `proposed`, `accepted`, `rejected`, `superseded`, `reversed` | VH010, an error |
+| `revisit_when` | the condition that would reopen the decision, or `never` | VH009, a warning |
+
+A choice that was weighed and dropped gets its own decision note with status `rejected`. Without one, a retriever that finds the note recommending a tool has no way to find the later note that dropped it, so the dead option wins. `/brain ask` searches rejected and reversed decisions before it recommends a tool, vendor or approach.
+
+A reversal never edits the old decision in place. The old note moves to `superseded` or `reversed`, and the new note names it under `relations.supersedes`, so the trail runs from the current choice back to the first one.
+
+## The Index
+
+`index.md` is a hub, loaded into every session by the session-start hook, so it stays a few kilobytes however large the vault grows. It carries its own header, then one line per section naming the note count and that section's catalog under `index/`. Each catalog lists every note of its section on one line. The vault's index builder appends missing notes to their catalog and moves any entry written into the hub by hand into its catalog. A full catalog inlined into the hub would be truncated at injection, which hides most of the vault while reading as complete.
+
 ## Selective Linking
 
 Two or three links per note. Add a link only where understanding A genuinely changes how you see B.
@@ -175,6 +192,7 @@ Meeting transcripts are the highest-volume ingest path and carry the highest fab
 | Injected instructions | The payload is scanned before any transcript content reaches a prompt. A sync that fetches over the network bypasses the Read-side scanner, so it scans its own payload |
 | Transcript retention | Derived notes are the default artifact. Full transcript retention is opt-in per source folder, with a 24-month default and a sweep that enforces it, per [`privacy-defaults.md`](../rules/privacy-defaults.md) |
 | Credentials | A provider API key never lives in the vault or beside it. The vault directory is synced to a third party |
+| Local transcription | The vault's source converter transcribes a recording on this machine with whisper-cli and prints the text. The transcript reaches `raw/` only with `--keep`, and a kept transcript falls under the 24-month retention check |
 
 ## Forbidden Patterns
 

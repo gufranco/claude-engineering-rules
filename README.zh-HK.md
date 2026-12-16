@@ -181,7 +181,7 @@ graph LR
 | [`/module-audit`](skills/module-audit/SKILL.md) | 尋找淺模組的程式碼庫審計，提供改動前後的 Mermaid 建議和刪除測試的分類 |
 | [`/concise-mode`](skills/concise-mode/SKILL.md) | 可選的簡潔回覆模式。去掉客套和填充字句，保留程式碼區塊、錯誤字串和破壞性操作的確認 |
 | [`/cross-model`](skills/cross-model/SKILL.md) | 在重大決定上，特別是很有把握的時候，請另一個模型提供正交的推理。會找出已安裝的模型 CLI 而非預設某個供應商，並把答案當作需要重新驗證的轉述 |
-| [`/brain`](skills/brain/SKILL.md) | 讀寫第二大腦知識庫。包括 capture、ingest、ask、link、health、refresh、falsify、wrong、compile、eval。`falsify` 找出錯誤而不只是過時的事實；`wrong` 連同原因記錄一次失手，令主要的失誤模式浮現出來 |
+| [`/brain`](skills/brain/SKILL.md) | 讀寫第二大腦知識庫。包括 capture、ingest、ask、link、health、refresh、falsify、wrong、compile、eval。`falsify` 找出錯誤而不只是過時的事實；`wrong` 連同原因記錄一次失手，令主要的失誤模式浮現出來。`ingest` 用 markitdown 轉換文件，用 whisper-cli 轉寫錄音；`ask` 在推薦工具之前先查已否決的決定 |
 | [`/interview-me`](skills/interview-me/SKILL.md) | 針對描述不足的要求，一次一條問題地釐清意圖，在動手實作前把把握提升到很高 |
 | [`/aside`](skills/aside/SKILL.md) | 凍結目前的任務，在不改變狀態的情況下回答一條旁支問題，然後從停下的地方原樣繼續 |
 | [`/skill-new`](skills/skill-new/SKILL.md) | 以強制的 frontmatter 和章節範本建立新技能，然後以技能檢查工具驗證 |
@@ -307,7 +307,7 @@ graph LR
 | [`user-commands-one-line.py`](hooks/user-commands-one-line.py) | Stop | 讀取結束本輪的回覆，當以 `! ` 開頭的行有兩行或以上、某個 `! ` 行在嚴格模式以外用 `;` 連接步驟、用 `\|\| true` 吞掉失敗，或在沒有 `${VAR:?}` 的情況下遞迴刪除由變數拼出的路徑時攔截。讀取 `last_assistant_message`，或最後一次用戶提示之後的記錄尾部。略過已被 Stop 鈎子繼續過的輪次。繞過：`USER_COMMANDS_ONE_LINE_DISABLE=1` |
 | [`user-supplied-artifact-guard.py`](hooks/user-supplied-artifact-guard.py) | PreToolUse Bash | 令用戶必須自行提供的檔案不會進入 git 歷史。當檔案配對 `artifacts.manifest.json` 中宣告的摘要，或帶有明確屬於 ROM、光碟映像檔、韌體或模型權重的副檔名時，攔截 `git commit` 和附明確路徑的 `git add`。摘要檢查之前先按大小篩選。繞過：`USER_SUPPLIED_ARTIFACT_DISABLE=1` |
 | [`vault-compile.py`](hooks/vault-compile.py) | SessionStart | 在注入目錄之前，從知識庫重新編譯本項目的記憶目錄，令記憶永遠不會因為忘記一條指令而落後。只有編譯改變了內容時才輸出，所有失敗路徑都以 exit 0 結束，因為落後一次編譯的記憶目錄總好過無法啟動的工作階段。編譯在 `VAULT_COMPILE_TIMEOUT_SECONDS`（預設 20）後中止，逾時會被記錄。繞過：`VAULT_COMPILE_DISABLE=1` |
-| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每個工作階段注入一次第二大腦的目錄，所以在第一條問題之前已知道知識庫有甚麼，而不是事後才搜尋。亦會報告知識庫的維護是否逾期，因為停止運作的循環與無事可做的循環一樣安靜，並展示之前的工作階段排入佇列的記錄 |
+| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每個工作階段注入一次第二大腦的索引主頁，只有幾 KB，列出每個分區的目錄，所以在第一條問題之前已知道知識庫有甚麼，而不是事後才搜尋。亦會報告知識庫的維護是否逾期，因為停止運作的循環與無事可做的循環一樣安靜，並展示之前的工作階段排入佇列的記錄 |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | 注入與提示最接近的第二大腦筆記，只包括標題和前言。排序使用與 `/brain eval` 評分相同的函數，因此召回的倒退可以量度。唯讀，只有在知識庫可以解析而且有筆記超過分數下限時才輸出。繞過：`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | 在對話記錄被壓縮掉之前，把本工作階段做過的事附加到當天的知識庫筆記中，這是細節仍然存在的最後時刻。加鎖附加，所以並行的工作階段不會互相覆寫 |
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 判斷本輪是否糾正了某個看法或發現了某個原因，如果是，就排入佇列，交給下一個工作階段記錄；下一個工作階段會在處理用戶任務的同時處理佇列，不會詢問。只寫一行附加式記錄，不啟動任何東西，因為程序分辨不到長期有效的教訓和隨口一提，而掌握這種判斷卻無人看管的寫入者會把推測當作事實記下。繞過：`VAULT_CAPTURE_QUEUE_DISABLE=1` |

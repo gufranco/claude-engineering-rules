@@ -181,7 +181,7 @@ graph LR
 | [`/module-audit`](skills/module-audit/SKILL.md) | 寻找浅模块的代码库审计，给出改动前后的 Mermaid 建议和删除测试的分类 |
 | [`/concise-mode`](skills/concise-mode/SKILL.md) | 可选的简洁回复模式。去掉客套和填充语，保留代码块、错误字符串和破坏性操作的确认 |
 | [`/cross-model`](skills/cross-model/SKILL.md) | 在重大决定上，尤其是在很有把握时，请另一个模型给出正交的推理。会找出已安装的模型 CLI 而不是预设某个厂商，并把回答当作需要重新验证的转述 |
-| [`/brain`](skills/brain/SKILL.md) | 读写第二大脑知识库。包括 capture、ingest、ask、link、health、refresh、falsify、wrong、compile、eval。`falsify` 找出的是错误而不只是过时的事实；`wrong` 连同原因记录一次失误，让主要的失败模式显现出来 |
+| [`/brain`](skills/brain/SKILL.md) | 读写第二大脑知识库。包括 capture、ingest、ask、link、health、refresh、falsify、wrong、compile、eval。`falsify` 找出的是错误而不只是过时的事实；`wrong` 连同原因记录一次失误，让主要的失败模式显现出来。`ingest` 用 markitdown 转换文档，用 whisper-cli 转写录音；`ask` 在推荐工具之前先查已否决的决定 |
 | [`/interview-me`](skills/interview-me/SKILL.md) | 针对描述不足的请求，一次一个问题地澄清意图，在动手实现前把把握提高到很高 |
 | [`/aside`](skills/aside/SKILL.md) | 冻结当前任务，在不改变状态的情况下回答一个旁支问题，然后从停下的地方原样继续 |
 | [`/skill-new`](skills/skill-new/SKILL.md) | 用强制的 frontmatter 和章节模板搭建新技能，然后用技能检查工具验证 |
@@ -307,7 +307,7 @@ graph LR
 | [`user-commands-one-line.py`](hooks/user-commands-one-line.py) | Stop | 读取结束本轮的回复，当以 `! ` 开头的行有两行或以上、某个 `! ` 行在严格模式之外用 `;` 连接步骤、用 `\|\| true` 吞掉失败，或在没有 `${VAR:?}` 的情况下递归删除由变量拼出的路径时拦截。读取 `last_assistant_message`，或最后一次用户提示之后的记录尾部。跳过已被 Stop 钩子继续过的轮次。绕过：`USER_COMMANDS_ONE_LINE_DISABLE=1` |
 | [`user-supplied-artifact-guard.py`](hooks/user-supplied-artifact-guard.py) | PreToolUse Bash | 让用户必须自行提供的文件不进入 git 历史。当文件匹配 `artifacts.manifest.json` 中声明的摘要，或带有明确属于 ROM、光盘镜像、固件或模型权重的扩展名时，拦截 `git commit` 和带显式路径的 `git add`。摘要检查之前先按大小筛选。绕过：`USER_SUPPLIED_ARTIFACT_DISABLE=1` |
 | [`vault-compile.py`](hooks/vault-compile.py) | SessionStart | 在注入目录之前，从知识库重新编译本项目的记忆目录，这样记忆永远不会因为忘了一条命令而落后。只有编译改变了内容时才输出，所有失败路径都以 exit 0 退出，因为落后一次编译的记忆目录总比启动不了的会话好。编译在 `VAULT_COMPILE_TIMEOUT_SECONDS`（默认 20）后中止，超时会被记录。绕过：`VAULT_COMPILE_DISABLE=1` |
-| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每个会话注入一次第二大脑的目录，所以在第一个问题之前就知道知识库里有什么，而不是事后去搜。也会报告知识库维护是否逾期，因为停止运行的循环和无事可做的循环一样安静，并展示之前的会话排入队列的记录 |
+| [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每个会话注入一次第二大脑的索引主页，只有几 KB，列出每个分区的目录，所以在第一个问题之前就知道知识库里有什么，而不是事后去搜。也会报告知识库维护是否逾期，因为停止运行的循环和无事可做的循环一样安静，并展示之前的会话排入队列的记录 |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | 注入与提示最接近的第二大脑笔记，只包含标题和前言。排序使用与 `/brain eval` 评分相同的函数，因此召回的退化可以测量。只读，只有在知识库可以解析且有笔记超过分数下限时才输出。绕过：`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | 在对话记录被压缩掉之前，把本会话做过的事追加到当天的知识库笔记中，这是细节仍然存在的最后时刻。加锁追加，所以并行的会话不会互相覆盖 |
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 判断本轮是否纠正了某个认知或发现了某个原因，如果是，就排入队列，交给下一个会话记录；下一个会话会在处理用户任务的同时处理队列，不会征询。只写一行追加式记录，不启动任何东西，因为进程分辨不了长期有效的教训和随口一提，而掌握这种判断却无人看管的写入者会把推测当成事实记下来。绕过：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
