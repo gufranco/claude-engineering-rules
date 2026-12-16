@@ -14,7 +14,7 @@ No completion claim without fresh evidence run in this session. Previous runs, c
 - Before blaming your change, stash it and rerun. A randomized-order suite failing outside the diff reruns with order fixed, `-p no:randomly` for pytest, to attribute it; the order dependence it reveals is then fixed, never accepted.
 - A blocked tool call ran nothing. Re-read the target and repeat the whole command. A pass after a block is the first real check.
 - Run `date` before reasoning about today, deadlines, or elapsed time.
-- A timestamp written into a file is copied from `date -u` run in the same response, never estimated or carried from an earlier reading.
+- A timestamp written into a file is copied from `date -u` output already read, never estimated or carried from an earlier reading. Run `date -u` in its own call before the write; a command that runs `date` and writes the value together has typed the value before seeing it.
 - Re-fetch the primary source before publishing a specific that a subagent, snippet, or summary reported.
 - Never read files via `FETCH_HEAD` after another fetch; use `origin/<branch>`.
 - Run checks at the project's pinned toolchain version, never an unpinned local default.
