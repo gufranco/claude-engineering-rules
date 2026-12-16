@@ -96,7 +96,7 @@ A decision note carries two fields beyond the four required keys:
 | Field | Values | Enforced by |
 |---|---|---|
 | `status` | `proposed`, `accepted`, `rejected`, `superseded`, `reversed` | VH010, an error |
-| `revisit_when` | the condition that would reopen the decision, or `never` | VH009, a warning |
+| `revisit_when` | the condition that would reopen the decision, `never`, or `TBD` with a date when the decider named none | VH009, a warning |
 
 A choice that was weighed and dropped gets its own decision note with status `rejected`. Without one, a retriever that finds the note recommending a tool has no way to find the later note that dropped it, so the dead option wins. `/brain ask` searches rejected and reversed decisions before it recommends a tool, vendor or approach.
 
