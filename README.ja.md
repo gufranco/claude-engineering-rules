@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール51件、オンデマンドの標準151件、スキル43件、フック112件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
+常時ロードされるルール51件、オンデマンドの標準153件、スキル43件、フック112件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常時ロードされるルール
 
-[`rules/`](rules/)に50件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは58ファイルで99,625文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
+[`rules/`](rules/)に51件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは59ファイルで105,288文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
 
 | ルール | 対象 |
 |:-----|:---------------|
@@ -132,7 +132,9 @@ graph LR
 
 [`standards/`](standards/)に143件の標準があります。[`rules/index.yml`](rules/index.yml)の各エントリーがトリガーキーワードを宣言しており、タスクが一致したときにその標準だけが読み込まれます。
 
-扱うテーマは、API設計、認証、キャッシュ、コードレビュー、並行性と競合状態、コンテナのセキュリティ、コントラクトテスト、データベース、DDD、デバッグ、分散システム、冪等性と重複排除、言語ごとのイミュータビリティ、ドキュメント、フロントエンド、GraphQL、ヘキサゴナルアーキテクチャ、i18n、インフラ、低レイテンシのエンジニアリング、メッセージキュー、モバイル、モノレポ、オブザーバビリティ、エージェント向け指示ファイルの書き方、OpenTelemetry、パフォーマンス、Postgres、PRコメントのチャネル、印刷デザイン、プライバシー、Redis、レジリエンス、シークレット管理、SRE、ステートマシン、Twelve-Factor、TypeScript 5.x、WebSocket、ゼロダウンタイムデプロイなどです。
+扱うテーマは、API設計、認証、キャッシュ、コードレビュー、並行性と競合状態、コンテナのセキュリティ、コントラクトテスト、データベース、DDD、デバッグ、分散システム、冪等性と重複排除、言語ごとのイミュータビリティ、ドキュメント、フロントエンド、GraphQL、ヘキサゴナルアーキテクチャ、i18n、インフラ、低レイテンシのエンジニアリング、メッセージキュー、モバイル、モノレポ、オブザーバビリティ、エージェント向け指示ファイルの書き方、OpenTelemetry、パフォーマンス、Postgres、PRコメントのチャネル、印刷デザイン、図表、論文執筆、プライバシー、Redis、レジリエンス、シークレット管理、SRE、ステートマシン、Twelve-Factor、TypeScript 5.x、WebSocket、ゼロダウンタイムデプロイなどです。
+
+[`standards/figures.md`](standards/figures.md)には[`tools/figure-check.py`](tools/figure-check.py)が付属します。図のPDFにラスターのプロット、埋め込まれていないフォント、Type 3フォント、セリフ体、印刷時の倍率で6 pt未満の文字、インクの外側に残った余白のいずれかがあれば失敗にします。
 
 ### スキル
 
@@ -474,6 +476,7 @@ graph LR
 | Git | >= 2.0 | macOSには最初から入っています |
 | Python | 3.14。[`.mise.toml`](.mise.toml)で固定され、CIがテストする唯一のバージョンです | `mise install` |
 | jq | >= 1.6 | `brew install jq` |
+| poppler | 26.12で検証済み | `brew install poppler`。[`tools/figure-check.py`](tools/figure-check.py)とそのテストで使用 |
 | RTK | >= 0.23.0 | `cargo install rtk` |
 
 ### セットアップ
@@ -533,7 +536,7 @@ $HOME/.claude/
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             151 on-demand standards, including the full text of every rule
+  standards/             153 on-demand standards, including the full text of every rule
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan

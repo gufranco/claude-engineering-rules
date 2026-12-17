@@ -21,7 +21,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁�
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">Releases</a>
 </p>
 
-51 always-on rules, 151 on-demand standards, 43 skills, 112 hooks, and 22 agents, plus a 967-item review checklist in 76 categories.
+51 always-on rules, 153 on-demand standards, 43 skills, 112 hooks, and 22 agents, plus a 967-item review checklist in 76 categories.
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### Rules, always loaded
 
-51 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 100,625 characters across 58 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
+51 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 105,288 characters across 59 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
 
 | Rule | What it covers |
 |:-----|:---------------|
@@ -130,9 +130,11 @@ Seven more rules in [`rules/`](rules/) load every session like the rest and appl
 
 ### Standards, loaded on demand
 
-151 standards in [`standards/`](standards/). Each entry in [`rules/index.yml`](rules/index.yml) declares trigger keywords. When a task matches, only those standards load.
+153 standards in [`standards/`](standards/). Each entry in [`rules/index.yml`](rules/index.yml) declares trigger keywords. When a task matches, only those standards load.
 
-Topics: API design, authentication, caching, code review, concurrency and race conditions, container security, contract testing, database, DDD, debugging, distributed systems, idempotency and deduplication, immutability across languages, documentation, frontend, GraphQL, hexagonal architecture, i18n, infrastructure, low-latency engineering, message queues, mobile, monorepo, observability, authoring agent instruction files, OpenTelemetry, performance, postgres, PR comment channels, print design, privacy, redis, resilience, secrets management, SRE, state machines, twelve-factor, TypeScript 5.x, WebSocket, zero-downtime deployments, and more.
+Topics: API design, authentication, caching, code review, concurrency and race conditions, container security, contract testing, database, DDD, debugging, distributed systems, idempotency and deduplication, immutability across languages, documentation, frontend, GraphQL, hexagonal architecture, i18n, infrastructure, low-latency engineering, message queues, mobile, monorepo, observability, authoring agent instruction files, OpenTelemetry, performance, postgres, PR comment channels, print design, figures and tables, academic writing, privacy, redis, resilience, secrets management, SRE, state machines, twelve-factor, TypeScript 5.x, WebSocket, zero-downtime deployments, and more.
+
+[`standards/figures.md`](standards/figures.md) comes with [`tools/figure-check.py`](tools/figure-check.py), which fails a figure PDF that holds a raster plot, an unembedded, Type 3 or serif font, text under 6 pt at its printed scale, or whitespace past the ink.
 
 ### Skills
 
@@ -482,6 +484,7 @@ Pick the skill by what you are trying to do, not by what the skill is called. Sc
 | Git | >= 2.0 | Pre-installed on macOS |
 | Python | 3.14, pinned in [`.mise.toml`](.mise.toml) and the only version CI tests | `mise install` |
 | jq | >= 1.6 | `brew install jq` |
+| poppler | tested with 26.12 | `brew install poppler`, for [`tools/figure-check.py`](tools/figure-check.py) and its tests |
 | RTK | >= 0.23.0 | `cargo install rtk` |
 
 ### Setup
@@ -541,7 +544,7 @@ $HOME/.claude/
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             151 on-demand standards, including the full text of every rule
+  standards/             153 on-demand standards, including the full text of every rule
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
@@ -587,7 +590,7 @@ The testing rule treats unit tests as a fallback for pure functions. A test that
 <summary><strong>How does two-tier rule loading save context?</strong></summary>
 <br>
 
-The 151 standards total 28,655 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
+The 153 standards total 29,032 lines. Loading all of them into every conversation would burn the context window. [`rules/index.yml`](rules/index.yml) maps each standard to trigger keywords. When a task matches, e.g. "add a database migration" pulls `database.md`, only the relevant standards load.
 
 </details>
 

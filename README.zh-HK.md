@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本發佈</a>
 </p>
 
-51 條常駐規則、151 份按需載入的標準、43 個技能、112 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
+51 條常駐規則、153 份按需載入的標準、43 個技能、112 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常駐規則
 
-[`rules/`](rules/) 中有 50 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 58 個檔案、99,625 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
+[`rules/`](rules/) 中有 51 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 59 個檔案、105,288 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
 
 | 規則 | 涵蓋內容 |
 |:-----|:---------------|
@@ -132,7 +132,9 @@ graph LR
 
 [`standards/`](standards/) 中有 143 份標準。[`rules/index.yml`](rules/index.yml) 中的每個項目都宣告了觸發關鍵字，任務配對時只載入相關的標準。
 
-主題包括：API 設計、認證、快取、程式碼審查、並行與競爭條件、容器安全、合約測試、數據庫、DDD、除錯、分散式系統、冪等性與去重、各語言的不可變性、文件、前端、GraphQL、六角形架構、國際化、基礎設施、低延遲工程、訊息佇列、流動裝置、單一儲存庫、可觀察性、撰寫代理指令檔、OpenTelemetry、效能、Postgres、PR 評論渠道、印刷設計、私隱、Redis、韌性、密鑰管理、SRE、狀態機、十二要素、TypeScript 5.x、WebSocket、零停機部署等。
+主題包括：API 設計、認證、快取、程式碼審查、並行與競爭條件、容器安全、合約測試、數據庫、DDD、除錯、分散式系統、冪等性與去重、各語言的不可變性、文件、前端、GraphQL、六角形架構、國際化、基礎設施、低延遲工程、訊息佇列、流動裝置、單一儲存庫、可觀察性、撰寫代理指令檔、OpenTelemetry、效能、Postgres、PR 評論渠道、印刷設計、圖表、學術寫作、私隱、Redis、韌性、密鑰管理、SRE、狀態機、十二要素、TypeScript 5.x、WebSocket、零停機部署等。
+
+[`standards/figures.md`](standards/figures.md) 附帶 [`tools/figure-check.py`](tools/figure-check.py)。圖表 PDF 若含點陣圖繪圖、未嵌入的字型、Type 3 字型、襯線字體、按列印比例計算小於 6 pt 的文字，或墨跡以外多餘的留白，檢查即不通過。
 
 ### 技能
 
@@ -474,6 +476,7 @@ graph LR
 | Git | >= 2.0 | macOS 已預先安裝 |
 | Python | 3.14，在 [`.mise.toml`](.mise.toml) 中固定，也是 CI 唯一測試的版本 | `mise install` |
 | jq | >= 1.6 | `brew install jq` |
+| poppler | 已用 26.12 測試 | `brew install poppler`，供 [`tools/figure-check.py`](tools/figure-check.py) 及其測試使用 |
 | RTK | >= 0.23.0 | `cargo install rtk` |
 
 ### 設定
@@ -533,7 +536,7 @@ $HOME/.claude/
   rules/                 51 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             151 on-demand standards, including the full text of every rule
+  standards/             153 on-demand standards, including the full text of every rule
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
