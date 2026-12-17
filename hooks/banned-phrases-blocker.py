@@ -67,6 +67,9 @@ FLUFF = [
     "game-changing",
     "synergy",
     "synergies",
+    "novel",
+    "groundbreaking",
+    "unprecedented",
 ]
 TACTICAL = [
     "quick fix",

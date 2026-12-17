@@ -109,7 +109,16 @@ def test_publishing_bash_blocks_transitions(tool_use, run_hook, phrase):
 
 @pytest.mark.parametrize(
     "fluff",
-    ["robust", "comprehensive", "seamless", "elegant", "powerful"],
+    [
+        "robust",
+        "comprehensive",
+        "seamless",
+        "elegant",
+        "powerful",
+        "novel",
+        "groundbreaking",
+        "unprecedented",
+    ],
 )
 def test_markdown_write_blocks_fluff(tool_use, run_hook, fluff):
     # Arrange

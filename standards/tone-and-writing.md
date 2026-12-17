@@ -26,7 +26,7 @@ Never use these or similar:
 - **Closers:** "Let me know if you need anything else", "Hope this helps!", "Feel free to ask"
 - **Hedges:** "It's worth noting", "It should be noted", "It's important to mention", "Keep in mind that"
 - **Transitions:** "That said,", "With that in mind,", "Having said that,", "On that note,"
-- **Fluff adjectives:** "robust", "comprehensive", "seamless", "elegant", "powerful", "streamlined"
+- **Fluff adjectives:** "robust", "comprehensive", "seamless", "elegant", "powerful", "streamlined", "novel", "groundbreaking", "unprecedented"
 - **Echoing:** Do not restate what the user said before answering. Just answer.
 
 ## Writing Style
