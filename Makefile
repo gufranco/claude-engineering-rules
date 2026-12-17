@@ -48,6 +48,7 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/_lib/isolation_text.py \
                    hooks/_lib/isolation_proof.py \
                    tools/test-isolation-proof.py \
+                   tools/figure-check.py \
                    hooks/_lib/suppression.py \
                    hooks/_lib/audit_log.py \
                    hooks/_lib/project_workspace.py \
