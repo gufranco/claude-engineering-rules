@@ -11,13 +11,13 @@ dev = [
   "pytest-randomly==5.1.0",
   "Faker==40.63.0",
   "coverage==7.18.0",
-  "ruff==0.17.6",
-  "mypy==2.4.1",
+  "ruff==0.17.7",
+  "mypy==2.5.0",
   "yamllint==1.38.0",
   "zizmor==1.33.1",
   "pre-commit==4.7.0",
-  "PyYAML==6.0.4",
-  "types-PyYAML==6.0.12.20261122",
+  "PyYAML==6.0.5",
+  "types-PyYAML==6.0.12.20261216",
 ]
 
 [tool.uv]
