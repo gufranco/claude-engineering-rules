@@ -8,6 +8,7 @@ Every piece of text passes a precision gate before it is finalized: chat replies
 - One idea per sentence; one term per concept, taken from the code or the user, never coined
 - Right format: bullets for rules, numbered lists for steps, tables for lookups, Mermaid for flow
 - Quantify; every stated decision carries its measurement and the limits of that evidence
+- Expand an abbreviation at first use; report numbers at the precision the evidence supports; one point per paragraph; a section has no subsections or at least two
 - No weasel words: "should consider", "ideally", "where possible" become must or optional
 - Every pronoun has an antecedent in the same or previous sentence; name the actor
 - Tone: smart coworker on Slack, never servile, never clinical

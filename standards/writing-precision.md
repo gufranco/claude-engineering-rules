@@ -294,6 +294,41 @@ Still forbidden:
 
 The audit script [`.github/scripts/audit-writing-quality.py`](../.github/scripts/audit-writing-quality.py) skips the four allowed patterns and flags the rest. Authors apply judgment on lines the audit cannot mechanically classify.
 
+### 13. Abbreviations
+
+Expand an abbreviation at its first use in a document, then use the short form. A reader who has to look up a term stops reading. Exempt: abbreviations the audience knows better than their expansion, such as API, HTTP, URL, JSON and SQL.
+
+```
+# Bad: the reader must already know the term
+Each TTL is read from the KMS before the RRF merge.
+
+# Good: expanded once, short form after
+Each time-to-live, or TTL, is read from the key management service
+before the reciprocal rank fusion merge. Later sections say TTL.
+```
+
+### 14. Number precision
+
+Report a number to the precision the measurement supports, and hold one format for each kind of number in a document. Extra digits imply accuracy the data does not have and make columns harder to scan.
+
+```
+# Bad: false precision, mixed formats
+Accuracy rose from 81.2347% to 83.1%, and p95 latency fell to 212.4837 ms
+from 0.25 s.
+
+# Good: one decimal for percentages, whole milliseconds for latency
+Accuracy rose from 81.2% to 83.1%, and p95 latency fell from 250 ms to
+212 ms.
+```
+
+### 15. Paragraph shape
+
+One point per paragraph. A reader must be able to sum up each paragraph in one sentence; when it takes two, split the paragraph. A paragraph of a single short sentence between longer ones usually belongs to a neighbour; merge it unless it stands alone on purpose. In documents, a paragraph past about eight lines almost always holds two points.
+
+### 16. Heading shape
+
+A heading names its section's subject specifically: "Retry budget" over "Details", a question or a finding over "Analysis". A section either has no subsections or at least two; a lone subsection heading adds a level and no information, so fold its text into the parent.
+
 ## Shareable Text
 
 Text the user will copy into Slack, email, or other tools must survive the paste without losing structure.
