@@ -20,12 +20,26 @@ def load():
     return module
 
 
-CORRECTION_LINE = "the user said: no, not that, use the other one"
-DISCOVERY_LINES = [
+def entry(kind: str, content: object, **extra: object) -> str:
+    return json.dumps({"type": kind, "message": {"content": content}, **extra})
+
+
+def user(text: str) -> str:
+    return entry("user", text)
+
+
+def agent(text: str) -> str:
+    return entry("assistant", [{"type": "text", "text": text}])
+
+
+CORRECTION_TEXT = "no, not that, use the other one"
+CORRECTION_LINE = user(CORRECTION_TEXT)
+DISCOVERY_TEXTS = [
     "turns out the root cause was the shell, not the tool",
     "the check reports success silently even when nothing ran",
 ]
-QUIET_LINES = ["ran the tests", "everything passed", "committed the change"]
+DISCOVERY_LINES = [agent(text) for text in DISCOVERY_TEXTS]
+QUIET_LINES = [user("run the tests"), agent("everything passed"), agent("committed")]
 
 
 @pytest.fixture
@@ -321,7 +335,7 @@ def test_portuguese_corrections_count_as_signals(
     monkeypatch, tmp_path, vault, project, transcript, no_subprocess
 ):
     # Arrange
-    path = transcript(["na verdade nao e isso, tome cuidado com isso"])
+    path = transcript([user("na verdade nao e isso, tome cuidado com isso")])
 
     # Act
     run(monkeypatch, tmp_path, vault, project, path)
@@ -388,3 +402,93 @@ def test_an_unreadable_transcript_is_reported_and_skipped(
     # Assert
     assert (code, queued(vault)) == (0, [])
     assert capsys.readouterr().err.startswith("vault-capture-queue: capture skipped: ")
+
+
+def test_a_correction_marker_in_a_tool_result_is_not_a_signal(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    block = {"type": "tool_result", "content": CORRECTION_TEXT}
+    path = transcript([entry("user", [block])])
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path)
+
+    # Assert
+    assert queued(vault) == []
+
+
+def test_a_marker_inside_a_system_reminder_is_not_a_signal(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    wrapped = f"<system-reminder>{CORRECTION_TEXT}</system-reminder>"
+    path = transcript([user(wrapped)])
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path)
+
+    # Assert
+    assert queued(vault) == []
+
+
+def test_a_correction_marker_in_the_agent_text_is_not_a_correction(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    path = transcript([agent(CORRECTION_TEXT)])
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path)
+
+    # Assert
+    assert queued(vault) == []
+
+
+def test_a_meta_user_entry_is_not_a_signal(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    path = transcript([entry("user", CORRECTION_TEXT, isMeta=True)])
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path)
+
+    # Assert
+    assert queued(vault) == []
+
+
+def test_markers_in_non_conversation_entries_are_ignored(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    lines = [
+        entry("attachment", CORRECTION_TEXT),
+        CORRECTION_TEXT,
+        json.dumps([CORRECTION_TEXT]),
+        json.dumps({"type": "user", "message": CORRECTION_TEXT}),
+        entry("user", None),
+        entry("user", [{"type": "image"}, "loose"]),
+        agent(DISCOVERY_TEXTS[0]),
+        entry("api-request-blob", DISCOVERY_TEXTS[1]),
+    ]
+    path = transcript(lines)
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path)
+
+    # Assert
+    assert queued(vault) == []
+
+
+def test_a_correction_typed_as_a_text_block_counts(
+    monkeypatch, tmp_path, vault, project, transcript, no_subprocess
+):
+    # Arrange
+    path = transcript([entry("user", [{"type": "text", "text": CORRECTION_TEXT}])])
+
+    # Act
+    run(monkeypatch, tmp_path, vault, project, path, session="sess-block")
+
+    # Assert
+    assert [e["signals"] for e in queued(vault)] == [["correction:1"]]

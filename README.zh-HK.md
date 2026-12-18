@@ -312,7 +312,7 @@ graph LR
 | [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每個工作階段注入一次第二大腦的索引主頁，只有幾 KB，列出每個分區的目錄，所以在第一條問題之前已知道知識庫有甚麼，而不是事後才搜尋。亦會報告知識庫的維護是否逾期，因為停止運作的循環與無事可做的循環一樣安靜，並展示之前的工作階段排入佇列的記錄 |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | 注入與提示最接近的第二大腦筆記，只包括標題和前言。排序使用與 `/brain eval` 評分相同的函數，因此召回的倒退可以量度。唯讀，只有在知識庫可以解析而且有筆記超過分數下限時才輸出。繞過：`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | 在對話記錄被壓縮掉之前，把本工作階段做過的事附加到當天的知識庫筆記中，這是細節仍然存在的最後時刻。加鎖附加，所以並行的工作階段不會互相覆寫 |
-| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 判斷本輪是否糾正了某個看法或發現了某個原因，如果是，就排入佇列，交給下一個工作階段記錄；下一個工作階段會在處理用戶任務的同時處理佇列，不會詢問。只寫一行附加式記錄，不啟動任何東西，因為程序分辨不到長期有效的教訓和隨口一提，而掌握這種判斷卻無人看管的寫入者會把推測當作事實記下。繞過：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
+| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 只讀取用戶輸入的文字和代理回覆的文字，不讀取工具結果、系統提示或附件，據此判斷本輪是否糾正了某個看法或發現了某個原因，如果是，就排入佇列，交給下一個工作階段記錄；下一個工作階段會在處理用戶任務的同時處理佇列，不會詢問。只寫一行附加式記錄，不啟動任何東西，因為程序分辨不到長期有效的教訓和隨口一提，而掌握這種判斷卻無人看管的寫入者會把推測當作事實記下。繞過：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | 攔截使用 macOS 執行器或 `-latest` 標籤、第三方 action 未固定到完整提交 SHA、含 npm、npx、yarn 或 pip 步驟，以及 `push` 或 `pull_request` 工作流程欠缺可取消的 concurrency 組的 GitHub Actions 工作流程。對早於 `ubuntu-26.04` 的 Ubuntu LTS 和欠缺 `step-security/harden-runner` 的作業發出警告。繞過：`WORKFLOW_GUARD_DISABLE=1` |
 
 ### 自訂代理

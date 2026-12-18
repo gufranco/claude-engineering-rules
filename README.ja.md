@@ -312,7 +312,7 @@ graph LR
 | [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | セカンドブレインのインデックスのハブを、各セクションのカタログを示す数KBのファイルとしてセッションごとに1回注入するため、ボールトの内容は最初の質問の後に探すのではなく、その前から分かっています。ボールトの保守が遅れていることも報告します。止まったループは、することのないループと同じく黙っているからです。以前のセッションがキューに入れたキャプチャも示します |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | プロンプトに最も近いセカンドブレインのノートを、タイトルと前文だけ注入します。`/brain eval`が採点するのと同じ関数で順位付けするため、想起の後退を計測できます。読み取り専用で、ボールトが解決でき、ノートが最低スコアを超えたときだけ出力します。バイパスは`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | トランスクリプトがコンパクションで消える前に、セッションで作業した内容を今日のボールトのノートに追記します。詳細が残っている最後の瞬間だからです。ロックを取って追記するため、並行するセッションが互いに上書きすることはありません |
-| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | ターンが思い込みを正したか原因を明らかにしたかを判断し、そうであれば次のセッションが記録するようにキューに入れます。次のセッションは尋ねずに、ユーザーのタスクと並行してキューを処理します。追記専用の行を1行書くだけで何も起動しません。プロセスには長く残る教訓と余談を見分けられず、その判断を持つ無人の書き手は推測を事実として記録してしまうからです。バイパスは`VAULT_CAPTURE_QUEUE_DISABLE=1` |
+| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | ツールの結果、システムリマインダー、添付は読まず、ユーザーが入力した文とエージェントの返答の文だけを読んで、ターンが思い込みを正したか原因を明らかにしたかを判断し、そうであれば次のセッションが記録するようにキューに入れます。次のセッションは尋ねずに、ユーザーのタスクと並行してキューを処理します。追記専用の行を1行書くだけで何も起動しません。プロセスには長く残る教訓と余談を見分けられず、その判断を持つ無人の書き手は推測を事実として記録してしまうからです。バイパスは`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | GitHub Actionsのワークフローで、macOSランナーや`-latest`ラベル、完全なコミットSHAに固定されていないサードパーティのアクション、npm、npx、yarn、pipのステップ、キャンセルするconcurrencyグループのない`push`や`pull_request`のワークフローをブロックします。`ubuntu-26.04`より古いUbuntu LTSと、`step-security/harden-runner`のないジョブには警告します。バイパスは`WORKFLOW_GUARD_DISABLE=1` |
 
 ### カスタムエージェント

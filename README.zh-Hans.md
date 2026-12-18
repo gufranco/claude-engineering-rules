@@ -312,7 +312,7 @@ graph LR
 | [`vault-context-loader.py`](hooks/vault-context-loader.py) | SessionStart | 每个会话注入一次第二大脑的索引主页，只有几 KB，列出每个分区的目录，所以在第一个问题之前就知道知识库里有什么，而不是事后去搜。也会报告知识库维护是否逾期，因为停止运行的循环和无事可做的循环一样安静，并展示之前的会话排入队列的记录 |
 | [`vault-recall.py`](hooks/vault-recall.py) | UserPromptSubmit | 注入与提示最接近的第二大脑笔记，只包含标题和前言。排序使用与 `/brain eval` 评分相同的函数，因此召回的退化可以测量。只读，只有在知识库可以解析且有笔记超过分数下限时才输出。绕过：`VAULT_RECALL_DISABLE=1` |
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | 在对话记录被压缩掉之前，把本会话做过的事追加到当天的知识库笔记中，这是细节仍然存在的最后时刻。加锁追加，所以并行的会话不会互相覆盖 |
-| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 判断本轮是否纠正了某个认知或发现了某个原因，如果是，就排入队列，交给下一个会话记录；下一个会话会在处理用户任务的同时处理队列，不会征询。只写一行追加式记录，不启动任何东西，因为进程分辨不了长期有效的教训和随口一提，而掌握这种判断却无人看管的写入者会把推测当成事实记下来。绕过：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
+| [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 只读取用户输入的文字和代理回复的文字，不读取工具结果、系统提醒或附件，据此判断本轮是否纠正了某个认知或发现了某个原因，如果是，就排入队列，交给下一个会话记录；下一个会话会在处理用户任务的同时处理队列，不会征询。只写一行追加式记录，不启动任何东西，因为进程分辨不了长期有效的教训和随口一提，而掌握这种判断却无人看管的写入者会把推测当成事实记下来。绕过：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | 拦截使用 macOS 运行器或 `-latest` 标签、第三方 action 未固定到完整提交 SHA、含 npm、npx、yarn 或 pip 步骤，以及 `push` 或 `pull_request` 工作流缺少可取消的 concurrency 组的 GitHub Actions 工作流。对早于 `ubuntu-26.04` 的 Ubuntu LTS 和缺少 `step-security/harden-runner` 的作业给出警告。绕过：`WORKFLOW_GUARD_DISABLE=1` |
 
 ### 自定义代理

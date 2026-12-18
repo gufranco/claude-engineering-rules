@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -38,6 +39,9 @@ CORRECTION_MARKERS = (
     "pare de",
     "tome cuidado",
 )
+
+SPEAKERS = ("user", "assistant")
+REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
 
 DISCOVERY_MARKERS = (
     "turns out",
@@ -97,15 +101,49 @@ def _tail(path: str) -> list[str]:
     return body.splitlines()[-TAIL_LINES:]
 
 
+def _texts(content: object) -> list[str]:
+    if isinstance(content, str):
+        return [content]
+    if not isinstance(content, list):
+        return []
+    return [
+        block["text"]
+        for block in content
+        if isinstance(block, dict)
+        and block.get("type") == "text"
+        and isinstance(block.get("text"), str)
+    ]
+
+
+def _parse(line: str) -> dict | None:
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return None
+    return entry if isinstance(entry, dict) else None
+
+
+def _spoken(line: str) -> tuple[str, str] | None:
+    entry = _parse(line)
+    if entry is None or entry.get("type") not in SPEAKERS or entry.get("isMeta"):
+        return None
+    message = entry.get("message")
+    if not isinstance(message, dict):
+        return None
+    text = REMINDER.sub("", "\n".join(_texts(message.get("content")))).strip()
+    return (entry["type"], text.lower()) if text else None
+
+
 def _signals(lines: list[str]) -> list[str]:
-    corrections = 0
-    discoveries = 0
-    for line in lines:
-        low = line.lower()
-        if any(marker in low for marker in CORRECTION_MARKERS):
-            corrections += 1
-        if any(marker in low for marker in DISCOVERY_MARKERS):
-            discoveries += 1
+    spoken = [said for said in map(_spoken, lines) if said is not None]
+    corrections = sum(
+        1
+        for speaker, text in spoken
+        if speaker == "user" and any(marker in text for marker in CORRECTION_MARKERS)
+    )
+    discoveries = sum(
+        1 for _, text in spoken if any(marker in text for marker in DISCOVERY_MARKERS)
+    )
 
     found: list[str] = []
     if corrections >= 1:

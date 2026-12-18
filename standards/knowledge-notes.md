@@ -165,7 +165,7 @@ A hand-written memory file predating the vault carries no scope and loads everyw
 
 ## The Capture Queue
 
-Capture does not depend on anyone remembering to ask for it. At the end of a turn, [`../hooks/vault-capture-queue.py`](../hooks/vault-capture-queue.py) decides whether the turn corrected a belief or uncovered a cause, and when it did it appends one line to `<vault>/.claude-runs/capture-queue.jsonl`. At the start of the next session, [`../hooks/vault-context-loader.py`](../hooks/vault-context-loader.py) names what is pending and where the queue is.
+Capture does not depend on anyone remembering to ask for it. At the end of a turn, [`../hooks/vault-capture-queue.py`](../hooks/vault-capture-queue.py) reads the user's typed text and the agent's reply text, never tool results, system reminders or attachments, to decide whether the turn corrected a belief or uncovered a cause, and when it did it appends one line to `<vault>/.claude-runs/capture-queue.jsonl`. At the start of the next session, [`../hooks/vault-context-loader.py`](../hooks/vault-context-loader.py) names what is pending and where the queue is.
 
 The split is the design, not an implementation detail. A hook is a process: it can see that a correction-shaped sentence appeared and it cannot tell a durable lesson from an aside. Writing a note on that basis would file inference as fact, which is the failure rule 8 exists to prevent. So the process records only that something happened, and the judgement stays with a model that has a session in front of it.
 
