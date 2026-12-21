@@ -9,7 +9,7 @@ dev = [
   "pytest-cov==7.1.0",
   "pytest-xdist==3.9.0",
   "pytest-randomly==5.1.0",
-  "Faker==40.69.0",
+  "Faker==40.83.0",
   "coverage==7.18.0",
   "ruff==0.17.7",
   "mypy==2.5.0",
