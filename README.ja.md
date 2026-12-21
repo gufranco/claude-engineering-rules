@@ -318,7 +318,7 @@ graph LR
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | ツールの結果、システムリマインダー、添付は読まず、ユーザーが入力した文とエージェントの返答の文だけを読んで、ターンが思い込みを正したか原因を明らかにしたかを判断し、そうであれば次のセッションが記録するようにキューに入れます。次のセッションは尋ねずに、ユーザーのタスクと並行してキューを処理します。追記専用の行を1行書くだけで何も起動しません。プロセスには長く残る教訓と余談を見分けられず、その判断を持つ無人の書き手は推測を事実として記録してしまうからです。バイパスは`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | GitHub Actionsのワークフローで、macOSランナーや`-latest`ラベル、完全なコミットSHAに固定されていないサードパーティのアクション、npm、npx、yarn、pipのステップ、キャンセルするconcurrencyグループのない`push`や`pull_request`のワークフローをブロックします。`ubuntu-26.04`より古いUbuntu LTSと、`step-security/harden-runner`のないジョブには警告します。バイパスは`WORKFLOW_GUARD_DISABLE=1` |
 | [`worktree-create.py`](hooks/worktree-create.py) | WorktreeCreate | `--worktree`、EnterWorktree、`isolation: "worktree"` で使うClaude Codeの `.claude/worktrees/<name>` を置き換えます。`<repo>/../<repo>-<name>` を、`--no-track` を付けたブランチ `worktree-<name>` で作成します。起点はfetchした `origin` のデフォルトブランチで、`worktree.baseRef` が `head` のときや `origin/HEAD` がないときは `HEAD` です。既存のブランチを再利用し、登録済みのworktreeはそのまま返し、`worktree.symlinkDirectories` をリンクして、パスを標準出力に出します |
-| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 強制せずに `git worktree remove` を実行し、続けてそのブランチに `git branch -d`、最後に `git worktree prune` を実行します。コミットされていない変更があるworktreeは残し、理由を示して削除を失敗させます。マージされていないコミットを持つブランチは残ります |
+| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 強制せずに `git worktree remove` を実行し、同期フォルダ内の大きなworktreeは削除に数分かかるため最大30分待ちます。続けてそのブランチに `git branch -d`、最後に `git worktree prune` を実行します。コミットされていない変更があるworktreeは残し、理由を示して削除を失敗させます。マージされていないコミットを持つブランチは残ります |
 
 ### カスタムエージェント
 

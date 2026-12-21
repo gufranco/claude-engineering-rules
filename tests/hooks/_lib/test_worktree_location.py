@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import zlib
 from pathlib import Path
@@ -11,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _lib.worktree_location import (  # noqa: E402
+    REMOVE_TIMEOUT_S,
     is_sibling,
     main_root,
     run_git,
@@ -18,6 +20,8 @@ from _lib.worktree_location import (  # noqa: E402
     sibling_path,
 )
 from git_repo_fixture import new_git_repo  # noqa: E402
+
+SETTINGS = Path(__file__).resolve().parents[3] / "settings.json"
 
 
 @pytest.fixture
@@ -182,3 +186,28 @@ def test_run_git_without_git_on_the_path_reports_it_did_not_start(
     # Assert
     assert done.returncode == 127
     assert done.stderr.startswith("git did not start:")
+
+
+def _remove_hook_timeout() -> float:
+    settings = json.loads(SETTINGS.read_text(encoding="utf-8"))
+    entries = settings["hooks"]["WorktreeRemove"]
+    return next(
+        float(hook["timeout"])
+        for entry in entries
+        for hook in entry["hooks"]
+        if "worktree-remove.py" in hook["command"]
+    )
+
+
+def test_a_worktree_removal_waits_for_a_slow_synced_delete_inside_the_hook_timeout() -> (
+    None
+):
+    # Arrange
+    removal_limit_s = 1800.0
+
+    # Act
+    hook_timeout_s = _remove_hook_timeout()
+
+    # Assert
+    assert REMOVE_TIMEOUT_S == removal_limit_s
+    assert hook_timeout_s > REMOVE_TIMEOUT_S

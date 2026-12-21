@@ -318,7 +318,7 @@ graph LR
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 只读取用户输入的文字和代理回复的文字，不读取工具结果、系统提醒或附件，据此判断本轮是否纠正了某个认知或发现了某个原因，如果是，就排入队列，交给下一个会话记录；下一个会话会在处理用户任务的同时处理队列，不会征询。只写一行追加式记录，不启动任何东西，因为进程分辨不了长期有效的教训和随口一提，而掌握这种判断却无人看管的写入者会把推测当成事实记下来。绕过：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | 拦截使用 macOS 运行器或 `-latest` 标签、第三方 action 未固定到完整提交 SHA、含 npm、npx、yarn 或 pip 步骤，以及 `push` 或 `pull_request` 工作流缺少可取消的 concurrency 组的 GitHub Actions 工作流。对早于 `ubuntu-26.04` 的 Ubuntu LTS 和缺少 `step-security/harden-runner` 的作业给出警告。绕过：`WORKFLOW_GUARD_DISABLE=1` |
 | [`worktree-create.py`](hooks/worktree-create.py) | WorktreeCreate | 替换 Claude Code 为 `--worktree`、EnterWorktree 和 `isolation: "worktree"` 使用的 `.claude/worktrees/<name>`：在分支 `worktree-<name>` 上以 `--no-track` 创建 `<repo>/../<repo>-<name>`，起点是拉取后的 `origin` 默认分支；`worktree.baseRef` 为 `head` 或没有 `origin/HEAD` 时起点是 `HEAD`。复用已有分支，直接返回已登记的 worktree，链接 `worktree.symlinkDirectories`，并在标准输出打印路径 |
-| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 不加强制地运行 `git worktree remove`，再对其分支运行 `git branch -d`，最后运行 `git worktree prune`。有未提交更改的 worktree 会被保留，删除失败并说明原因；含未合并提交的分支会保留 |
+| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 不加强制地运行 `git worktree remove`，最多等待 30 分钟，因为同步文件夹中的大型 worktree 删除可能需要数分钟；再对其分支运行 `git branch -d`，最后运行 `git worktree prune`。有未提交更改的 worktree 会被保留，删除失败并说明原因；含未合并提交的分支会保留 |
 
 ### 自定义代理
 

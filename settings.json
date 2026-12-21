@@ -186,7 +186,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/worktree-remove.py"
+            "command": "python3 ~/.claude/hooks/worktree-remove.py",
+            "timeout": 1900
           }
         ]
       }

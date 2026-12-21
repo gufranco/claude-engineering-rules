@@ -10,6 +10,7 @@ UNSAFE_CHARACTER: Final = re.compile(r"[^a-zA-Z0-9_-]")
 SAFE_SUFFIX: Final = re.compile(r"[a-zA-Z0-9_-]+")
 GIT_DIR_NAME: Final = ".git"
 GIT_TIMEOUT_S: Final = 60.0
+REMOVE_TIMEOUT_S: Final = 1800.0
 NOT_STARTED_CODE: Final = 127
 TIMED_OUT_CODE: Final = 124
 

@@ -9,7 +9,7 @@ from typing import Final
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.hook_input import read_advisory_payload  # noqa: E402
-from _lib.worktree_location import main_root, run_git  # noqa: E402
+from _lib.worktree_location import REMOVE_TIMEOUT_S, main_root, run_git  # noqa: E402
 
 HOOK: Final = "worktree-remove"
 FAILURE_CODE: Final = 2
@@ -46,7 +46,9 @@ def _remove(payload: dict[str, object]) -> None:
     if root is None:
         raise RemoveError(f"{path} is not inside a git repository")
     branch = _branch_of(root, path)
-    removed = run_git(str(root), "worktree", "remove", str(path))
+    removed = run_git(
+        str(root), "worktree", "remove", str(path), timeout=REMOVE_TIMEOUT_S
+    )
     if removed.returncode != 0:
         raise RemoveError(f"kept {path}: {removed.stderr.strip()}")
     if branch is not None:
