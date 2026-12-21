@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "cleanupPeriodDays": 180,
+  "cleanupPeriodDays": 90,
   "env": {
     "VAULT_AUTO_CAPTURE": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
