@@ -106,3 +106,17 @@ def test_ignores_other_tools_and_empty_commands(tool_use, run_hook, colima_home)
     # Assert
     for result in results:
         assert_allowed(result)
+
+
+def test_the_fix_names_the_swept_home_folder_and_deletes_it_on_exit(
+    tool_use, run_hook, colima_home
+):
+    # Arrange
+    payload = tool_use("Bash", {"command": "docker run --rm -v /tmp/work:/app image"})
+
+    # Act
+    result = run_hook(HOOK, payload, env=colima_home)
+
+    # Assert
+    _code, stderr = assert_blocked(result, '"$HOME/.cache/claude-tmp/name-XXXXXX"')
+    assert "trap 'rm -rf \"$S\"' EXIT" in stderr

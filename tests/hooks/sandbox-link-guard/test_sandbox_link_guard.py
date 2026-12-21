@@ -50,7 +50,8 @@ def test_the_install_sandbox_link_into_the_real_repo_is_blocked(
 
     # Assert
     _code, stderr = assert_blocked(result, f"{layout.home}/.dotfiles")
-    assert "git worktree add" in stderr
+    assert 'git clone -q . "$S/tree"' in stderr
+    assert "git worktree add" not in stderr
 
 
 def test_a_relative_link_name_inside_the_sandbox_is_blocked(tool_use, run_hook, layout):

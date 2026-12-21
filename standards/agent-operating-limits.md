@@ -127,7 +127,7 @@ The handoff prompt carries everything the other session needs with no other cont
 
 A sandbox that reaches a real directory through a link is not a sandbox. A fake `HOME` that links `.dotfiles` to the real repository passes every write through: an installer that links `$HOME/.gnupg` to `$DOTFILES/gnupg`, then writes `$HOME/.gnupg/gpg-agent.conf`, replaces the real agent config with a link into the temp dir. When the temp dir is deleted, that link dangles, the real tool loses its settings, and nothing reports it: the file is ignored by git, so `git status` stays clean, and the sandbox run itself passes. Stubbing `brew`, `git`, `sudo` or `gpg` changes nothing, because `ln`, `mv`, `cp` and shell redirection still run.
 
-1. Build the sandbox from copies. A repository goes in with `git clone` or `git worktree add`; anything else with `cp -R`. Never `ln` a real repository or a path under the real home into a temp dir, and never hard-link a real file there, since a write through a hard link changes the real file.
+1. Build the sandbox from copies. A repository goes in with `git clone`; anything else with `cp -R`. A worktree never goes in a sandbox, since worktrees live beside their repository per [`disk-hygiene.md`](disk-hygiene.md). Never `ln` a real repository or a path under the real home into a temp dir, and never hard-link a real file there, since a write through a hard link changes the real file.
 2. Before running an installer, a migration, or any script that links, moves or deletes, list the sandbox's symlinks and fail if one resolves outside it. The line prints each escaping target and exits 1 when there is one:
    ```bash
    ! find "$S" -type l -exec realpath {} + | grep -v "^$(realpath "$S")/"

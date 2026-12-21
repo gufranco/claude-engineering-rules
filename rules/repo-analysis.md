@@ -2,7 +2,8 @@
 
 To read code from a repository not on disk, clone it to a temp directory and work locally.
 
-- `git clone --depth=1 <url> "$(mktemp -d -t repo-analysis-XXXXXX)/repo"`; drop `--depth=1` when history matters.
+- `WORKDIR=$(mktemp -d -t repo-analysis-XXXXXX) && git clone --depth=1 <url> "$WORKDIR/repo"`; drop `--depth=1` when history matters.
+- Delete the clone with `rm -rf "$WORKDIR"` when the analysis ends; the temp sweeper removes one left behind after 3 days.
 - Never read source through `gh api .../contents`, `gh repo view`, or `raw.githubusercontent.com`. At three files from one repo, clone.
 - Allowed: `gh pr diff`, `gh issue list`, `gh search code`, one README probe.
 - Never clone into the working repo or the config repo.

@@ -128,7 +128,8 @@ Full text, including the zsh traps: [`standards/shell-and-tools.md`](standards/s
 
 - Verify a tool is installed with `which` before use; ask before installing. Never Homebrew on Linux. uv for Python and pnpm for JavaScript, never pip, npm, or npx; commit `uv.lock` and `pnpm-lock.yaml`.
 - Check rate limits before polling. Local binaries over Docker wrappers.
-- Clone to `mktemp -d` rather than fetching three or more files via API. See [`rules/repo-analysis.md`](rules/repo-analysis.md).
+- Clone to `mktemp -d` rather than fetching three or more files via API, and delete the clone when done. See [`rules/repo-analysis.md`](rules/repo-analysis.md).
+- Worktrees go beside the repository as `<repo>-<name>`; temp folders are deleted by the command that made them. See [`rules/disk-hygiene.md`](rules/disk-hygiene.md).
 - Name the account on every multi-account CLI call: `GH_TOKEN=$(gh auth token --user <account>) gh ...`, account read from `git remote get-url origin`.
 - `agent-browser` is always available for rendered-output claims. See [`rules/frontend-render-gate.md`](rules/frontend-render-gate.md).
 - Prefix aliased commands with `command`; resolve implementations with `command -v`, since PATH order decides GNU versus BSD flag semantics.

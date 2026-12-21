@@ -195,6 +195,10 @@ always_loaded:
     description: Short core for outside code, vendor products, and artifacts the project does not own. Name the mode, copy no expression, copyleft and unlicensed sources for facts only, never leaked or NDA material, the contract and terms gate before a vendor account is a test oracle, the functional-string exception logged per client, no artifact bytes or source pointers, provenance per source checked by tests, nominative marks and public claims that match the policy. Full text in standards/clean-room.md
     triggers: [clean room, clean-room, reverse engineering, compatibility, drop-in, parity, black box, terms of service, trademark, provenance, rom, bios, dump, patch]
 
+  disk-hygiene:
+    description: Short core for where session leftovers live and when they go. Worktrees sit beside the main repository as <repo>/../<repo>-<name>, created with a literal git worktree add path and removed with git worktree remove; scratch files and throwaway clones go in the scratchpad or a mktemp folder deleted by trap in the same command; Colima-mounted temp folders go in $HOME/.cache/claude-tmp; tests delete their temp folders; a task deletes what it created. Enforced by worktree-location-guard, the WorktreeCreate and WorktreeRemove hooks, and temp-sweeper. Full text in standards/disk-hygiene.md
+    triggers: [worktree, "git worktree", clone, mktemp, tmpdir, temp, scratch, scratchpad, cache, "disk space", "disk full", cleanup, leftover, prune]
+
   docker-dependencies:
     description: Short core for keeping every project dependency in the Docker image. The image carries the interpreter, libraries and every tool, pinned; the host carries Docker and git only; every documented command runs through the container; no native-tool fast path; a doctor checks the container and the engine, never host tool versions; every run, create and compose run carries --rm and every build carries --no-cache; a step that can hang runs under timeout inside the container. Full text in standards/docker-dependencies.md
     triggers: [docker, dockerfile, container, compose, "install python", winget, "host dependency", toolchain, doctor, prerequisites]
@@ -288,6 +292,11 @@ on_demand:
     path: standards/artifact-identity.md
     description: Identity discipline for files a person must supply because the project may not distribute them (game ROMs, console BIOS, vendor firmware, licensed model weights, proprietary SDKs). Manifest as source of truth, SHA-256 as the only authoritative digest with size/CRC32/SHA-1 for cross-checking public databases, stated canonical form, accepted-variant lists, known-bad dumps, identify-diagnose-repair-verify triage, and the never-become-a-distribution-channel boundary
     triggers: [rom, roms, bios, firmware, romset, emulator, emulation, patch, ips, bps, xdelta, "no-intro", redump, mame, "model weights", checkpoint, safetensors, gguf, "bring your own", "user-supplied", "user supplied", byo, "own copy", "provide the file", "supply the file", crc, crc32, sha1, sha256, checksum, digest, "hash mismatch", "verify the file", dump, cartridge]
+
+  disk-hygiene:
+    path: standards/disk-hygiene.md
+    description: Where every worktree, clone and temp folder a session creates lives, and what deletes it. Worktree layout and naming, the WorktreeCreate and WorktreeRemove hook behavior (path, branch, base, symlinkDirectories, no forced removal), removal with git worktree remove and prune, a table of temp locations and their deletion step, the Colima-mountable $HOME/.cache/claude-tmp folder, test cleanup in pytest, node:test and shell, and the temp sweeper's targets, ages, live-session protection and log
+    triggers: [worktree, "git worktree", "worktree add", "worktree remove", clone, mktemp, tmpdir, temp, scratch, scratchpad, cache, "disk space", "disk full", cleanup, leftover, prune, sweeper, "claude-tmp"]
 
   docker-dependencies:
     path: standards/docker-dependencies.md

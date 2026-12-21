@@ -80,6 +80,12 @@ TYPECHECK_PATHS := hooks/mutation-method-blocker.py \
                    hooks/_lib/sandbox_links.py \
                    hooks/sandbox-link-guard.py \
                    hooks/sandbox-link-audit.py \
+                   hooks/_lib/worktree_location.py \
+                   hooks/worktree-location-guard.py \
+                   hooks/worktree-create.py \
+                   hooks/worktree-remove.py \
+                   hooks/_lib/temp_sweep.py \
+                   hooks/temp-sweeper.py \
                    hooks/docker-ephemeral-guard.py \
                    hooks/hardware-action-guard.py \
                    hooks/hardware-session-context.py \

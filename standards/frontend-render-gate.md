@@ -120,10 +120,10 @@ It applies to every surface a person looks at: web, mobile, desktop GUI, and ter
 Run the base commit beside the branch, never by stashing work:
 
 ```bash
-git worktree add ../before "$(git merge-base origin/main HEAD)"
+git worktree add ../<repo>-before "$(git merge-base origin/main HEAD)"
 ```
 
-Start it on its own port, capture the same screen, then `git worktree remove ../before`.
+`<repo>` is the repository folder's name, so the checkout follows the sibling layout in [`disk-hygiene.md`](disk-hygiene.md). Start it on its own port, capture the same screen, then `git worktree remove ../<repo>-before`.
 
 ### Capture Recipes
 

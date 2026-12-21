@@ -56,10 +56,7 @@ The cutoff is "am I about to read more than two source files from the same remot
 
 ## Cleanup
 
-The temporary directory is the orchestrator's responsibility. Either:
-
-- Use `mktemp -d` under `$TMPDIR` and rely on OS cleanup, acceptable for short sessions.
-- Track the path and run `rm -rf "$WORKDIR"` when the analysis is complete.
+The temporary directory is the orchestrator's responsibility: track the path and run `rm -rf "$WORKDIR"` when the analysis is complete. macOS does not clean `$TMPDIR` on a schedule a session can rely on, so a clone left there stays for weeks. The temp sweeper deletes `repo-analysis-*` folders untouched for 3 days, per [`disk-hygiene.md`](disk-hygiene.md), as a backstop, never as the plan.
 
 Never clone into the user's working repo, into `~/.claude/`, or into any path that a hook or git operation might mistake for project source. The `repo-analysis-` prefix on the temp directory makes the intent visible to any audit.
 

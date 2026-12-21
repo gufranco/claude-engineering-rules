@@ -171,6 +171,26 @@
         ]
       }
     ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/worktree-create.py"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/worktree-remove.py"
+          }
+        ]
+      }
+    ],
     "PreCompact": [
       {
         "matcher": "",
@@ -269,6 +289,15 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/sandbox-link-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/worktree-location-guard.py"
           }
         ]
       },
@@ -1799,6 +1828,10 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/host-health-check.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/temp-sweeper.py"
           },
           {
             "type": "command",

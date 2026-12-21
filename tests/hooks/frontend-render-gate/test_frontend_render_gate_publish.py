@@ -123,7 +123,8 @@ def test_a_pr_with_a_modified_surface_and_no_images_is_blocked(tmp_path):
     assert result.returncode == 2
     assert "M src/Button.tsx" in result.stderr
     assert "agent-browser set viewport 1440 900 2" in result.stderr
-    assert "git worktree add ../before <base>" in result.stderr
+    assert "git worktree add ../<repo>-before <base>" in result.stderr
+    assert "git worktree remove ../<repo>-before" in result.stderr
 
 
 def test_an_added_surface_needs_only_an_after_image(tmp_path):

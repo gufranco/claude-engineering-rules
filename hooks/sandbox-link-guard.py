@@ -26,7 +26,7 @@ WHY = (
 FIX = (
     "Give the sandbox copies, never links:\n"
     '  git clone <repo> "$S/home/.dotfiles"      a repository\n'
-    '  git worktree add "$S/tree" HEAD           a checkout of the current repo\n'
+    '  git clone -q . "$S/tree"                  a checkout of the current repo\n'
     '  cp -R <real-path> "$S/..."               anything else\n'
     "Before the run, list every symlink in the sandbox and stop if one resolves\n"
     "outside it. After the run, prove nothing outside changed: snapshot the real\n"

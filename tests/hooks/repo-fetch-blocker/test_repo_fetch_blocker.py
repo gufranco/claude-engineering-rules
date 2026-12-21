@@ -31,6 +31,17 @@ def test_blocks_per_file_fetch(tool_use, run_hook, cmd):
     assert_blocked(result, "repo-analysis")
 
 
+def test_the_fix_deletes_the_clone_when_the_analysis_ends(tool_use, run_hook):
+    # Arrange
+    payload = tool_use("Bash", {"command": "gh api repos/o/r/contents/src/a.py"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, 'rm -rf "$WORKDIR"')
+
+
 def test_blocks_in_compound_command(tool_use, run_hook):
     # Arrange
     payload = tool_use(

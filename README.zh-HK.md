@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本發佈</a>
 </p>
 
-51 條常駐規則、153 份按需載入的標準、43 個技能、112 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
+52 條常駐規則、154 份按需載入的標準、43 個技能、116 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常駐規則
 
-[`rules/`](rules/) 中有 51 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 59 個檔案、105,288 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
+[`rules/`](rules/) 中有 52 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 59 個檔案、107,563 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
 
 | 規則 | 涵蓋內容 |
 |:-----|:---------------|
@@ -102,6 +102,7 @@ graph LR
 | [`rule-provenance`](rules/rule-provenance.md) | 規則的來歷記錄在私人的 vault 中，從不放進儲存庫：檔案只陳述目前的規則。教訓先記錄下來，第三次重現時才升格為規則，不可逆、無聲或災難性的失誤除外 |
 | [`relay-not-source`](rules/relay-not-source.md) | 子代理的報告、搜尋片段或摘要都是轉述。轉述不只會弄亂內容，也會弄亂引用的位置，因此一個具體的說法讀起來正確，卻可能指向錯誤的行、時間戳或記錄 |
 | [`agent-operating-limits`](rules/agent-operating-limits.md) | 保底上限和預算的分別、附有量度的輪次上限、超出部分要報告而非丟棄的配額、被拒呼叫和無條件注入上下文的成本，以及無法執行的檢查一律當作失敗 |
+| [`disk-hygiene`](rules/disk-hygiene.md) | worktree 放在主儲存庫旁邊，命名為 `<repo>-<name>`，以 `git worktree remove` 刪除；草稿檔案和一次性複製由建立它們的命令自行刪除；Colima 掛載的臨時資料夾放在 `$HOME/.cache/claude-tmp`；測試不留下臨時資料夾 |
 | [`deviation-waivers`](rules/deviation-waivers.md) | 偏離規則是容許的，靜靜偏離則不行。一份結構化的豁免，寫明範圍、批准人、替代方案和覆檢條件，它回答的問題與機械式繞過不同，因此兩者有別。項目本身的指令檔可以在該項目內明確凌駕全局規則，但不能越過安全、法律、數據遺失、驗證和誠實這幾條底線 |
 | [`no-ai-process-leak`](rules/no-ai-process-leak.md) | 從提交訊息、PR 描述、公開文件和給同事的訊息中排除階段編號、計劃檔案路徑、規格資料夾連結、誇張字眼和自我批評 |
 | [`no-committed-symlinks`](rules/no-committed-symlinks.md) | 任何儲存庫都不追蹤符號連結。共用原始碼透過建置引用，兩處都需要的檔案只提交一次，來自子模組的檔案按其本身位元組提交 |
@@ -130,7 +131,7 @@ graph LR
 
 ### 按需載入的標準
 
-[`standards/`](standards/) 中有 143 份標準。[`rules/index.yml`](rules/index.yml) 中的每個項目都宣告了觸發關鍵字，任務配對時只載入相關的標準。
+[`standards/`](standards/) 中有 154 份標準。[`rules/index.yml`](rules/index.yml) 中的每個項目都宣告了觸發關鍵字，任務配對時只載入相關的標準。
 
 主題包括：API 設計、認證、快取、程式碼審查、並行與競爭條件、容器安全、合約測試、數據庫、DDD、除錯、分散式系統、冪等性與去重、各語言的不可變性、文件、前端、GraphQL、六角形架構、國際化、基礎設施、低延遲工程、訊息佇列、流動裝置、單一儲存庫、可觀察性、撰寫代理指令檔、OpenTelemetry、效能、Postgres、PR 評論渠道、印刷設計、圖表、學術寫作、私隱、Redis、韌性、密鑰管理、SRE、狀態機、十二要素、TypeScript 5.x、WebSocket、零停機部署等。
 
@@ -190,9 +191,9 @@ graph LR
 
 ### 鈎子
 
-[`hooks/`](hooks/) 中有 112 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
+[`hooks/`](hooks/) 中有 116 個鈎子，透過 [`settings.json`](settings.json) 接駁。每個鈎子在工具呼叫之前、之後或前後執行。
 
-**繞過渠道。** 每個鈎子都支援兩種渠道，任何一種都可以放行，兩者可以並存。
+**繞過渠道。** 除 `hardware-action-guard`、`release-surface-guard`、`worktree-create` 和 `worktree-remove` 外，每個鈎子都支援兩種渠道；這對 worktree 鈎子沒有繞過方式，因為沒有它們 Claude Code 就無法建立或刪除 worktree。任何一種都可以放行，兩者可以並存。
 
 1. 父 shell 的環境變數 `<NAME>_DISABLE=1`（在啟動 Claude Code 之前設定）。
 2. 工作階段內的檔案登記冊 `~/.claude/.bypass-state.json`。在執行中的工作階段以 `python scripts/bypass.py set <hook> --ttl 600 --reason "<why>"` 啟用，以 `python scripts/bypass.py clear [<hook>]` 清除，以 `list` 查看。TTL 限制在 [60, 3600] 秒之間；60 分鐘的上限是刻意的，忘記清除的繞過不會一直生效。萬用項目（`set "*"`）會在到期前放行所有鈎子，預設 TTL 為 5 分鐘，上限為 20 分鐘。讀取端執行相同的上限，所以手寫了遙遠到期時間的項目會被忽略，設定保護亦會攔截對登記冊檔案的 Write 和 Edit。檔案權限為 0600。參閱 [`hooks/_lib/bypass.py`](hooks/_lib/bypass.py)。
@@ -251,7 +252,7 @@ graph LR
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | 在第二大腦中強制執行知識筆記規格：欠缺 frontmatter、欠缺 `## For future agent` 前言、沒有日期而可能變動的說法、指向不存在筆記的 wiki 連結、沒有可解析目標的指標（FRESH-3）、寫入不可變的 raw 資料夾，以及在 trash 以外刪除。略過存放計劃產物而非筆記的 `specs/`、`eval/` 和 [`tests/`](tests/)，以及在 `.git/info/exclude` 中登記的知識庫本地工作區資料夾。繞過：`KNOWLEDGE_NOTE_DISABLE=1` |
 | [`memory-write-guard.py`](hooks/memory-write-guard.py) | PreToolUse Write/Edit/MultiEdit | 設定了第二大腦知識庫時，令工作階段的記憶目錄維持為生成產物：記憶目錄由 `/brain compile` 以腳本寫入，因此對它的每次 Write 或 Edit 都會被攔截，對 `MEMORY.md` 的編輯只有在不改動編譯區塊時才放行。當 `SECOND_BRAIN_VAULT` 未設定或無法解析時完全不起作用，所以沒有知識庫的副本會保持執行環境的預設行為。繞過：`MEMORY_WRITE_GUARD_DISABLE=1` |
 | [`privacy-leakage-checks.py`](hooks/privacy-leakage-checks.py) | PreToolUse Write/Edit/MultiEdit | 捕捉 `console.log` 中的個人數據、`localStorage` 中的識別碼、未經同意檢查就設定的 Cookie，以及周圍沒有同意守衛的硬編碼分析或推廣追蹤 ID。繞過：`PRIVACY_CHECKS_DISABLE=1` |
-| [`repo-fetch-blocker.py`](hooks/repo-fetch-blocker.py) | PreToolUse Bash | 攔截透過 `gh api .../contents`、`gh repo view <o>/<r> <path>`、`glab api .../repository/files` 以及對 `raw.githubusercontent.com` 的 curl 或 wget 逐個擷取原始碼檔案。改為強制淺層複製，針對私人儲存庫的建議亦是透過憑證助手而非 URL 傳遞權杖。單引號內或帶引號的 heredoc 正文中的文字不會當作指令。繞過：`REPO_FETCH_DISABLE=1` |
+| [`repo-fetch-blocker.py`](hooks/repo-fetch-blocker.py) | PreToolUse Bash | 攔截透過 `gh api .../contents`、`gh repo view <o>/<r> <path>`、`glab api .../repository/files` 以及對 `raw.githubusercontent.com` 的 curl 或 wget 逐個擷取原始碼檔案。改為強制淺層複製並在分析完成時刪除，針對私人儲存庫的建議亦是透過憑證助手而非 URL 傳遞權杖。單引號內或帶引號的 heredoc 正文中的文字不會當作指令。繞過：`REPO_FETCH_DISABLE=1` |
 | [`git-author-guard.py`](hooks/git-author-guard.py) | PreToolUse Bash | 攔截身份未解析或作者為佔位符的提交，以及在 `--global` 以外對 `user.email` 或 `user.name` 的 `git config` 寫入；不帶值的鍵屬於讀取，予以放行 |
 | [`glab-token-guard.py`](hooks/glab-token-guard.py) | PreToolUse Bash | 要求內嵌的 `GITLAB_TOKEN`，攔截 GitLab 的 auth login。`auth`、`config`、`version` 以及呼叫中任何位置的 `--help` 或 `-h` 不受限制 |
 | [`interactive-cmd-blocker.py`](hooks/interactive-cmd-blocker.py) | PreToolUse Bash | 攔截不帶 `-f` 的 `cp`、`mv`、`rm`。macOS 會把它們設為 `-i` 的別名，確認提示會令代理卡住。前面加上 `command` 的呼叫會略過別名而放行，引號內的文字和 heredoc 正文不會當作指令。在 macOS 上還會攔截 `kcov` 以及 Makefile 呼叫 kcov 的 `make coverage`，它們在那裏透過 stderr 追蹤，曾經佔用 44 GB 並報出錯誤的數字；它會改為提供 Linux 容器中的做法。它亦會攔截會開啟視窗的 `mame` 啟動：沒有 `-window`，無介面執行欠缺 `SDL_VIDEODRIVER=dummy`、`-video none` 或 `-sound none`，或者標記了 `MAME_WATCHED=1` 的執行沒有 `-nomaximize`；`-listxml` 等查詢類指令會放行。繞過：`INTERACTIVE_CMD_DISABLE=1` |
@@ -289,9 +290,11 @@ graph LR
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | 把 CLI 指令改寫為經 RTK 執行，以節省 token |
 | [`scope-guard.py`](hooks/scope-guard.py) | PreToolUse Write/Edit/MultiEdit | 讀取工作區 `plans/` 或 `specs/` 下最近的有效 `plan.md`（60 分鐘內修改過）。標題帶有 `Archived:` 或 `Superseded:` 標記的計劃視為已關閉，不再約束任何內容。當編輯目標不在計劃宣告的檔案清單中時攔截，清單可以寫路徑，也可以寫 `Makefile` 這類沒有副檔名的名稱。持有規格的儲存庫以外的檔案（例如知識庫）從不檢查。繞過：`SCOPE_GUARD_DISABLE=1` |
 | [`secret-scanner.py`](hooks/secret-scanner.py) | PreToolUse Bash | 在 git commit 之前檢查 38 種密鑰模式 |
+| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | 在工作階段的儲存庫執行 `git worktree prune`，然後每天最多啟動一次分離的清掃：刪除超過 3 天的 `repo-analysis-*` 複製和 `$HOME/.cache/claude-tmp` 資料夾，以及超過 7 天的 `$TMPDIR` 中以 Python 方式命名的 `tmp*` 項目和 Claude Code 的 scratchpad 與任務資料夾。從不觸碰進行中工作階段的資料夾；無法確定某個進行中工作階段的 scratchpad 時，保留所有 scratchpad。日誌寫入 `~/.claude/cache/temp-sweeper.log`。略過方式 `TEMP_SWEEPER_DISABLE=1` |
 | [`machine-leak-guard.py`](hooks/machine-leak-guard.py) | PreToolUse Bash | 封鎖會帶出本機資訊的 `git commit` 或發佈用的 `gh` 呼叫：主目錄路徑、登入名稱、主機名稱、作者資訊以外的真實姓名和個人電郵、儲存庫以上的本機資料夾名稱、tmux 視窗名稱、執行中的工作階段 ID、臨時路徑。識別資料在檢查時偵測，從不儲存。檢查新增的行、提交訊息、同一命令中 `git add` 指定的檔案，以及 `gh` 的標題、內文、說明和 API 欄位。額外名稱和豁免寫在本機的 `machine-identifiers.txt`，由 [`machine-identifiers.example.txt`](machine-identifiers.example.txt) 複製而來。[`tools/machine-leak-scan.py`](tools/machine-leak-scan.py) 對儲存庫中每一行已追蹤內容執行同一比對。略過方式 `MACHINE_LEAK_DISABLE=1` |
-| [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | 封鎖在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 之下建立連結、指向真實主目錄或 git 工作樹內路徑的 `ln`，符號連結和硬連結皆然，因為經由它的每次寫入都會落到真實的樹中。會展開同一命令中較早賦值的變數，把 `$(mktemp ...)` 視為臨時目錄，並跟隨 `cd`。提示改用 `git clone`、`git worktree add` 和 `cp -R`。略過方式 `SANDBOX_LINK_DISABLE=1` |
+| [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | 封鎖在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 之下建立連結、指向真實主目錄或 git 工作樹內路徑的 `ln`，符號連結和硬連結皆然，因為經由它的每次寫入都會落到真實的樹中。會展開同一命令中較早賦值的變數，把 `$(mktemp ...)` 視為臨時目錄，並跟隨 `cd`。提示改用 `git clone` 和 `cp -R`。略過方式 `SANDBOX_LINK_DISABLE=1` |
 | [`sandbox-link-audit.py`](hooks/sandbox-link-audit.py) | Stop | 走訪工作階段的儲存庫（包括被忽略的檔案），以及主目錄和 `~/.config` 的項目；若有連結指向會隨工作階段刪除的臨時目錄，就封鎖一次停止，第二次停止只發出警告。略過方式 `SANDBOX_LINK_DISABLE=1` |
+| [`worktree-location-guard.py`](hooks/worktree-location-guard.py) | PreToolUse Bash | 封鎖把 worktree 放到主儲存庫旁邊的 `<repo>-<name>` 以外的 `git worktree add` 和 `git worktree move`；亦封鎖由無法讀取的替換或變數組成的路徑。跟隨 `cd` 和 `git -C`，略過 `-b`、`-B` 和 `--reason` 的值，並在修正建議中列出旁邊的路徑。略過方式 `WORKTREE_LOCATION_DISABLE=1` |
 | [`sequelize-raw-sql-blocker.py`](hooks/sequelize-raw-sql-blocker.py) | PreToolUse Write/Edit | 攔截 Sequelize 的原始查詢後門，測試檔案亦一樣 |
 | [`sequelize-schema-sync.py`](hooks/sequelize-schema-sync.py) | PreToolUse Write/Edit | 強制 Sequelize 模型與遷移保持一致 |
 | [`session-resume-context.py`](hooks/session-resume-context.py) | SessionStart | 在啟動、clear 或 compact 時，以 `additionalContext` 寫明本地工作區並完整展示其中的 `PROMPT.md`，然後是最近的檢查點或有效計劃（7 天內），令工作階段帶着指向進行中工作的線索恢復 |
@@ -314,6 +317,8 @@ graph LR
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | 在對話記錄被壓縮掉之前，把本工作階段做過的事附加到當天的知識庫筆記中，這是細節仍然存在的最後時刻。加鎖附加，所以並行的工作階段不會互相覆寫 |
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | 只讀取用戶輸入的文字和代理回覆的文字，不讀取工具結果、系統提示或附件，據此判斷本輪是否糾正了某個看法或發現了某個原因，如果是，就排入佇列，交給下一個工作階段記錄；下一個工作階段會在處理用戶任務的同時處理佇列，不會詢問。只寫一行附加式記錄，不啟動任何東西，因為程序分辨不到長期有效的教訓和隨口一提，而掌握這種判斷卻無人看管的寫入者會把推測當作事實記下。繞過：`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | 攔截使用 macOS 執行器或 `-latest` 標籤、第三方 action 未固定到完整提交 SHA、含 npm、npx、yarn 或 pip 步驟，以及 `push` 或 `pull_request` 工作流程欠缺可取消的 concurrency 組的 GitHub Actions 工作流程。對早於 `ubuntu-26.04` 的 Ubuntu LTS 和欠缺 `step-security/harden-runner` 的作業發出警告。繞過：`WORKFLOW_GUARD_DISABLE=1` |
+| [`worktree-create.py`](hooks/worktree-create.py) | WorktreeCreate | 取代 Claude Code 為 `--worktree`、EnterWorktree 和 `isolation: "worktree"` 使用的 `.claude/worktrees/<name>`：在分支 `worktree-<name>` 上以 `--no-track` 建立 `<repo>/../<repo>-<name>`，起點是擷取後的 `origin` 預設分支；`worktree.baseRef` 為 `head` 或沒有 `origin/HEAD` 時起點是 `HEAD`。重用現有分支，直接傳回已登記的 worktree，連結 `worktree.symlinkDirectories`，並在標準輸出印出路徑 |
+| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 不強制地執行 `git worktree remove`，再對其分支執行 `git branch -d`，最後執行 `git worktree prune`。有未提交變更的 worktree 會保留，刪除失敗並說明原因；含未合併提交的分支會保留 |
 
 ### 自訂代理
 
@@ -533,14 +538,14 @@ $HOME/.claude/
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
   checklists/            Unified 967-item review checklist across 76 categories
-  rules/                 51 short rule cores, each linking to its full text
+  rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             153 on-demand standards, including the full text of every rule
+  standards/             154 on-demand standards, including the full text of every rule
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 112 runtime hooks
+  hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
@@ -582,7 +587,7 @@ $HOME/.claude/
 <summary><strong>兩級規則載入如何節省上下文？</strong></summary>
 <br>
 
-143 份標準合共 27,366 行。如果每次對話都全部載入，會耗盡上下文視窗。[`rules/index.yml`](rules/index.yml) 把每份標準對應到觸發關鍵字。任務配對時，例如加入一次數據庫遷移會帶出 `database.md`，只會載入相關的標準。
+154 份標準合共 29,125 行。如果每次對話都全部載入，會耗盡上下文視窗。[`rules/index.yml`](rules/index.yml) 把每份標準對應到觸發關鍵字。任務配對時，例如加入一次數據庫遷移會帶出 `database.md`，只會載入相關的標準。
 
 </details>
 

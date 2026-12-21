@@ -208,9 +208,9 @@ Manage git worktrees for parallel development.
 
 ### init
 
-1. Verify: git repo, not inside worktree, get repo root and branch.
+1. Verify: git repo, not inside worktree, get repo root and its current branch, the `<base>`.
 2. Parse tasks on `|`. Each segment becomes a worktree.
-3. For each: branch `wt/<kebab-case>`, path `<root>/.worktrees/<name>`, `git worktree add -b <branch> <path>`. Write `.worktree-task.md`. Ask about package install.
+3. Run `git fetch --all --prune --tags` once. For each task: branch `wt/<kebab-case>`, path `<root>/../<repo>-wt-<kebab-case>` beside the main repository per [`disk-hygiene.md`](../../rules/disk-hygiene.md), `git worktree add -b <branch> <path> origin/<base>`, written as a literal path. Write `.worktree-task.md`. Ask about package install.
 4. Present table: path, branch, task.
 
 ### deliver

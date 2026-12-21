@@ -56,7 +56,10 @@ def _block_reason(source: str) -> str:
         f"BLOCKED: a Docker mount from a temp folder ({source}). Colima shares only "
         "the home directory with its VM, so Docker mounts it empty and the "
         "container works on nothing without an error.\n"
-        'Fix: create the folder under the home directory, as in `mktemp -d "$HOME/.cache/name-XXXXXX"`.\n'
+        "Fix: create the folder in the home folder the temp sweeper owns, and delete it\n"
+        "when the command ends:\n"
+        '  mkdir -p "$HOME/.cache/claude-tmp" && S=$(mktemp -d "$HOME/.cache/claude-tmp/name-XXXXXX")'
+        " && trap 'rm -rf \"$S\"' EXIT\n"
         "Bypass (one-off): set COLIMA_TEMP_MOUNT_GUARD_DISABLE=1 in parent shell."
     )
 

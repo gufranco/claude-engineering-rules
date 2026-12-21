@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール51件、オンデマンドの標準153件、スキル43件、フック112件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
+常時ロードされるルール52件、オンデマンドの標準154件、スキル43件、フック116件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常時ロードされるルール
 
-[`rules/`](rules/)に51件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは59ファイルで105,288文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
+[`rules/`](rules/)に52件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは59ファイルで107,563文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
 
 | ルール | 対象 |
 |:-----|:---------------|
@@ -102,6 +102,7 @@ graph LR
 | [`rule-provenance`](rules/rule-provenance.md) | ルールの経緯は非公開のvaultに記録し、リポジトリには置きません。ファイルは現在のルールだけを述べます。教訓はまず記録し、3回目の再発でルールに昇格させます。不可逆、暗黙、壊滅的な失敗は例外です |
 | [`relay-not-source`](rules/relay-not-source.md) | サブエージェントの報告、検索結果の抜粋、要約は中継です。中継は内容だけでなく引用の位置情報も崩すため、具体的な主張が正しく読めても、別の行、タイムスタンプ、レコードを指していることがあります |
 | [`agent-operating-limits`](rules/agent-operating-limits.md) | バックストップと予算の区別、計測値を伴うターン上限、超過分を捨てずに報告する上限、拒否された呼び出しと無条件のコンテキスト注入のコスト、実行できなかったチェックは失敗として扱うこと |
+| [`disk-hygiene`](rules/disk-hygiene.md) | worktreeはメインのリポジトリの隣に `<repo>-<name>` として置き、`git worktree remove` で削除すること。作業用ファイルと使い捨てのクローンは作成したコマンド自身が削除すること。Colimaでマウントする一時フォルダは `$HOME/.cache/claude-tmp` に置くこと。テストが一時フォルダを残さないこと |
 | [`deviation-waivers`](rules/deviation-waivers.md) | ルールから外れることは許されますが、黙って外れることは許されません。範囲、承認者、代替案、見直し条件を備えた構造化された免除で、別の問いに答えるため機械的なバイパスとは区別されます。プロジェクト自身の指示ファイルは、そのプロジェクト内でグローバルルールを明示的に上書きできますが、セキュリティ、法務、データ損失、検証、誠実さの一線は越えられません |
 | [`no-ai-process-leak`](rules/no-ai-process-leak.md) | コミットメッセージ、PRの説明、公開ドキュメント、同僚へのメッセージから、フェーズ番号、計画ファイルのパス、仕様フォルダへのリンク、誇張表現、自己批判を排除します |
 | [`no-committed-symlinks`](rules/no-committed-symlinks.md) | どのリポジトリもシンボリックリンクを追跡しません。共有するソースはビルドを通じて参照し、2か所で必要なファイルは1回だけコミットし、サブモジュール由来のファイルはそのバイト列としてコミットします |
@@ -130,7 +131,7 @@ graph LR
 
 ### オンデマンドで読み込まれる標準
 
-[`standards/`](standards/)に143件の標準があります。[`rules/index.yml`](rules/index.yml)の各エントリーがトリガーキーワードを宣言しており、タスクが一致したときにその標準だけが読み込まれます。
+[`standards/`](standards/)に154件の標準があります。[`rules/index.yml`](rules/index.yml)の各エントリーがトリガーキーワードを宣言しており、タスクが一致したときにその標準だけが読み込まれます。
 
 扱うテーマは、API設計、認証、キャッシュ、コードレビュー、並行性と競合状態、コンテナのセキュリティ、コントラクトテスト、データベース、DDD、デバッグ、分散システム、冪等性と重複排除、言語ごとのイミュータビリティ、ドキュメント、フロントエンド、GraphQL、ヘキサゴナルアーキテクチャ、i18n、インフラ、低レイテンシのエンジニアリング、メッセージキュー、モバイル、モノレポ、オブザーバビリティ、エージェント向け指示ファイルの書き方、OpenTelemetry、パフォーマンス、Postgres、PRコメントのチャネル、印刷デザイン、図表、論文執筆、プライバシー、Redis、レジリエンス、シークレット管理、SRE、ステートマシン、Twelve-Factor、TypeScript 5.x、WebSocket、ゼロダウンタイムデプロイなどです。
 
@@ -190,9 +191,9 @@ graph LR
 
 ### フック
 
-[`hooks/`](hooks/)に99件のフックがあり、[`settings.json`](settings.json)で接続されています。それぞれがツール呼び出しの前、後、または前後に実行されます。
+[`hooks/`](hooks/)に116件のフックがあり、[`settings.json`](settings.json)で接続されています。それぞれがツール呼び出しの前、後、または前後に実行されます。
 
-**バイパスの経路。** すべてのフックが2つの経路に対応しています。どちらでも通過でき、両方を併用できます。
+**バイパスの経路。** `hardware-action-guard`、`release-surface-guard`、`worktree-create`、`worktree-remove` を除くすべてのフックが2つの経路に対応しています。worktreeの2つにバイパスがないのは、これらがないとClaude Codeがworktreeを作成も削除もできないためです。どちらでも通過でき、両方を併用できます。
 
 1. 親シェルの環境変数`<NAME>_DISABLE=1`（Claude Codeを起動する前に設定）。
 2. セッション内のファイルレジストリ`~/.claude/.bypass-state.json`。実行中のセッションから`python scripts/bypass.py set <hook> --ttl 600 --reason "<why>"`で有効にし、`python scripts/bypass.py clear [<hook>]`で解除し、`list`で確認します。TTLは[60, 3600]秒に制限されます。60分の上限は意図的なもので、バイパスの消し忘れが残り続けることはありません。ワイルドカードのエントリー（`set "*"`）は期限まですべてのフックを素通りさせ、TTLの既定値は5分、上限は20分です。読み取り側も同じ上限を適用するため、遠い期限を手書きしたエントリーは無視され、設定の保護がレジストリファイルへのWriteとEditをブロックします。ファイルのモードは0600です。[`hooks/_lib/bypass.py`](hooks/_lib/bypass.py)を参照してください。
@@ -251,7 +252,7 @@ graph LR
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | セカンドブレインの中でナレッジノートの仕様を強制します。フロントマターの欠落、`## For future agent`の前文の欠落、日付のない変わりうる主張、存在しないノートへのウィキリンク、解決できる参照先のないポインター（FRESH-3）、変更できないrawフォルダへの書き込み、trash以外での削除です。ノートではなく計画の成果物を置く`specs/`、`eval/`、[`tests/`](tests/)と、`.git/info/exclude`が登録しているボールトのローカルワークスペースのフォルダは飛ばします。バイパスは`KNOWLEDGE_NOTE_DISABLE=1` |
 | [`memory-write-guard.py`](hooks/memory-write-guard.py) | PreToolUse Write/Edit/MultiEdit | セカンドブレインのボールトが設定されている間、セッションのメモリディレクトリを生成物として保ちます。メモリディレクトリは`/brain compile`がスクリプトとして書くため、そこへのWriteとEditはすべてブロックし、`MEMORY.md`の編集はコンパイルされたブロックを変えない場合だけ通します。`SECOND_BRAIN_VAULT`が未設定か解決できない場合は完全に何もしないため、ボールトのないクローンはハーネスの既定の動作を保ちます。バイパスは`MEMORY_WRITE_GUARD_DISABLE=1` |
 | [`privacy-leakage-checks.py`](hooks/privacy-leakage-checks.py) | PreToolUse Write/Edit/MultiEdit | `console.log`の個人データ、`localStorage`の識別子、同意の確認なしに設定するCookie、同意のガードがないハードコードされた分析やマーケティングのトラッカーIDを捕まえます。バイパスは`PRIVACY_CHECKS_DISABLE=1` |
-| [`repo-fetch-blocker.py`](hooks/repo-fetch-blocker.py) | PreToolUse Bash | `gh api .../contents`、`gh repo view <o>/<r> <path>`、`glab api .../repository/files`、`raw.githubusercontent.com`へのcurlやwgetによる、ファイル単位のソース取得をブロックします。代わりにシャロークローンを強制し、プライベートリポジトリ向けの助言では、トークンをURLではなく認証情報ヘルパーで渡します。単一引用符の中や引用符付きヒアドキュメントの本文のテキストはコマンドとして読みません。バイパスは`REPO_FETCH_DISABLE=1` |
+| [`repo-fetch-blocker.py`](hooks/repo-fetch-blocker.py) | PreToolUse Bash | `gh api .../contents`、`gh repo view <o>/<r> <path>`、`glab api .../repository/files`、`raw.githubusercontent.com`へのcurlやwgetによる、ファイル単位のソース取得をブロックします。代わりにシャロークローンを強制し、解析が終わればそれを削除させ、プライベートリポジトリ向けの助言では、トークンをURLではなく認証情報ヘルパーで渡します。単一引用符の中や引用符付きヒアドキュメントの本文のテキストはコマンドとして読みません。バイパスは`REPO_FETCH_DISABLE=1` |
 | [`git-author-guard.py`](hooks/git-author-guard.py) | PreToolUse Bash | アイデンティティが解決されていない、またはプレースホルダーの作成者によるコミットと、`--global`以外での`user.email`や`user.name`への`git config`の書き込みをブロックします。値のない素のキーは読み取りとして通します |
 | [`glab-token-guard.py`](hooks/glab-token-guard.py) | PreToolUse Bash | インラインの`GITLAB_TOKEN`を必須にし、GitLabのauth loginをブロックします。`auth`、`config`、`version`と、呼び出し中のどこかにある`--help`や`-h`は対象外です |
 | [`interactive-cmd-blocker.py`](hooks/interactive-cmd-blocker.py) | PreToolUse Bash | `-f`のない`cp`、`mv`、`rm`をブロックします。macOSではこれらに`-i`のエイリアスがあり、確認プロンプトでエージェントが止まってしまいます。`command`を前に付けた呼び出しはエイリアスを飛ばすため通過し、引用されたテキストとヒアドキュメントの本文はコマンドとして読みません。macOSでは`kcov`と、Makefileがkcovを呼ぶ`make coverage`もブロックします。そこではstderrを通じてトレースし、44 GBを使ったことがあり、誤った数値を報告するため、代わりにLinuxコンテナでの手順を示します。ウィンドウを開いてしまう`mame`の起動もブロックします。`-window`がない場合、ヘッドレスの実行に`SDL_VIDEODRIVER=dummy`、`-video none`、`-sound none`のいずれかが欠けている場合、`MAME_WATCHED=1`を付けた実行に`-nomaximize`がない場合です。`-listxml`などの情報取得のコマンドは通過します。バイパスは`INTERACTIVE_CMD_DISABLE=1` |
@@ -289,9 +290,11 @@ graph LR
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | トークンを節約するため、CLIコマンドをRTK経由に書き換えます |
 | [`scope-guard.py`](hooks/scope-guard.py) | PreToolUse Write/Edit/MultiEdit | ワークスペースの`plans/`か`specs/`にある最新の有効な`plan.md`（60分以内に変更されたもの）を読みます。ヘッダーに`Archived:`か`Superseded:`の印がある計画は閉じたものとして何も制御しません。編集の対象が計画の宣言したファイル一覧にない場合はブロックします。一覧にはパスと`Makefile`のような拡張子のない名前を書けます。ボールトなど、仕様を持つリポジトリの外のファイルはチェックしません。バイパスは`SCOPE_GUARD_DISABLE=1` |
 | [`secret-scanner.py`](hooks/secret-scanner.py) | PreToolUse Bash | git commitの前に38のシークレットのパターンを照合します |
+| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | セッションのリポジトリで `git worktree prune` を実行し、1日に1回まで、切り離したスイープを起動します。スイープは3日より古い `repo-analysis-*` のクローンと `$HOME/.cache/claude-tmp` のフォルダ、7日より古い `$TMPDIR` 内のPython形式の `tmp*` 項目とClaude Codeのscratchpadおよびタスクのフォルダを削除します。稼働中のセッションのフォルダには触れず、稼働中のセッションのscratchpadを特定できないときはscratchpadをすべて残します。ログは `~/.claude/cache/temp-sweeper.log` です。バイパスは `TEMP_SWEEPER_DISABLE=1` |
 | [`machine-leak-guard.py`](hooks/machine-leak-guard.py) | PreToolUse Bash | このマシンの情報を含む `git commit` や公開用の `gh` 呼び出しをブロックします。対象はホームパス、ログイン名、ホスト名、作者表記以外の本名と個人メール、リポジトリより上のローカルフォルダー名、tmuxのウィンドウ名、実行中のセッションID、一時パスです。識別子はチェック時に検出し、保存しません。追加された行、コミットメッセージ、同じコマンドの `git add` で指定したファイル、`gh` のタイトル、本文、ノート、APIフィールドを調べます。追加の名前と除外は、[`machine-identifiers.example.txt`](machine-identifiers.example.txt) をコピーしたマシンローカルの `machine-identifiers.txt` に書きます。[`tools/machine-leak-scan.py`](tools/machine-leak-scan.py) は同じ照合をリポジトリの追跡中の全行に実行します。バイパスは `MACHINE_LEAK_DISABLE=1` |
-| [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | `/tmp`、`/private/tmp`、`$TMPDIR` の下に、実際のホームやgitの作業ツリー内のパスを指すリンクを作る `ln` をブロックします。シンボリックリンクもハードリンクも対象です。そのリンクを通した書き込みはすべて実際のツリーに届くためです。同じコマンドで先に代入された変数を展開し、`$(mktemp ...)` を一時ディレクトリとして扱い、`cd` を追跡します。代わりに `git clone`、`git worktree add`、`cp -R` を示します。バイパスは `SANDBOX_LINK_DISABLE=1` |
+| [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | `/tmp`、`/private/tmp`、`$TMPDIR` の下に、実際のホームやgitの作業ツリー内のパスを指すリンクを作る `ln` をブロックします。シンボリックリンクもハードリンクも対象です。そのリンクを通した書き込みはすべて実際のツリーに届くためです。同じコマンドで先に代入された変数を展開し、`$(mktemp ...)` を一時ディレクトリとして扱い、`cd` を追跡します。代わりに `git clone` と `cp -R` を示します。バイパスは `SANDBOX_LINK_DISABLE=1` |
 | [`sandbox-link-audit.py`](hooks/sandbox-link-audit.py) | Stop | セッションのリポジトリを無視ファイルも含めて走査し、ホームと `~/.config` の項目も調べます。セッションと一緒に削除される一時ディレクトリを指すリンクがあれば、停止を一度だけブロックします。2回目の停止では警告だけです。バイパスは `SANDBOX_LINK_DISABLE=1` |
+| [`worktree-location-guard.py`](hooks/worktree-location-guard.py) | PreToolUse Bash | メインのリポジトリの隣の `<repo>-<name>` 以外のパスへの `git worktree add` と `git worktree move` をブロックします。読み取れない置換や変数で組み立てたパスもブロックします。`cd` と `git -C` を追跡し、`-b`、`-B`、`--reason` の値を読み飛ばし、修正案に隣のパスを示します。バイパスは `WORKTREE_LOCATION_DISABLE=1` |
 | [`sequelize-raw-sql-blocker.py`](hooks/sequelize-raw-sql-blocker.py) | PreToolUse Write/Edit | テストファイルも含め、Sequelizeの生クエリの抜け道をブロックします |
 | [`sequelize-schema-sync.py`](hooks/sequelize-schema-sync.py) | PreToolUse Write/Edit | Sequelizeのモデルとマイグレーションの一致を強制します |
 | [`session-resume-context.py`](hooks/session-resume-context.py) | SessionStart | ローカルワークスペースの名前を示してその`PROMPT.md`を全文表示し、続いて最新のチェックポイントか有効な計画（7日以内）を、起動時、clear時、compact時に`additionalContext`として示します。セッションは進行中の作業への手がかりを持って再開します |
@@ -314,6 +317,8 @@ graph LR
 | [`vault-session-capture.py`](hooks/vault-session-capture.py) | PreCompact | トランスクリプトがコンパクションで消える前に、セッションで作業した内容を今日のボールトのノートに追記します。詳細が残っている最後の瞬間だからです。ロックを取って追記するため、並行するセッションが互いに上書きすることはありません |
 | [`vault-capture-queue.py`](hooks/vault-capture-queue.py) | Stop | ツールの結果、システムリマインダー、添付は読まず、ユーザーが入力した文とエージェントの返答の文だけを読んで、ターンが思い込みを正したか原因を明らかにしたかを判断し、そうであれば次のセッションが記録するようにキューに入れます。次のセッションは尋ねずに、ユーザーのタスクと並行してキューを処理します。追記専用の行を1行書くだけで何も起動しません。プロセスには長く残る教訓と余談を見分けられず、その判断を持つ無人の書き手は推測を事実として記録してしまうからです。バイパスは`VAULT_CAPTURE_QUEUE_DISABLE=1` |
 | [`workflow-guard.py`](hooks/workflow-guard.py) | PreToolUse Write/Edit/MultiEdit | GitHub Actionsのワークフローで、macOSランナーや`-latest`ラベル、完全なコミットSHAに固定されていないサードパーティのアクション、npm、npx、yarn、pipのステップ、キャンセルするconcurrencyグループのない`push`や`pull_request`のワークフローをブロックします。`ubuntu-26.04`より古いUbuntu LTSと、`step-security/harden-runner`のないジョブには警告します。バイパスは`WORKFLOW_GUARD_DISABLE=1` |
+| [`worktree-create.py`](hooks/worktree-create.py) | WorktreeCreate | `--worktree`、EnterWorktree、`isolation: "worktree"` で使うClaude Codeの `.claude/worktrees/<name>` を置き換えます。`<repo>/../<repo>-<name>` を、`--no-track` を付けたブランチ `worktree-<name>` で作成します。起点はfetchした `origin` のデフォルトブランチで、`worktree.baseRef` が `head` のときや `origin/HEAD` がないときは `HEAD` です。既存のブランチを再利用し、登録済みのworktreeはそのまま返し、`worktree.symlinkDirectories` をリンクして、パスを標準出力に出します |
+| [`worktree-remove.py`](hooks/worktree-remove.py) | WorktreeRemove | 強制せずに `git worktree remove` を実行し、続けてそのブランチに `git branch -d`、最後に `git worktree prune` を実行します。コミットされていない変更があるworktreeは残し、理由を示して削除を失敗させます。マージされていないコミットを持つブランチは残ります |
 
 ### カスタムエージェント
 
@@ -533,14 +538,14 @@ $HOME/.claude/
   RTK.md                 RTK token-optimized CLI proxy reference
   settings.json          Permissions, hooks, MCP servers
   checklists/            Unified 967-item review checklist across 76 categories
-  rules/                 51 short rule cores, each linking to its full text
+  rules/                 52 short rule cores, each linking to its full text
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
-  standards/             153 on-demand standards, including the full text of every rule
+  standards/             154 on-demand standards, including the full text of every rule
   agents/                22 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 112 runtime hooks
+  hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
@@ -582,7 +587,7 @@ $HOME/.claude/
 <summary><strong>2段階のルール読み込みはどのようにコンテキストを節約しますか？</strong></summary>
 <br>
 
-143件の標準は合計27,366行あります。すべてを毎回の会話に読み込むと、コンテキストウィンドウを使い果たしてしまいます。[`rules/index.yml`](rules/index.yml)は各標準をトリガーキーワードに対応付けています。タスクが一致したとき、たとえば「データベースのマイグレーションを追加する」なら`database.md`のように、関係する標準だけが読み込まれます。
+154件の標準は合計29,125行あります。すべてを毎回の会話に読み込むと、コンテキストウィンドウを使い果たしてしまいます。[`rules/index.yml`](rules/index.yml)は各標準をトリガーキーワードに対応付けています。タスクが一致したとき、たとえば「データベースのマイグレーションを追加する」なら`database.md`のように、関係する標準だけが読み込まれます。
 
 </details>
 

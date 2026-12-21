@@ -186,8 +186,8 @@ EVIDENCE_MESSAGE = (
 
 BEFORE_HINT = (
     "Capture Before from the base commit with the same data, viewport, theme,\n"
-    "and locale: git worktree add ../before <base>, run it, and shoot the same\n"
-    "screen.\n\n"
+    "and locale: git worktree add ../<repo>-before <base>, run it, shoot the same\n"
+    "screen, then git worktree remove ../<repo>-before.\n\n"
 )
 
 ASK_MESSAGE = "{channel}: {reason}.\n{advice}\nRule: rules/frontend-render-gate.md"

@@ -366,7 +366,7 @@ git status --porcelain --ignored -- src tests examples tools
 
 Every `!!` line that is not build output or a cache is a missing file. `git check-ignore -v <path>` names the rule. Fix it with a rename when a convention allows one, or with a `!pattern` negation in the project's own ignore file, then confirm `git check-ignore -q <path>` exits 1.
 
-Run the gates on a clone of the commit, never on a copy of the working tree: `git clone -q . "$(mktemp -d)/repo"`, then the build and tests there. A tar or rsync of the working tree carries the ignored file along and hides the gap.
+Run the gates on a clone of the commit, never on a copy of the working tree: `S=$(mktemp -d) && trap 'rm -rf "$S"' EXIT && git clone -q . "$S/repo"`, then the build and tests there in the same command. A tar or rsync of the working tree carries the ignored file along and hides the gap.
 
 ## Enforcement
 

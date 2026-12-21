@@ -58,6 +58,7 @@ _FIX_GUIDANCE = (
     "  WORKDIR=$(mktemp -d -t repo-analysis-XXXXXX)\n"
     '  git clone --depth=1 <repo-url> "$WORKDIR/repo"\n'
     "  # then use Read, Grep, Glob against $WORKDIR/repo\n"
+    '  rm -rf "$WORKDIR"     when the analysis ends\n'
     "\n"
     "Carve-outs that stay allowed: `gh issue list`, `gh pr list`,\n"
     "`gh pr diff <n>`, `gh search code`, single README probe via\n"
