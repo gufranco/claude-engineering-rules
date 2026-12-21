@@ -332,10 +332,7 @@ jobs:
       # a preset bumped past the changelog writer semantic-release pins, which
       # produces notes missing every commit rather than raising an error.
       - name: Release notes render
-        run: node scripts/verify-release-notes.mjs
-
-      - name: Node script tests at full coverage
-        run: make test-js
+        run: python3 scripts/verify-release-notes.py
 
       # The full dry run additionally proves the whole plugin chain resolves.
       # Restricted to push events because a pull request from a fork, and every
@@ -352,9 +349,9 @@ jobs:
       - name: Plugin version sync is idempotent
         run: |
           set -euo pipefail
-          node scripts/sync-plugin-versions.mjs 9.9.9
+          python3 scripts/sync-plugin-versions.py 9.9.9
           first="$(git diff --stat)"
-          node scripts/sync-plugin-versions.mjs 9.9.9
+          python3 scripts/sync-plugin-versions.py 9.9.9
           second="$(git diff --stat)"
           test "$first" = "$second"
           git checkout -- .claude-plugin plugins

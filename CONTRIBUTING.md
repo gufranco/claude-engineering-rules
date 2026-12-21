@@ -36,7 +36,8 @@ pnpm version comes from `packageManager` in [`package.json`](package.json);
 
 The Node toolchain exists only to run `semantic-release`. You need it if you
 touch [`.releaserc.json`](.releaserc.json) or
-[`scripts/sync-plugin-versions.mjs`](scripts/sync-plugin-versions.mjs).
+[`scripts/verify-release-notes.py`](scripts/verify-release-notes.py), which renders notes
+through the Node release-notes plugin.
 
 ## The Local Gate
 
@@ -52,7 +53,6 @@ That expands to:
 | Target | What it does |
 |--------|--------------|
 | `make test-cov` | pytest with branch coverage over hooks and scripts, gated at 100% with no omitted files or excluded lines |
-| `make test-js` | the Node script tests under [`tests/js/`](tests/js), gated at 100% |
 | `make test-smoke` | every hook run against its fixtures by [`hook-smoke.py`](.github/scripts/hook-smoke.py), with the cases in [`hook-smoke-cases.json`](tests/fixtures/hook-smoke-cases.json) |
 | `make benchmark` | every registered PreToolUse hook under 500 ms |
 | `make mutation-scan` | the in-place mutation scan CI runs over every tracked JS and TS file |

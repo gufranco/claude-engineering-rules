@@ -106,7 +106,7 @@ request and every push to `main`:
   output is not a pnpm advisories report.
 - `pnpm audit signatures`, which fails when an installed package lacks a valid
   registry signature.
-- [`verify-release-notes.mjs`](scripts/verify-release-notes.mjs), which renders release notes through the
+- [`verify-release-notes.py`](scripts/verify-release-notes.py), which renders release notes through the
   configured plugin with no token.
 - `semantic-release --dry-run --no-ci`, on push events only, because pull
   requests from forks and Dependabot get a read-only token and semantic-release

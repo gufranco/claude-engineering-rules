@@ -97,7 +97,7 @@ jobs:
       # dependency bump broke note rendering.
       - name: Release notes render
         if: steps.verify.outputs.proceed == 'true'
-        run: node scripts/verify-release-notes.mjs
+        run: python3 scripts/verify-release-notes.py
 
       - name: semantic-release
         if: steps.verify.outputs.proceed == 'true'

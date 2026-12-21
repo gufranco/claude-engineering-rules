@@ -15,8 +15,8 @@
   "scripts": {
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run --no-ci",
-    "release:verify-notes": "node scripts/verify-release-notes.mjs",
-    "version:sync": "node scripts/sync-plugin-versions.mjs"
+    "release:verify-notes": "python3 scripts/verify-release-notes.py",
+    "version:sync": "python3 scripts/sync-plugin-versions.py"
   },
   "devDependencies": {
     "@semantic-release/commit-analyzer": "14.0.0",
