@@ -10,7 +10,7 @@
     "url": "git+https://github.com/gufranco/claude-engineering-rules.git"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26.13"
   },
   "scripts": {
     "release": "semantic-release",

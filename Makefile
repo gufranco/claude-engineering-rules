@@ -141,7 +141,7 @@ help:
 
 install:
 	uv sync --locked
-	corepack pnpm install --frozen-lockfile --ignore-scripts
+	pnpm install --frozen-lockfile --ignore-scripts
 
 test:
 	$(PYTEST) -n $(PYTEST_N) --no-cov $(PYTEST_OPTS)

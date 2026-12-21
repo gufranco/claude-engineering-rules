@@ -20,19 +20,20 @@ cd claude-engineering-rules
 make install
 ```
 
-[`.mise.toml`](.mise.toml) pins Python 3.14 and Node 24, the versions CI runs;
+[`.mise.toml`](.mise.toml) pins Python 3.14 and Node 26, the versions CI runs;
 `mise install` provides both, and the setup also needs uv.
 
 `make install` runs `uv sync --locked`, which builds `.venv` from
-[`uv.lock`](uv.lock), and `corepack pnpm install --frozen-lockfile`, which
+[`uv.lock`](uv.lock), and `pnpm install --frozen-lockfile`, which
 builds `node_modules` from [`pnpm-lock.yaml`](pnpm-lock.yaml). The Python tools
 are declared once in the `dev` group of [`pyproject.toml`](pyproject.toml), and
 both lockfiles carry every transitive package with its integrity hash. CI
 installs from the same two lockfiles, so a version bump lands in one place and
 cannot drift between your machine and the pipeline. After changing a pin, run
-`uv lock` or `corepack pnpm install` and commit the lockfile with it. The
-pnpm version comes from `packageManager` in [`package.json`](package.json);
-`corepack` honors that pin where a system pnpm may not.
+`uv lock` or `pnpm install` and commit the lockfile with it. The pnpm
+version comes from `packageManager` in [`package.json`](package.json), which
+is the version CI installs. Node 26 no longer bundles `corepack`, so install
+that pnpm version yourself.
 
 The Node toolchain exists only to run `semantic-release`. You need it if you
 touch [`.releaserc.json`](.releaserc.json) or
@@ -76,8 +77,8 @@ the checks.
 you touch [`.releaserc.json`](.releaserc.json) or the release scripts:
 
 ```bash
-corepack pnpm release:verify-notes
-corepack pnpm release:dry
+pnpm release:verify-notes
+pnpm release:dry
 ```
 
 The first renders release notes through the configured plugin with no token
