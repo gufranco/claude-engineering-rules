@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール52件、オンデマンドの標準154件、スキル43件、フック116件、エージェント23件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
+常時ロードされるルール52件、オンデマンドの標準154件、スキル43件、フック117件、エージェント23件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常時ロードされるルール
 
-[`rules/`](rules/)に52件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは60ファイルで107,611文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
+[`rules/`](rules/)に52件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは60ファイルで107,827文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
 
 | ルール | 対象 |
 |:-----|:---------------|
@@ -191,7 +191,7 @@ graph LR
 
 ### フック
 
-[`hooks/`](hooks/)に116件のフックがあり、[`settings.json`](settings.json)で接続されています。それぞれがツール呼び出しの前、後、または前後に実行されます。
+[`hooks/`](hooks/)に117件のフックがあり、[`settings.json`](settings.json)で接続されています。それぞれがツール呼び出しの前、後、または前後に実行されます。
 
 **バイパスの経路。** `hardware-action-guard`、`release-surface-guard`、`worktree-create`、`worktree-remove` を除くすべてのフックが2つの経路に対応しています。worktreeの2つにバイパスがないのは、これらがないとClaude Codeがworktreeを作成も削除もできないためです。どちらでも通過でき、両方を併用できます。
 
@@ -308,6 +308,7 @@ graph LR
 | [`project-workspace.py`](hooks/project-workspace.py) | SessionStart / Stop / PreToolUse Bash | ローカルワークスペースを`.git/info/exclude`に登録し、`PROMPT.md`が最新の変更より古い間はターンの終了を1回ブロックし、ワークスペースへの強制的な`git add`を拒否し、どこであれ`PROMPT.md`をバージョン管理してしまうaddやcommitを拒否します。バイパスは`PROJECT_WORKSPACE_DISABLE=1` |
 | [`settings-hygiene.py`](hooks/settings-hygiene.py) | PreToolUse Write/Edit/MultiEdit | 設定内の認証情報とホームディレクトリの絶対パスをブロックします |
 | [`smart-formatter.py`](hooks/smart-formatter.py) | PostToolUse Edit/Write | 編集した各ファイルを、フォーマットを担うStopフックのためにセッションごとのバッチへ記録します |
+| [`staged-scope-guard.py`](hooks/staged-scope-guard.py) | PreToolUse Bash | コマンドの`git add`がパスを指定しているのに、インデックスに別のステージ済みパスが残っているコミットをブロックします。以前の呼び出しでステージしたファイルが、内容に合わないメッセージで記録されるのを防ぎます。`git add -A`、`git commit -a`、`git add`のないコミットには反応しません |
 | [`stop-format-typecheck.py`](hooks/stop-format-typecheck.py) | Stop | `smart-formatter.py`からセッションのバッチを名前の変更で引き取り、プロジェクトが設定するフォーマッターで各ファイルを1回ずつ整形します。ruffはblackより先で、prettier、shfmt、rubocopは設定ファイルがある場所でだけ使います。その後、触れたワークスペースごとに`tsc`を1回実行し、失敗をモデルに報告します |
 | [`subagent-brief-quality.py`](hooks/subagent-brief-quality.py) | PreToolUse Task | サブエージェントへの指示の品質を、形、ファイル参照、長さの上限で強制します。2つ以上のチェックに失敗するとブロックし、1つだけの失敗は調べるべきアドバイザリーとしてモデルに渡します |
 | [`symlink-commit-blocker.py`](hooks/symlink-commit-blocker.py) | PreToolUse Bash | シンボリックリンクを記録するコミットをブロックします。対象はステージ済みのモード`120000`のエントリーと、`commit -a`や同じコマンド内の`git add`が含めるパスです。追跡中のリンクの削除は許可します |
@@ -554,7 +555,7 @@ $HOME/.claude/
   agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 116 runtime hooks
+  hooks/                 117 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

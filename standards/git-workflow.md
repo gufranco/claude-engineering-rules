@@ -35,6 +35,16 @@
 - **NEVER** add `Co-authored-by` lines referencing any AI
 - **NEVER** include AI workflow language: phase-N markers, references to a planning doc, project planning-folder paths, canvas-region mappings, casual ADR-NNN references, or hyperbole tells like "state-of-the-art" or "100% faithful". See `~/.claude/rules/no-ai-process-leak.md` and the `ai-process-leak-blocker.py` hook.
 
+## Commit Scope
+
+`git commit` records the whole index, not the paths the same command staged. A file staged by an earlier call, by a validation run that needs tracked files, or by a commit a hook rejected lands in the next commit under a message that does not describe it, and every gate stays green.
+
+- Stage a commit's paths in the same command as the commit: `git add a.py b.py && git commit -m '...'`.
+- Unstage anything else first: `git restore --staged <path>`.
+- Read `git show --stat HEAD` after each commit and before pushing; an unpushed commit with extra files is redone with `git reset --soft HEAD~1`.
+
+[`hooks/staged-scope-guard.py`](../hooks/staged-scope-guard.py) blocks a commit whose command names paths in `git add` while the index already holds other staged paths. It stays silent for `git add -A`, `git add .`, `git commit -a`, and a commit with no `git add`, whose scope is the index itself.
+
 ## Decision Trailers (Optional)
 
 Commit messages may include trailers that record decision context. These are optional but must follow the correct format when present. The `conventional-commits.py` hook validates format.
@@ -379,3 +389,4 @@ Enforced by: [`hooks/gh-short-sha-guard.py`](../hooks/gh-short-sha-guard.py).
 Enforced by: [`hooks/git-author-guard.py`](../hooks/git-author-guard.py).
 Enforced by: [`hooks/large-file-blocker.py`](../hooks/large-file-blocker.py).
 Enforced by: [`hooks/review-state-guard.py`](../hooks/review-state-guard.py).
+Enforced by: [`hooks/staged-scope-guard.py`](../hooks/staged-scope-guard.py).

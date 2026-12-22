@@ -2,6 +2,7 @@
 
 Conventional commits, a full local quality gate before every commit, one push per task, and CI watched until green with zero annotations.
 
+- A commit records the whole index: it carries only the paths its own `git add` names, and `git show --stat HEAD` is read before pushing.
 - Commit format `<type>(<scope>): <subject>`. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Subject: imperative, lowercase start, no period, max 50 characters including type and scope. Drop the scope when it does not fit. Measure the length in a call before `git commit`, never by eye, and pass the subject to `-m` as a literal.
 - Body wraps at 72 and explains what and why. Footer: `BREAKING CHANGE:`, `Fixes #123`. Optional trailers `Rejected: <alt> | <reason>`, `Constraint:`, `Risk:`.
@@ -43,3 +44,4 @@ Enforced by: [`hooks/review-state-guard.py`](../hooks/review-state-guard.py).
 Enforced by: [`hooks/workflow-guard.py`](../hooks/workflow-guard.py).
 Enforced by: [`hooks/pr-comment-discipline.py`](../hooks/pr-comment-discipline.py).
 Enforced by: [`hooks/dirty-tree-push-guard.py`](../hooks/dirty-tree-push-guard.py).
+Enforced by: [`hooks/staged-scope-guard.py`](../hooks/staged-scope-guard.py).

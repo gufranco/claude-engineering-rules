@@ -27,6 +27,7 @@ MINIMAL_HOOKS = frozenset(
         "ai-process-leak-blocker",
         "large-file-blocker",
         "symlink-commit-blocker",
+        "staged-scope-guard",
         "user-supplied-artifact-guard",
         "english-only-reminder",
         "config-protection",

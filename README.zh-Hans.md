@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本发布</a>
 </p>
 
-52 条常驻规则、154 份按需加载的标准、43 个技能、116 个钩子和 23 个代理，外加一份覆盖 76 个类别、共 967 项的审查清单。
+52 条常驻规则、154 份按需加载的标准、43 个技能、117 个钩子和 23 个代理，外加一份覆盖 76 个类别、共 967 项的审查清单。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常驻规则
 
-[`rules/`](rules/) 中有 52 条规则，[`rules/lang/`](rules/lang/) 中另有 5 条。[`rules/`](rules/) 下的每个文件都会以简短核心的形式加载到每一次对话中，包括语言文件和表格后面列出的 7 条。每个核心只保留会改变日常任务行为的义务，并链接到 [`standards/`](standards/) 中的全文，因此常驻集合保持在 60 个文件、107,611 个字符，低于 CI 强制执行的 120,000 字符预算和 150,000 字符的运行环境上限。
+[`rules/`](rules/) 中有 52 条规则，[`rules/lang/`](rules/lang/) 中另有 5 条。[`rules/`](rules/) 下的每个文件都会以简短核心的形式加载到每一次对话中，包括语言文件和表格后面列出的 7 条。每个核心只保留会改变日常任务行为的义务，并链接到 [`standards/`](standards/) 中的全文，因此常驻集合保持在 60 个文件、107,827 个字符，低于 CI 强制执行的 120,000 字符预算和 150,000 字符的运行环境上限。
 
 | 规则 | 涵盖内容 |
 |:-----|:---------------|
@@ -191,7 +191,7 @@ graph LR
 
 ### 钩子
 
-[`hooks/`](hooks/) 中有 116 个钩子，通过 [`settings.json`](settings.json) 接入。每个钩子在工具调用之前、之后或前后运行。
+[`hooks/`](hooks/) 中有 117 个钩子，通过 [`settings.json`](settings.json) 接入。每个钩子在工具调用之前、之后或前后运行。
 
 **绕过渠道。** 除 `hardware-action-guard`、`release-surface-guard`、`worktree-create` 和 `worktree-remove` 外，每个钩子都支持两种渠道；这对 worktree 钩子没有绕过方式，因为没有它们 Claude Code 就无法创建或删除 worktree。任意一种都能放行，两者可以同时存在。
 
@@ -308,6 +308,7 @@ graph LR
 | [`project-workspace.py`](hooks/project-workspace.py) | SessionStart / Stop / PreToolUse Bash | 在 `.git/info/exclude` 中登记本地工作区，在 `PROMPT.md` 比最新改动还旧时拦截一次本轮结束，拒绝对工作区强制 `git add`，并拒绝任何会把任意位置的 `PROMPT.md` 纳入版本管理的 add 或 commit。绕过：`PROJECT_WORKSPACE_DISABLE=1` |
 | [`settings-hygiene.py`](hooks/settings-hygiene.py) | PreToolUse Write/Edit/MultiEdit | 拦截设置中的凭据和主目录的绝对路径 |
 | [`smart-formatter.py`](hooks/smart-formatter.py) | PostToolUse Edit/Write | 把每个编辑过的文件记录到会话的批次中，交给负责格式化的 Stop 钩子 |
+| [`staged-scope-guard.py`](hooks/staged-scope-guard.py) | PreToolUse Bash | 当命令的 `git add` 指定了路径，而索引中仍有其他已暂存路径时，拦截该提交，防止之前调用暂存的文件以不相符的提交信息被记录；对 `git add -A`、`git commit -a` 和不含 `git add` 的提交不作处理 |
 | [`stop-format-typecheck.py`](hooks/stop-format-typecheck.py) | Stop | 通过重命名从 `smart-formatter.py` 认领本会话的批次，用项目配置的格式化工具把每个文件格式化一次，ruff 优先于 black，prettier、shfmt 和 rubocop 只在存在其配置文件的地方使用，然后在每个涉及的工作区运行一次 `tsc`，并把失败报告给模型 |
 | [`subagent-brief-quality.py`](hooks/subagent-brief-quality.py) | PreToolUse Task | 通过结构、文件引用和长度上限强制子代理提示的质量。两项或以上检查失败会拦截，只有一项失败时作为待调查的提示交给模型 |
 | [`symlink-commit-blocker.py`](hooks/symlink-commit-blocker.py) | PreToolUse Bash | 拦截会记录符号链接的提交：已暂存的模式 `120000` 条目，以及 `commit -a` 或同一命令中的 `git add` 会纳入的路径。允许删除已跟踪的链接 |
@@ -554,7 +555,7 @@ $HOME/.claude/
   agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 116 runtime hooks
+  hooks/                 117 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite

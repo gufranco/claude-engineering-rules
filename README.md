@@ -21,7 +21,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁�
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 154 on-demand standards, 43 skills, 116 hooks, and 23 agents, plus a 967-item review checklist in 76 categories.
+52 always-on rules, 154 on-demand standards, 43 skills, 117 hooks, and 23 agents, plus a 967-item review checklist in 76 categories.
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### Rules, always loaded
 
-52 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 107,611 characters across 60 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
+52 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 107,827 characters across 60 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
 
 | Rule | What it covers |
 |:-----|:---------------|
@@ -191,7 +191,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 ### Hooks
 
-116 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
+117 hooks in [`hooks/`](hooks/) wired through [`settings.json`](settings.json). Each runs before, after, or around a tool call.
 
 **Bypass channels.** Every hook except `hardware-action-guard`, `release-surface-guard`, `worktree-create` and `worktree-remove` supports two; the worktree pair carries no bypass because Claude Code cannot create or remove a worktree without them. Either grants a pass; both coexist.
 
@@ -308,6 +308,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 | [`project-workspace.py`](hooks/project-workspace.py) | SessionStart / Stop / PreToolUse Bash | Claims the local workspace in `.git/info/exclude`, blocks the end of a turn once while `PROMPT.md` is older than the newest change, refuses a forced `git add` over the workspace, and refuses any add or commit that would version a `PROMPT.md` anywhere. Bypass `PROJECT_WORKSPACE_DISABLE=1` |
 | [`settings-hygiene.py`](hooks/settings-hygiene.py) | PreToolUse Write/Edit/MultiEdit | Blocks credentials and absolute home paths in settings |
 | [`smart-formatter.py`](hooks/smart-formatter.py) | PostToolUse Edit/Write | Records each edited file in a per-session batch for the Stop hook, which does the formatting |
+| [`staged-scope-guard.py`](hooks/staged-scope-guard.py) | PreToolUse Bash | Blocks a commit whose command names paths in `git add` while the index already holds other staged paths, so a file staged by an earlier call cannot land under the wrong message; silent for `git add -A`, `git commit -a`, and a commit with no `git add` |
 | [`stop-format-typecheck.py`](hooks/stop-format-typecheck.py) | Stop | Claims the session's batch from `smart-formatter.py` by rename, formats each file once with the formatter the project configures, ruff before black, and runs none the project does not configure: Python needs a ruff or black entry, shell needs an `.editorconfig` section or key for shell, then runs `tsc` once per touched workspace and reports any failure back to the model |
 | [`subagent-brief-quality.py`](hooks/subagent-brief-quality.py) | PreToolUse Task | Enforces subagent prompt quality with shape, file references, and length cap. Two or more failed checks block; a single failed check goes to the model as an advisory to investigate |
 | [`symlink-commit-blocker.py`](hooks/symlink-commit-blocker.py) | PreToolUse Bash | Blocks commits that would record a symbolic link: a staged mode `120000` entry, plus paths that `commit -a` or a same-command `git add` will include. Removing a tracked link is allowed |
@@ -554,7 +555,7 @@ $HOME/.claude/
   agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
-  hooks/                 116 runtime hooks
+  hooks/                 117 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
