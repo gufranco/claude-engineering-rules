@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">版本發佈</a>
 </p>
 
-52 條常駐規則、154 份按需載入的標準、43 個技能、116 個鈎子和 22 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
+52 條常駐規則、154 份按需載入的標準、43 個技能、116 個鈎子和 23 個代理，另加一份涵蓋 76 個類別、共 967 項的審查清單。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常駐規則
 
-[`rules/`](rules/) 中有 52 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 59 個檔案、107,563 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
+[`rules/`](rules/) 中有 52 條規則，[`rules/lang/`](rules/lang/) 中另有 5 條。[`rules/`](rules/) 下的每個檔案都會以簡短核心的形式載入每一次對話，包括語言檔案和表格後列出的 7 條。每個核心只保留會改變日常任務行為的義務，並連結到 [`standards/`](standards/) 中的全文，因此常駐集合維持在 60 個檔案、107,611 個字元，低於 CI 強制執行的 120,000 字元預算，也低於執行環境 150,000 字元的上限。
 
 | 規則 | 涵蓋內容 |
 |:-----|:---------------|
@@ -248,6 +248,14 @@ graph LR
 | [`gh-run-watch-blocker.py`](hooks/gh-run-watch-blocker.py) | PreToolUse Bash | 攔截每 3 秒輪詢一次、耗盡 API 速率額度的 `gh run watch` 及其等效指令，包括 `glab ci view --live` 和 `glab ci status --wait` 或 `--live`。單引號內或帶引號的 heredoc 正文中的文字不會當作指令。繞過：`GH_RUN_WATCH_DISABLE=1` |
 | [`ci-rerun-guard.py`](hooks/ci-rerun-guard.py) | PreToolUse Bash | 封鎖 `gh run rerun`、經 `gh api` 的重跑和 `glab ci retry`，除非指令內寫明執行器的原因，例如 `CI_RERUN_REASON='runner lost communication'`。提及時序、偶發失敗或測試的原因會被拒絕，因為失敗的測試要用 `--log-failed` 讀取並修正。 |
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | 攔截使用短於 40 個字元的 SHA 的 `gh run list --commit`，這種呼叫配對不到任何執行並以 exit 0 結束，以它為基礎的 CI 等候會報告已完成或未開始 |
+| [`dirty-tree-push-guard.py`](hooks/dirty-tree-push-guard.py) | PreToolUse Bash | 在被追蹤的檔案有修改而呼叫沒有暫存全部內容時攔截 `git push`，確保推送的提交就是經過測試的那棵樹 |
+| [`colima-temp-mount-guard.py`](hooks/colima-temp-mount-guard.py) | PreToolUse Bash | 當 Colima 執行 Docker 時，攔截從主目錄以外的 `/tmp`、`/var/folders`、`$TMPDIR` 或 `mktemp` 資料夾進行的 Docker 掛載，因為 Colima 掛載這類資料夾時內容是空的。它提供的修正會在 `$HOME/.cache/claude-tmp` 建立資料夾，並在指令結束時以 `trap` 刪除 |
+| [`docker-ephemeral-guard.py`](hooks/docker-ephemeral-guard.py) | PreToolUse Bash | 攔截不帶 `--rm` 的 `docker run`、`docker create`、`docker container run` 和 `docker compose run`，以及不帶 `--no-cache` 的 `docker build`、`docker buildx build`、`docker image build` 和 `docker compose build`，令退出的容器被刪除，亦令任何建置都不重用或保留層快取。逐段讀取指令，跟隨 `sudo` 和 `command`，並略過 `--help` 和引號內的文字。繞過：`DOCKER_EPHEMERAL_GUARD_DISABLE=1` |
+| [`hardware-action-guard.py`](hooks/hardware-action-guard.py) | PreToolUse Bash | 攔截會觸及實體硬件的指令。燒錄、編程或接觸裝置時，即使在 auto 模式下也會彈出確認，列出裝置以及每個產物的大小和 SHA-256。熔絲寫入或整片 flash 抹除會被拒絕，並給用戶一條單行指令。無法讀取其產物、腳本或設定檔的寫入會被拒絕。涵蓋 esptool、espefuse、`idf.py`、openFPGALoader、Efinity、OpenOCD 等編程器、串列裝置、硬件儲存庫中的 make 目標，以及嵌套在 `bash -c`、`ssh`、`eval`、指令替換、heredoc 和腳本中的工具。Shell 腳本逐行讀取。Python 腳本、內嵌程式碼及其匯入的本地模組會被解析，尋找 esptool、espefuse、串列和 USB 呼叫以及它們啟動的程序；測試檔案只按其直接呼叫判斷。其他語言的腳本或無法解析的腳本，在提及硬件工具時會要求確認。已編譯的程式以及只在執行時才組合出來的 Python 名稱無法識別。受 `--ack` 保護的腳本只有在機器本地的 `hardware-profile.json` 中有描述時，才會在沒有該旗標的情況下獲得信任，該檔案從 [`hardware-profile.example.json`](hardware-profile.example.json) 複製而來。建置、測試和唯讀的預檢無需確認即可執行。沒有繞過檔案；由操作者在父 shell 中設定 `HARDWARE_ACTION_GUARD_DISABLE=1` |
+| [`release-surface-guard.py`](hooks/release-surface-guard.py) | PreToolUse Bash | 拒絕設定或刪除發佈工作流程讀取的變數或 secret，拒絕在 `AGENTS.md`、[`CLAUDE.md`](CLAUDE.md) 或 [`CONTRIBUTING.md`](CONTRIBUTING.md) 禁止時推送發佈標籤，亦拒絕重新執行在其分支上並非該工作流程最新一次的發佈執行。在派發會發佈、簽署或部署的工作流程之前，以及重新執行最新的發佈執行之前，會要求確認。無法讀取執行、政策檔案或帳戶時按失敗處理。沒有繞過檔案；由操作者在父 shell 中設定 `RELEASE_SURFACE_GUARD_DISABLE=1` |
+| [`host-health-check.py`](hooks/host-health-check.py) | SessionStart | 讀取 `sysctl vm.swapusage`，在 swap 使用率達 75% 或以上時，提示工作階段逐一執行繁重的建置並停止閒置的容器。沒有 `sysctl` 或其輸出無法讀取時不會輸出任何內容。繞過：`HOST_HEALTH_CHECK_DISABLE=1` |
+| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | 在工作階段的儲存庫執行 `git worktree prune`，然後每天最多啟動一次分離的清掃：刪除超過 3 天的 `repo-analysis-*` 複製和 `$HOME/.cache/claude-tmp` 資料夾，以及超過 7 天的 `$TMPDIR` 中以 Python 方式命名的 `tmp*` 項目和 Claude Code 的 scratchpad 與任務資料夾。從不觸碰進行中工作階段的資料夾；無法確定某個進行中工作階段的 scratchpad 時，保留所有 scratchpad。日誌寫入 `~/.claude/cache/temp-sweeper.log`。略過方式 `TEMP_SWEEPER_DISABLE=1` |
+| [`hardware-session-context.py`](hooks/hardware-session-context.py) | SessionStart | 在含有 HDL 原始碼或 ESP-IDF 項目的儲存庫中，列出適用的硬件標準、每個被追蹤的 `AGENTS.md`、已提交的建置映像以及修改後會令這些映像過時的目錄，還有標記為 `-text` 的路徑。在其他儲存庫中不會加入任何內容。繞過：`HARDWARE_SESSION_CONTEXT_DISABLE=1` |
 | [`gh-token-guard.py`](hooks/gh-token-guard.py) | PreToolUse Bash | 要求內嵌的 `GH_TOKEN`，攔截 `gh auth switch`。`gh auth` 以及不存取 API 的呼叫（`--version`、呼叫中任何位置的 `--help` 或 `-h`、`config`、`alias`、`completion`）不受限制。會讀取每一行的指令，並忽略單引號內或帶引號的 heredoc 正文中的 `gh` 文字 |
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | 在第二大腦中強制執行知識筆記規格：欠缺 frontmatter、欠缺 `## For future agent` 前言、沒有日期而可能變動的說法、指向不存在筆記的 wiki 連結、沒有可解析目標的指標（FRESH-3）、寫入不可變的 raw 資料夾，以及在 trash 以外刪除。略過存放計劃產物而非筆記的 `specs/`、`eval/` 和 [`tests/`](tests/)，以及在 `.git/info/exclude` 中登記的知識庫本地工作區資料夾。繞過：`KNOWLEDGE_NOTE_DISABLE=1` |
 | [`memory-write-guard.py`](hooks/memory-write-guard.py) | PreToolUse Write/Edit/MultiEdit | 設定了第二大腦知識庫時，令工作階段的記憶目錄維持為生成產物：記憶目錄由 `/brain compile` 以腳本寫入，因此對它的每次 Write 或 Edit 都會被攔截，對 `MEMORY.md` 的編輯只有在不改動編譯區塊時才放行。當 `SECOND_BRAIN_VAULT` 未設定或無法解析時完全不起作用，所以沒有知識庫的副本會保持執行環境的預設行為。繞過：`MEMORY_WRITE_GUARD_DISABLE=1` |
@@ -290,7 +298,6 @@ graph LR
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | 把 CLI 指令改寫為經 RTK 執行，以節省 token |
 | [`scope-guard.py`](hooks/scope-guard.py) | PreToolUse Write/Edit/MultiEdit | 讀取工作區 `plans/` 或 `specs/` 下最近的有效 `plan.md`（60 分鐘內修改過）。標題帶有 `Archived:` 或 `Superseded:` 標記的計劃視為已關閉，不再約束任何內容。當編輯目標不在計劃宣告的檔案清單中時攔截，清單可以寫路徑，也可以寫 `Makefile` 這類沒有副檔名的名稱。持有規格的儲存庫以外的檔案（例如知識庫）從不檢查。繞過：`SCOPE_GUARD_DISABLE=1` |
 | [`secret-scanner.py`](hooks/secret-scanner.py) | PreToolUse Bash | 在 git commit 之前檢查 38 種密鑰模式 |
-| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | 在工作階段的儲存庫執行 `git worktree prune`，然後每天最多啟動一次分離的清掃：刪除超過 3 天的 `repo-analysis-*` 複製和 `$HOME/.cache/claude-tmp` 資料夾，以及超過 7 天的 `$TMPDIR` 中以 Python 方式命名的 `tmp*` 項目和 Claude Code 的 scratchpad 與任務資料夾。從不觸碰進行中工作階段的資料夾；無法確定某個進行中工作階段的 scratchpad 時，保留所有 scratchpad。日誌寫入 `~/.claude/cache/temp-sweeper.log`。略過方式 `TEMP_SWEEPER_DISABLE=1` |
 | [`machine-leak-guard.py`](hooks/machine-leak-guard.py) | PreToolUse Bash | 封鎖會帶出本機資訊的 `git commit` 或發佈用的 `gh` 呼叫：主目錄路徑、登入名稱、主機名稱、作者資訊以外的真實姓名和個人電郵、儲存庫以上的本機資料夾名稱、tmux 視窗名稱、執行中的工作階段 ID、臨時路徑。識別資料在檢查時偵測，從不儲存。檢查新增的行、提交訊息、同一命令中 `git add` 指定的檔案，以及 `gh` 的標題、內文、說明和 API 欄位。額外名稱和豁免寫在本機的 `machine-identifiers.txt`，由 [`machine-identifiers.example.txt`](machine-identifiers.example.txt) 複製而來。[`tools/machine-leak-scan.py`](tools/machine-leak-scan.py) 對儲存庫中每一行已追蹤內容執行同一比對。略過方式 `MACHINE_LEAK_DISABLE=1` |
 | [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | 封鎖在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 之下建立連結、指向真實主目錄或 git 工作樹內路徑的 `ln`，符號連結和硬連結皆然，因為經由它的每次寫入都會落到真實的樹中。會展開同一命令中較早賦值的變數，把 `$(mktemp ...)` 視為臨時目錄，並跟隨 `cd`。提示改用 `git clone` 和 `cp -R`。略過方式 `SANDBOX_LINK_DISABLE=1` |
 | [`sandbox-link-audit.py`](hooks/sandbox-link-audit.py) | Stop | 走訪工作階段的儲存庫（包括被忽略的檔案），以及主目錄和 `~/.config` 的項目；若有連結指向會隨工作階段刪除的臨時目錄，就封鎖一次停止，第二次停止只發出警告。略過方式 `SANDBOX_LINK_DISABLE=1` |
@@ -322,34 +329,35 @@ graph LR
 
 ### 自訂代理
 
-[`agents/`](agents/) 中有 18 個專門的子代理。每個代理都依照 [`TEMPLATE.md`](agents/TEMPLATE.md) 的代理範本，並承襲 [`_shared-principles.md`](agents/_shared-principles.md) 的共同規範。
+[`agents/`](agents/) 中有 23 個專門的子代理。每個代理都依照 [`TEMPLATE.md`](agents/TEMPLATE.md) 的代理範本，並承襲 [`_shared-principles.md`](agents/_shared-principles.md) 的共同規範。
 
-子代理已啟用，並控制成本。每個代理的 `model` 欄位決定其模型，[`settings.json`](settings.json) 中的 `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` 適用於所有沒有指定模型的子代理。呼叫時或代理檔案中指定的模型優先於該變數。四個硬件代理使用 opus。為減少 token 用量，仍然拒絕 `Workflow`、`CronCreate`、`RemoteTrigger` 和 `SendMessage`，並設定了 `disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false` 和 `disableAgentView`。要停用子代理，把 `Agent` 加入 `permissions.deny`。
+子代理已啟用，並控制成本。每個代理的 `model` 欄位決定其級別，[`settings.json`](settings.json) 中的 `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` 適用於所有沒有指定模型的子代理，例如內置的 `general-purpose` 和 `Plan`，否則它們會沿用工作階段的模型。呼叫時或代理檔案中指定的模型優先於該變數。四個硬件代理使用 opus，[`tools/score-hardware-agents.py`](tools/score-hardware-agents.py) 為每個代理準備一組植入了缺陷的語料，並為其報告評分。要令所有子代理都使用同一個模型，再設定 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`。為減少 token 用量，多代理功能保持關閉：同一個檔案拒絕 `Workflow`、`CronCreate`、`RemoteTrigger` 和 `SendMessage`，並設定了 `disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false` 和 `disableAgentView`。要再次停用子代理，把 `Agent` 加入 `permissions.deny`。
 
 | 代理 | 用途 |
 |:------|:--------|
 | [`accessibility-auditor`](agents/accessibility-auditor.md) | WCAG 2.1 AA 無障礙審查 |
+| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | 把硬件聲明與其記錄核對 |
 | [`concurrency-auditor`](agents/concurrency-auditor.md) | 每條寫入路徑的參與者時間線、競爭條件、冪等性和去重的持久性 |
 | [`api-reviewer`](agents/api-reviewer.md) | API 的向後兼容性和設計審查 |
 | [`blast-radius`](agents/blast-radius.md) | 追蹤已改介面的所有使用者 |
+| [`locator`](agents/locator.md) | 回傳符號、路由、環境變數或模式的 `file:line` 位置，不作判斷，主工作階段只讀取它列出的行 |
 | [`conversation-analyzer`](agents/conversation-analyzer.md) | 閱讀工作階段記錄，找出值得沉澱為直覺、鈎子或規則修訂的模式 |
 | [`documentation-checker`](agents/documentation-checker.md) | 文件與程式碼庫是否一致 |
 | [`gan-planner`](agents/gan-planner.md) | `/gan` 循環的第一步。把要求展開為驗收準則、檔案清單和五行的評分準則 |
 | [`gan-generator`](agents/gan-generator.md) | `/gan` 循環的第二步。針對指定的檔案實作計劃。只傳回建議的差異，從不寫入 |
 | [`gan-evaluator`](agents/gan-evaluator.md) | `/gan` 循環的第三步。按規劃者的評分準則為實作評分，傳回逐行分數和具體回饋 |
+| [`firmware-reviewer`](agents/firmware-reviewer.md) | 審查微控制器 C 程式碼、ESP-IDF、啟動和更新流程 |
 | [`i18n-validator`](agents/i18n-validator.md) | 翻譯檔案驗證 |
 | [`migration-planner`](agents/migration-planner.md) | 數據庫遷移的安全性和次序 |
 | [`opensource-sanitizer`](agents/opensource-sanitizer.md) | 推送到公開儲存庫前的安全網。在差異中搜尋外洩的密鑰、個人資料、內部引用以及其他不應出現在公開儲存庫的內容 |
+| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 在韌體、RTL、主機工具和文件之間比對同一個通訊協定 |
 | [`red-team`](agents/red-team.md) | 對抗式分析：攻擊正常路徑 |
 | [`critic`](agents/critic.md) | 對接近完成的改動作最後一輪嚴格把關，關注欠缺甚麼而非出錯甚麼 |
 | [`privacy-auditor`](agents/privacy-auditor.md) | 個人數據的流向、欠缺的同意關卡、保留期違規、自動化決定的透明度 |
+| [`rtl-reviewer`](agents/rtl-reviewer.md) | 審查 RTL、約束和測試平台的時鐘、重設、跨時鐘域和握手 |
 | [`scope-drift-detector`](agents/scope-drift-detector.md) | 把差異與計劃比較，找出範圍偏移 |
 | [`test-scenario-generator`](agents/test-scenario-generator.md) | 附優先次序和可追溯性的測試情境 |
 | [`type-design-analyzer`](agents/type-design-analyzer.md) | 從封裝、不變式表達和執行時安全的角度審查 TypeScript 型別設計 |
-| [`rtl-reviewer`](agents/rtl-reviewer.md) | 審查 RTL、約束和測試平台的時鐘、重設、跨時鐘域和握手 |
-| [`firmware-reviewer`](agents/firmware-reviewer.md) | 審查微控制器 C 程式碼、ESP-IDF、啟動和更新流程 |
-| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 在韌體、RTL、主機工具和文件之間比對同一個通訊協定 |
-| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | 把硬件聲明與其記錄核對 |
 
 ### 工作流程選擇指南
 
@@ -412,6 +420,7 @@ graph LR
 | 有東西壞了 | `/investigate` |
 | 為甚麼這麼慢 | `/profile` |
 | 相對基線的效能倒退 | `/benchmark` |
+| 燒錄或編程開發板並記錄 | `/bench` |
 | 生產環境壞了，立即修正 | `/hotfix` |
 | 寫一份事後檢討 | `/incident` |
 | 按編號修正 GitHub Issue | `/fix-issue <number>` |
@@ -542,14 +551,14 @@ $HOME/.claude/
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
   standards/             154 on-demand standards, including the full text of every rule
-  agents/                22 specialized subagents
+  agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
   hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
-  tests/                 pytest suites, Node script tests, smoke cases, and fixtures
+  tests/                 pytest suites, smoke cases, and fixtures
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Release toolchain, locked in pnpm-lock.yaml
   .github/workflows/     Lint, validation, hook tests
@@ -623,7 +632,7 @@ make test-all
 
 `make test-all` 會執行測試套件、各類 lint、型別檢查和 `make validate`。`make validate` 是偏移關卡：它把每份登記冊與磁碟上的實際內容逐一核對，兩者不一致就會失敗。涵蓋的情況包括：[`rules/index.yml`](rules/index.yml) 中欠缺某條規則或標準，本 README 中欠缺某個技能或代理，[`hooks/`](hooks/) 中遺留了一個繞過冒煙測試會執行的測試形狀檔案，以及某項計數檢查的模式已不再配對。最後一種最重要：甚麼都配對不到的檢查不可能失敗，它在甚麼都沒有驗證的情況下報告成功，過時的數字就是這樣在一次綠色的執行中留存下來。
 
-每個拉取請求都在 `ubuntu-26.04` 上執行八個 CI 工作：lint、工作流程 lint、型別檢查、鈎子測試、不作任何排除而分支覆蓋率達 100% 的 Python 套件、同樣把 Node 腳本保持在 100% 並驗證登記處簽署的發佈設定預演、CodeQL，以及依賴審查。每個工作都以 harden-runner 記錄對外的網絡連線。GitHub 自家的 action 固定到發佈標籤，第三方 action 固定到提交 SHA。Dependabot 負責令 action 和 Node 套件保持最新；[`renovate.json`](renovate.json) 負責 Python 的版本固定、pre-commit 鈎子、actionlint 的版本和執行器映像檔的標籤。發佈由 semantic-release 根據 Conventional Commits 產生。
+每個拉取請求都在 `ubuntu-26.04` 上執行八個 CI 工作：lint、工作流程 lint、型別檢查、鈎子測試、不作任何排除而分支覆蓋率達 100% 的 Python 套件、產生發佈說明並驗證登記處簽署的發佈設定預演、CodeQL，以及依賴審查。每個工作都以 harden-runner 記錄對外的網絡連線。GitHub 自家的 action 固定到發佈標籤，第三方 action 固定到提交 SHA。Dependabot 負責令 action 和 Node 套件保持最新；[`renovate.json`](renovate.json) 負責 Python 的版本固定、pre-commit 鈎子、actionlint 的版本和執行器映像檔的標籤。發佈由 semantic-release 根據 Conventional Commits 產生。
 
 ## 支援
 

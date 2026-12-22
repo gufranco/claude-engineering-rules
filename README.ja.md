@@ -21,7 +21,7 @@
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">リリース</a>
 </p>
 
-常時ロードされるルール52件、オンデマンドの標準154件、スキル43件、フック116件、エージェント22件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
+常時ロードされるルール52件、オンデマンドの標準154件、スキル43件、フック116件、エージェント23件に加え、76カテゴリ・967項目のレビューチェックリストを備えています。
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### 常時ロードされるルール
 
-[`rules/`](rules/)に52件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは59ファイルで107,563文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
+[`rules/`](rules/)に52件、[`rules/lang/`](rules/lang/)に5件のルールがあります。[`rules/`](rules/)以下のファイルは、言語別ファイルと表の後に挙げる7件を含め、すべて短いコアとしてすべての会話に読み込まれます。各コアは通常のタスクで振る舞いを変える義務だけを残し、全文は[`standards/`](standards/)にリンクします。そのため常時ロードされるセットは60ファイルで107,611文字に収まり、CIが強制する120,000文字の予算と、ハーネスの上限である150,000文字を下回っています。
 
 | ルール | 対象 |
 |:-----|:---------------|
@@ -248,6 +248,14 @@ graph LR
 | [`gh-run-watch-blocker.py`](hooks/gh-run-watch-blocker.py) | PreToolUse Bash | 3秒ごとにポーリングしてAPIのレート予算を使い切る`gh run watch`とその同等品をブロックします。`glab ci view --live`、`glab ci status --wait`や`--live`も含みます。単一引用符の中や引用符付きヒアドキュメントの本文のテキストはコマンドとして読みません。バイパスは`GH_RUN_WATCH_DISABLE=1` |
 | [`ci-rerun-guard.py`](hooks/ci-rerun-guard.py) | PreToolUse Bash | `gh run rerun`、`gh api` 経由の再実行、`glab ci retry` を、`CI_RERUN_REASON='runner lost communication'` のようにランナー側の原因をコマンド内で示さない限りブロックします。タイミング、フレーク、テストに触れる理由は拒否します。失敗したテストは `--log-failed` で読んで修正します。 |
 | [`gh-short-sha-guard.py`](hooks/gh-short-sha-guard.py) | PreToolUse Bash | 40文字より短いSHAを使う`gh run list --commit`をブロックします。この呼び出しはどの実行にも一致せずexit 0で終わるため、それに基づくCIの待機は完了または未開始と報告してしまいます |
+| [`dirty-tree-push-guard.py`](hooks/dirty-tree-push-guard.py) | PreToolUse Bash | 追跡対象のファイルが変更されていて、呼び出しがすべてをステージしないとき、`git push`をブロックします。プッシュするコミットがテストしたツリーと同じになるようにするためです |
+| [`colima-temp-mount-guard.py`](hooks/colima-temp-mount-guard.py) | PreToolUse Bash | ColimaがDockerを動かしているとき、ホームディレクトリの外にある`/tmp`、`/var/folders`、`$TMPDIR`、`mktemp`のフォルダからのDockerマウントをブロックします。Colimaはそうしたフォルダを空の状態でマウントするためです。修正案では`$HOME/.cache/claude-tmp`にフォルダを作り、コマンドの終了時に`trap`で削除します |
+| [`docker-ephemeral-guard.py`](hooks/docker-ephemeral-guard.py) | PreToolUse Bash | `--rm`のない`docker run`、`docker create`、`docker container run`、`docker compose run`と、`--no-cache`のない`docker build`、`docker buildx build`、`docker image build`、`docker compose build`をブロックします。終了したコンテナを削除し、どのビルドもレイヤーキャッシュを再利用したり残したりしないようにするためです。コマンドの区切りごとに読み、`sudo`と`command`をたどり、`--help`と引用符の中の文字は対象外にします。バイパスは`DOCKER_EPHEMERAL_GUARD_DISABLE=1` |
+| [`hardware-action-guard.py`](hooks/hardware-action-guard.py) | PreToolUse Bash | 物理的なハードウェアに届くコマンドを止めます。書き込み、プログラム、デバイスへの接触はautoモードでも確認を開き、その確認でデバイスと、各成果物のサイズとSHA-256を示します。ヒューズの書き込みとフラッシュ全体の消去は拒否し、ユーザー向けの1行のコマンドを示します。成果物、スクリプト、プロファイルを読めない書き込みは拒否します。対象はesptool、espefuse、`idf.py`、openFPGALoader、Efinity、OpenOCDなどのプログラマ、シリアルデバイス、ハードウェアのリポジトリにあるmakeターゲット、そして`bash -c`、`ssh`、`eval`、コマンド置換、ヒアドキュメント、スクリプトの中に入れ子になったツールです。シェルスクリプトは1行ずつ読みます。Pythonのスクリプト、インラインのコード、それらがインポートするローカルモジュールは、esptool、espefuse、シリアル、USBの呼び出しと、起動するプロセスについて解析します。テストファイルは直接の呼び出しだけで判断します。ほかの言語のスクリプトや解析できないスクリプトは、ハードウェアのツールの名前を含むときに確認を求めます。コンパイル済みのプログラムと、実行時にだけ組み立てられるPythonの名前は検出できません。`--ack`で保護されたスクリプトは、マシンローカルの`hardware-profile.json`に記述されている場合に限り、フラグなしで信頼します。このファイルは[`hardware-profile.example.json`](hardware-profile.example.json)からコピーします。ビルド、テスト、読み取り専用の事前チェックは確認なしで実行します。バイパスファイルはなく、オペレーターが親シェルで`HARDWARE_ACTION_GUARD_DISABLE=1`を設定します |
+| [`release-surface-guard.py`](hooks/release-surface-guard.py) | PreToolUse Bash | リリースのワークフローが読む変数やシークレットの設定と削除、`AGENTS.md`、[`CLAUDE.md`](CLAUDE.md)、[`CONTRIBUTING.md`](CONTRIBUTING.md)が禁じている場合のリリースタグのプッシュ、そのブランチでそのワークフローの最新ではないリリース実行の再実行を拒否します。公開、署名、デプロイを行うワークフローのディスパッチと、最新のリリース実行の再実行の前には確認を求めます。実行、ポリシーファイル、アカウントを読めないときはフェイルクローズします。バイパスファイルはなく、オペレーターが親シェルで`RELEASE_SURFACE_GUARD_DISABLE=1`を設定します |
+| [`host-health-check.py`](hooks/host-health-check.py) | SessionStart | `sysctl vm.swapusage`を読み、スワップの使用率が75%以上のとき、重いビルドを1つずつ実行し、使っていないコンテナを止めるようセッションに伝えます。`sysctl`がないときや応答を読めないときは何も出力しません。バイパスは`HOST_HEALTH_CHECK_DISABLE=1` |
+| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | セッションのリポジトリで `git worktree prune` を実行し、1日に1回まで、切り離したスイープを起動します。スイープは3日より古い `repo-analysis-*` のクローンと `$HOME/.cache/claude-tmp` のフォルダ、7日より古い `$TMPDIR` 内のPython形式の `tmp*` 項目とClaude Codeのscratchpadおよびタスクのフォルダを削除します。稼働中のセッションのフォルダには触れず、稼働中のセッションのscratchpadを特定できないときはscratchpadをすべて残します。ログは `~/.claude/cache/temp-sweeper.log` です。バイパスは `TEMP_SWEEPER_DISABLE=1` |
+| [`hardware-session-context.py`](hooks/hardware-session-context.py) | SessionStart | HDLのソースやESP-IDFのプロジェクトがあるリポジトリで、適用されるハードウェアの標準、追跡されているすべての`AGENTS.md`、コミット済みのビルドイメージとそれを古くする編集が行われるディレクトリ、`-text`が付いたパスを示します。それ以外のリポジトリでは何も追加しません。バイパスは`HARDWARE_SESSION_CONTEXT_DISABLE=1` |
 | [`gh-token-guard.py`](hooks/gh-token-guard.py) | PreToolUse Bash | インラインの`GH_TOKEN`を必須にし、`gh auth switch`をブロックします。`gh auth`と、APIに届かない呼び出し（`--version`、呼び出し中のどこかにある`--help`や`-h`、`config`、`alias`、`completion`）は対象外です。すべての行のコマンドを読み、単一引用符の中や引用符付きヒアドキュメントの本文にある`gh`のテキストは無視します |
 | [`knowledge-note-guard.py`](hooks/knowledge-note-guard.py) | PreToolUse Write/Edit/MultiEdit/Bash | セカンドブレインの中でナレッジノートの仕様を強制します。フロントマターの欠落、`## For future agent`の前文の欠落、日付のない変わりうる主張、存在しないノートへのウィキリンク、解決できる参照先のないポインター（FRESH-3）、変更できないrawフォルダへの書き込み、trash以外での削除です。ノートではなく計画の成果物を置く`specs/`、`eval/`、[`tests/`](tests/)と、`.git/info/exclude`が登録しているボールトのローカルワークスペースのフォルダは飛ばします。バイパスは`KNOWLEDGE_NOTE_DISABLE=1` |
 | [`memory-write-guard.py`](hooks/memory-write-guard.py) | PreToolUse Write/Edit/MultiEdit | セカンドブレインのボールトが設定されている間、セッションのメモリディレクトリを生成物として保ちます。メモリディレクトリは`/brain compile`がスクリプトとして書くため、そこへのWriteとEditはすべてブロックし、`MEMORY.md`の編集はコンパイルされたブロックを変えない場合だけ通します。`SECOND_BRAIN_VAULT`が未設定か解決できない場合は完全に何もしないため、ボールトのないクローンはハーネスの既定の動作を保ちます。バイパスは`MEMORY_WRITE_GUARD_DISABLE=1` |
@@ -290,7 +298,6 @@ graph LR
 | [`rtk-rewrite.py`](hooks/rtk-rewrite.py) | PreToolUse Bash | トークンを節約するため、CLIコマンドをRTK経由に書き換えます |
 | [`scope-guard.py`](hooks/scope-guard.py) | PreToolUse Write/Edit/MultiEdit | ワークスペースの`plans/`か`specs/`にある最新の有効な`plan.md`（60分以内に変更されたもの）を読みます。ヘッダーに`Archived:`か`Superseded:`の印がある計画は閉じたものとして何も制御しません。編集の対象が計画の宣言したファイル一覧にない場合はブロックします。一覧にはパスと`Makefile`のような拡張子のない名前を書けます。ボールトなど、仕様を持つリポジトリの外のファイルはチェックしません。バイパスは`SCOPE_GUARD_DISABLE=1` |
 | [`secret-scanner.py`](hooks/secret-scanner.py) | PreToolUse Bash | git commitの前に38のシークレットのパターンを照合します |
-| [`temp-sweeper.py`](hooks/temp-sweeper.py) | SessionStart | セッションのリポジトリで `git worktree prune` を実行し、1日に1回まで、切り離したスイープを起動します。スイープは3日より古い `repo-analysis-*` のクローンと `$HOME/.cache/claude-tmp` のフォルダ、7日より古い `$TMPDIR` 内のPython形式の `tmp*` 項目とClaude Codeのscratchpadおよびタスクのフォルダを削除します。稼働中のセッションのフォルダには触れず、稼働中のセッションのscratchpadを特定できないときはscratchpadをすべて残します。ログは `~/.claude/cache/temp-sweeper.log` です。バイパスは `TEMP_SWEEPER_DISABLE=1` |
 | [`machine-leak-guard.py`](hooks/machine-leak-guard.py) | PreToolUse Bash | このマシンの情報を含む `git commit` や公開用の `gh` 呼び出しをブロックします。対象はホームパス、ログイン名、ホスト名、作者表記以外の本名と個人メール、リポジトリより上のローカルフォルダー名、tmuxのウィンドウ名、実行中のセッションID、一時パスです。識別子はチェック時に検出し、保存しません。追加された行、コミットメッセージ、同じコマンドの `git add` で指定したファイル、`gh` のタイトル、本文、ノート、APIフィールドを調べます。追加の名前と除外は、[`machine-identifiers.example.txt`](machine-identifiers.example.txt) をコピーしたマシンローカルの `machine-identifiers.txt` に書きます。[`tools/machine-leak-scan.py`](tools/machine-leak-scan.py) は同じ照合をリポジトリの追跡中の全行に実行します。バイパスは `MACHINE_LEAK_DISABLE=1` |
 | [`sandbox-link-guard.py`](hooks/sandbox-link-guard.py) | PreToolUse Bash | `/tmp`、`/private/tmp`、`$TMPDIR` の下に、実際のホームやgitの作業ツリー内のパスを指すリンクを作る `ln` をブロックします。シンボリックリンクもハードリンクも対象です。そのリンクを通した書き込みはすべて実際のツリーに届くためです。同じコマンドで先に代入された変数を展開し、`$(mktemp ...)` を一時ディレクトリとして扱い、`cd` を追跡します。代わりに `git clone` と `cp -R` を示します。バイパスは `SANDBOX_LINK_DISABLE=1` |
 | [`sandbox-link-audit.py`](hooks/sandbox-link-audit.py) | Stop | セッションのリポジトリを無視ファイルも含めて走査し、ホームと `~/.config` の項目も調べます。セッションと一緒に削除される一時ディレクトリを指すリンクがあれば、停止を一度だけブロックします。2回目の停止では警告だけです。バイパスは `SANDBOX_LINK_DISABLE=1` |
@@ -322,34 +329,35 @@ graph LR
 
 ### カスタムエージェント
 
-[`agents/`](agents/)に18件の専門サブエージェントがあります。それぞれ[`TEMPLATE.md`](agents/TEMPLATE.md)のエージェントテンプレートに従い、[`_shared-principles.md`](agents/_shared-principles.md)の共通の規律を引き継ぎます。
+[`agents/`](agents/)に23件の専門サブエージェントがあります。それぞれ[`TEMPLATE.md`](agents/TEMPLATE.md)のエージェントテンプレートに従い、[`_shared-principles.md`](agents/_shared-principles.md)の共通の規律を引き継ぎます。
 
-サブエージェントは有効で、費用を抑えています。各エージェントの`model`フィールドがモデルを決め、[`settings.json`](settings.json)の`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`は、モデルを指定しないサブエージェントすべてに適用されます。呼び出し時またはエージェントのファイルで指定したモデルが優先されます。ハードウェア用の4つのエージェントはopusで動きます。トークンの使用を減らすため、`Workflow`、`CronCreate`、`RemoteTrigger`、`SendMessage`は拒否し、`disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false`、`disableAgentView`を設定しています。サブエージェントを無効にするには、`permissions.deny`に`Agent`を追加します。
+サブエージェントは有効で、費用を抑えています。各エージェントの`model`フィールドがティアを決め、[`settings.json`](settings.json)の`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`は、モデルを指定しないすべてのサブエージェントに適用されます。組み込みの`general-purpose`や`Plan`もその対象で、この設定がなければセッションのモデルを引き継ぎます。呼び出し時またはエージェントのファイルで指定したモデルが、この変数より優先されます。ハードウェア用の4つのエージェントはopusで動き、[`tools/score-hardware-agents.py`](tools/score-hardware-agents.py)が各エージェント用に欠陥を仕込んだコーパスを用意してレポートを採点します。すべてのサブエージェントを1つのモデルに固定するには、`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`も設定します。トークンの使用を減らすため、マルチエージェント機能は無効のままです。同じファイルで`Workflow`、`CronCreate`、`RemoteTrigger`、`SendMessage`を拒否し、`disableWorkflows`、`enableWorkflows: false`、`workflowKeywordTriggerEnabled: false`、`disableAgentView`を設定しています。サブエージェントを再び無効にするには、`permissions.deny`に`Agent`を追加します。
 
 | エージェント | 目的 |
 |:------|:--------|
 | [`accessibility-auditor`](agents/accessibility-auditor.md) | WCAG 2.1 AAのアクセシビリティレビュー |
+| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | ハードウェアに関する主張と記録の照合 |
 | [`concurrency-auditor`](agents/concurrency-auditor.md) | 書き込み経路ごとのアクターのタイムライン、競合状態、冪等性と重複排除の永続性 |
 | [`api-reviewer`](agents/api-reviewer.md) | APIの後方互換性と設計のレビュー |
 | [`blast-radius`](agents/blast-radius.md) | 変更したインターフェースのすべての利用者をたどる |
+| [`locator`](agents/locator.md) | シンボル、ルート、環境変数、パターンの`file:line`の位置を返し、判断は返しません。メインセッションは示された行だけを読みます |
 | [`conversation-analyzer`](agents/conversation-analyzer.md) | セッションのトランスクリプトを読み、直感、フック、ルールの改訂として残す価値のあるパターンを示す |
 | [`documentation-checker`](agents/documentation-checker.md) | ドキュメントとコードベースの一致 |
 | [`gan-planner`](agents/gan-planner.md) | `/gan`ループの第1段階です。依頼を受け入れ基準、ファイル一覧、5行の採点基準に展開します |
 | [`gan-generator`](agents/gan-generator.md) | `/gan`ループの第2段階です。指定されたファイルに対して計画を実装します。差分を提案するだけで書き込みはしません |
 | [`gan-evaluator`](agents/gan-evaluator.md) | `/gan`ループの第3段階です。プランナーの採点基準に対して実装を採点し、行ごとの点数と具体的なフィードバックを返します |
+| [`firmware-reviewer`](agents/firmware-reviewer.md) | マイコンのC、ESP-IDF、起動と更新の流れのレビュー |
 | [`i18n-validator`](agents/i18n-validator.md) | 翻訳ファイルの検証 |
 | [`migration-planner`](agents/migration-planner.md) | データベースのマイグレーションの安全性と順序 |
 | [`opensource-sanitizer`](agents/opensource-sanitizer.md) | 公開リポジトリへのプッシュ前の安全網です。漏れたシークレット、個人情報、内部の参照など、公開リポジトリに現れてはならないものを差分から探します |
+| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 1つの通信プロトコルをファームウェア、RTL、ホストツール、文書で比較する |
 | [`red-team`](agents/red-team.md) | 敵対的な分析です。正常系の経路を攻撃します |
 | [`critic`](agents/critic.md) | ほぼ完成した変更への最後の厳しい確認で、誤りよりも欠けているものに注目します |
 | [`privacy-auditor`](agents/privacy-auditor.md) | 個人データの流れ、欠けている同意のゲート、保持期間の違反、自動化された判断の透明性 |
+| [`rtl-reviewer`](agents/rtl-reviewer.md) | RTL、制約、ベンチのクロック、リセット、クロッシング、ハンドシェイクのレビュー |
 | [`scope-drift-detector`](agents/scope-drift-detector.md) | 差分を計画と比較し、スコープのずれを見つける |
 | [`test-scenario-generator`](agents/test-scenario-generator.md) | 優先度と追跡可能性を持つテストシナリオ |
 | [`type-design-analyzer`](agents/type-design-analyzer.md) | TypeScriptの型設計を、カプセル化、不変条件の表現、実行時の安全性の観点でレビューする |
-| [`rtl-reviewer`](agents/rtl-reviewer.md) | RTL、制約、ベンチのクロック、リセット、クロッシング、ハンドシェイクのレビュー |
-| [`firmware-reviewer`](agents/firmware-reviewer.md) | マイコンのC、ESP-IDF、起動と更新の流れのレビュー |
-| [`protocol-parity-checker`](agents/protocol-parity-checker.md) | 1つの通信プロトコルをファームウェア、RTL、ホストツール、文書で比較する |
-| [`bench-evidence-checker`](agents/bench-evidence-checker.md) | ハードウェアに関する主張と記録の照合 |
 
 ### ワークフローの選び方
 
@@ -412,6 +420,7 @@ graph LR
 | 「何かが壊れている」 | `/investigate` |
 | 「なぜ遅いのか」 | `/profile` |
 | 「ベースラインからのパフォーマンスの後退」 | `/benchmark` |
+| 「ボードに書き込み、その記録を残したい」 | `/bench` |
 | 「本番が壊れている、今すぐ直したい」 | `/hotfix` |
 | 「ポストモーテムを書きたい」 | `/incident` |
 | 「GitHubのIssueを番号で修正したい」 | `/fix-issue <number>` |
@@ -542,14 +551,14 @@ $HOME/.claude/
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
   standards/             154 on-demand standards, including the full text of every rule
-  agents/                22 specialized subagents
+  agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
   hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
-  tests/                 pytest suites, Node script tests, smoke cases, and fixtures
+  tests/                 pytest suites, smoke cases, and fixtures
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Release toolchain, locked in pnpm-lock.yaml
   .github/workflows/     Lint, validation, hook tests
@@ -623,7 +632,7 @@ make test-all
 
 `make test-all`は、テストスイート、リンター、型チェッカー、`make validate`を実行します。`make validate`はずれを検出するゲートで、すべての登録簿を実際にディスクにあるものと照合し、両者が食い違えば失敗します。[`rules/index.yml`](rules/index.yml)にないルールや標準、このREADMEにないスキルやエージェント、バイパスのスモークテストが実行してしまう[`hooks/`](hooks/)に残ったテストのようなファイル、パターンが一致しなくなった件数のチェックを対象にします。最後のものが最も重要です。何にも一致しないチェックは失敗できないため、何も検証せずに成功を報告し、古い数値が成功したCIを生き延びることになります。
 
-すべてのプルリクエストは`ubuntu-26.04`で8つのCIジョブを実行します。リント、ワークフローのリント、型チェック、フックのテスト、除外なしでブランチカバレッジ100%のPythonスイート、Nodeスクリプトも100%に保ちレジストリの署名を検証するリリース設定のドライラン、CodeQL、依存関係のレビューです。各ジョブはharden-runnerでネットワークの外向き通信を記録します。GitHub自身のアクションはリリースタグで、サードパーティのアクションはコミットSHAで固定しています。Dependabotはアクションとnodeのパッケージを最新に保ち、[`renovate.json`](renovate.json)はPythonの固定、pre-commitのフック、actionlintのバージョン、ランナーイメージのラベルを扱います。リリースはConventional Commitsからsemantic-releaseが作成します。
+すべてのプルリクエストは`ubuntu-26.04`で8つのCIジョブを実行します。リント、ワークフローのリント、型チェック、フックのテスト、除外なしでブランチカバレッジ100%のPythonスイート、リリースノートを生成しレジストリの署名を検証するリリース設定のドライラン、CodeQL、依存関係のレビューです。各ジョブはharden-runnerでネットワークの外向き通信を記録します。GitHub自身のアクションはリリースタグで、サードパーティのアクションはコミットSHAで固定しています。Dependabotはアクションとnodeのパッケージを最新に保ち、[`renovate.json`](renovate.json)はPythonの固定、pre-commitのフック、actionlintのバージョン、ランナーイメージのラベルを扱います。リリースはConventional Commitsからsemantic-releaseが作成します。
 
 ## サポート
 

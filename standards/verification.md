@@ -163,6 +163,7 @@ When a task asks to read, analyze, compare, or audit something, read every file 
 
 - Brief every subagent to read every listed file in full with the Read tool, and to list what it read.
 - Never delegate analysis to `Explore`. It reads excerpts by design and returns grep-based absence verdicts.
+- A pure location question, such as where a symbol is defined, who calls it, or which files read an env var, may go to the haiku [`locator`](../agents/locator.md) agent. It returns `file:line` coordinates and the patterns it searched, never a verdict; read the named lines yourself before relying on them, and re-run its patterns before calling anything absent.
 - If the scope is too large to read in one turn, split it across parallel subagents. Never trim the reading.
 - A report that still carries a "not opened" or "only grepped" caveat is unfinished. Close the gap before presenting it.
 

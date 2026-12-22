@@ -21,7 +21,7 @@ English | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁�
   <a href="https://github.com/gufranco/claude-engineering-rules/releases">Releases</a>
 </p>
 
-52 always-on rules, 154 on-demand standards, 43 skills, 116 hooks, and 22 agents, plus a 967-item review checklist in 76 categories.
+52 always-on rules, 154 on-demand standards, 43 skills, 116 hooks, and 23 agents, plus a 967-item review checklist in 76 categories.
 
 ---
 
@@ -75,7 +75,7 @@ graph LR
 
 ### Rules, always loaded
 
-52 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 107,563 characters across 59 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
+52 rules in [`rules/`](rules/) plus 5 in [`rules/lang/`](rules/lang/). Every file under [`rules/`](rules/) loads into every conversation as a short core, including the language files and the seven listed after the table. Each core keeps the obligations that change behavior on an ordinary task and links to its full text in [`standards/`](standards/), so the always-loaded set stays at 107,611 characters across 60 files, under the 120,000-character budget CI enforces and the harness limit of 150,000.
 
 | Rule | What it covers |
 |:-----|:---------------|
@@ -329,7 +329,7 @@ Topics: API design, authentication, caching, code review, concurrency and race c
 
 ### Custom Agents
 
-22 specialized subagents in [`agents/`](agents/). Each follows the agent template at [`TEMPLATE.md`](agents/TEMPLATE.md) and inherits shared discipline from [`_shared-principles.md`](agents/_shared-principles.md).
+23 specialized subagents in [`agents/`](agents/). Each follows the agent template at [`TEMPLATE.md`](agents/TEMPLATE.md) and inherits shared discipline from [`_shared-principles.md`](agents/_shared-principles.md).
 
 Subagents are on, and priced down. Each agent's `model` field picks its tier, and `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` in [`settings.json`](settings.json) covers every subagent that names no model, such as the built-in `general-purpose` and `Plan`, which would otherwise inherit the session model. A model named on the call or in an agent file wins over that variable. The four hardware agents run on opus, and [`tools/score-hardware-agents.py`](tools/score-hardware-agents.py) stages a corpus of seeded defects for each and scores its report. To push every subagent onto one model, also set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. The multi-agent features stay off to cut token use: the same file denies `Workflow`, `CronCreate`, `RemoteTrigger`, and `SendMessage`, and sets `disableWorkflows`, `enableWorkflows: false`, `workflowKeywordTriggerEnabled: false`, and `disableAgentView`. To turn subagents off again, add `Agent` to `permissions.deny`.
 
@@ -340,6 +340,7 @@ Subagents are on, and priced down. Each agent's `model` field picks its tier, an
 | [`concurrency-auditor`](agents/concurrency-auditor.md) | Actor timelines per write path, race conditions, idempotency and dedup durability |
 | [`api-reviewer`](agents/api-reviewer.md) | API backward compatibility and design review |
 | [`blast-radius`](agents/blast-radius.md) | Trace all consumers of changed interfaces |
+| [`locator`](agents/locator.md) | Returns `file:line` coordinates for a symbol, route, env var or pattern, never a verdict, so the main session reads only the lines it names |
 | [`conversation-analyzer`](agents/conversation-analyzer.md) | Read a session transcript and surface patterns worth capturing as instincts, hooks, or rule revisions |
 | [`documentation-checker`](agents/documentation-checker.md) | Documentation accuracy vs codebase |
 | [`gan-planner`](agents/gan-planner.md) | First step of the `/gan` loop. Expands a brief into acceptance criteria, a file list, and a five-row scoring rubric |
@@ -550,14 +551,14 @@ $HOME/.claude/
     index.yml            Rule and standard catalog with trigger keywords
     lang/                5 language-specific cores: TypeScript, Python, ORM migrations
   standards/             154 on-demand standards, including the full text of every rule
-  agents/                22 specialized subagents
+  agents/                23 specialized subagents
   skills/                43 slash-command skills
     audit/trust-patterns.md  IOC catalog for the /audit trust scan
   hooks/                 116 runtime hooks
   .github/scripts/       Validation and maintenance scripts (CI helpers)
   hooks/_lib/            Shared hook libraries (mutation detectors, audit log, suppression, git command normaliser)
   analyzers/             Immutability configs for the end-of-turn analyzers, and their local proof suite
-  tests/                 pytest suites, Node script tests, smoke cases, and fixtures
+  tests/                 pytest suites, smoke cases, and fixtures
   pyproject.toml         Python dev toolchain, locked in uv.lock
   package.json           Release toolchain, locked in pnpm-lock.yaml
   .github/workflows/     Lint, validation, hook tests
@@ -647,8 +648,8 @@ survives a green run.
 
 Every pull request runs eight CI jobs on `ubuntu-26.04`: lint, workflow lint,
 typecheck, hook tests, the Python suite at 100% branch coverage with nothing
-excluded, a release-config dry run that also holds the Node scripts at 100%
-and verifies registry signatures, CodeQL, and dependency review. Each job
+excluded, a release-config dry run that renders the release notes and
+verifies registry signatures, CodeQL, and dependency review. Each job
 records its network egress with harden-runner. GitHub's own actions are pinned
 to a release tag and third-party actions to a commit SHA. Dependabot keeps
 the actions and the Node packages current; [`renovate.json`](renovate.json)
