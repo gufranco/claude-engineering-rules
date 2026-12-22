@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import time
 import json
 
 from _ppw_support import (
@@ -182,3 +184,17 @@ def test_stop_allows_and_logs_when_no_folder_is_free(run_hook, tmp_path):
     # Assert
     assert (code, stdout) == (0, "")
     assert "no free workspace" in stderr
+
+
+def test_stop_allows_a_stale_prompt_written_within_four_hours(run_hook, tmp_path):
+    # Arrange
+    repo = make_repo(tmp_path / "project")
+    claim_docs_with_stale_prompt(run_hook, repo)
+    stamp = time.time() - 3 * 3600
+    os.utime(repo / "docs" / "PROMPT.md", (stamp, stamp))
+
+    # Act
+    code, stdout, _ = stop(run_hook, repo)
+
+    # Assert
+    assert (code, stdout) == (0, "")

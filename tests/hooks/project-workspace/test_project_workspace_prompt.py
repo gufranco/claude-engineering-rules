@@ -216,3 +216,25 @@ def test_prompt_ignores_an_add_named_inside_script_text(run_hook, tool_use, tmp_
 
     # Assert
     assert code == 0
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git commit -m wip > planning/PROMPT.md",
+        "git commit -m wip 2>&1 | tail -1",
+        "git commit -m wip >/dev/null 2>&1",
+        "git commit -m wip 2> planning",
+    ],
+)
+def test_a_redirect_target_is_not_a_committed_path(
+    run_hook, tool_use, tmp_path, command
+):
+    # Arrange
+    repo = repo_with_tracked_prompt(tmp_path)
+
+    # Act
+    code, _, _ = bash(run_hook, tool_use, repo, command)
+
+    # Assert
+    assert code == 0

@@ -32,6 +32,10 @@ EMOJI_RE = re.compile(
 
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
+from _lib.shell_segments import command_head, operator_segments  # noqa: E402
+
+SEARCHERS = frozenset({"ack", "ag", "egrep", "fgrep", "grep", "rg"})
+RUNNERS = frozenset({"command", "proxy", "rtk"})
 
 
 def _snippet(text: str, idx: int) -> str:
@@ -104,6 +108,17 @@ def is_skipped_path(path: str) -> bool:
     return any(seg in p for seg in SKIPPED_TEST_SEGMENTS)
 
 
+def _searches(segment: str) -> bool:
+    words = [word for word in segment.strip("(){} \t\n").split() if word not in RUNNERS]
+    return "<<" not in segment and command_head(words)[0] in SEARCHERS
+
+
+def written_text(command: str) -> str:
+    return "\n".join(
+        text for text, _ in operator_segments(command) if not _searches(text)
+    )
+
+
 def collect_texts(tool: str, tool_input: dict) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     fp = tool_input.get("file_path", "") or ""
@@ -126,7 +141,7 @@ def collect_texts(tool: str, tool_input: dict) -> list[tuple[str, str]]:
     elif tool == "Bash":
         c = tool_input.get("command", "")
         if isinstance(c, str):
-            out.append(("command", c))
+            out.append(("command", written_text(c)))
     return out
 
 

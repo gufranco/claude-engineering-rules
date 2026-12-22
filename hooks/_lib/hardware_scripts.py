@@ -145,12 +145,12 @@ def read_script(path: Path) -> ScriptText | None:
         raise ScriptUnreadableError(f"{path} could not be read: {error}") from error
     if b"\0" in data:
         return None
-    if len(data) > MAX_SCRIPT_BYTES:
-        raise ScriptUnreadableError(f"{path} could not be read: larger than 1 MiB")
     text = data.decode("utf-8", "replace")
     interpreter = _interpreter(text)
     shell = path.suffix in SHELL_SUFFIXES or interpreter in SHELLS
     python = path.suffix in PYTHON_SUFFIXES or interpreter.startswith("python")
     if not (shell or python or interpreter or path.suffix in TEXT_SUFFIXES):
         return None
+    if len(data) > MAX_SCRIPT_BYTES:
+        raise ScriptUnreadableError(f"{path} could not be read: larger than 1 MiB")
     return ScriptText(text, shell, python and not shell)

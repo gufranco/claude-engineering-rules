@@ -13,6 +13,7 @@ from _lib.hook_input import read_hook_payload, tool_input_of  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.git_invocation import strip_git_global_options  # noqa: E402
 from _lib.shell_segments import strip_heredoc_bodies  # noqa: E402
+from _lib.shell_variables import known_variables, with_variables  # noqa: E402
 
 from _lib.audit_log import record as _audit_record  # noqa: E402
 
@@ -120,7 +121,9 @@ def _extract_message(command: str, cwd: str = "") -> str:
     messages, files = _message_sources(_commit_tokens(command))
     if files:
         return _read_message_file(files[0], command, cwd).strip()
-    return "\n\n".join(message.strip() for message in messages).strip()
+    known = known_variables(command)
+    expanded = [with_variables(message, known) for message in messages]
+    return "\n\n".join(message.strip() for message in expanded).strip()
 
 
 def _audit(reason: str, command: str) -> None:

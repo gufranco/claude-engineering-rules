@@ -48,19 +48,45 @@ REPORTERS = frozenset(
         "wc",
     }
 )
+LOOP_CONDITION = "until"
+CONDITION_WORDS = frozenset({"until", "while"})
+WAITERS = frozenset(
+    {
+        "[",
+        "[[",
+        "break",
+        "done",
+        "for",
+        "kill",
+        "pgrep",
+        "ps",
+        "sleep",
+        "test",
+        LOOP_CONDITION,
+    }
+)
 SETUP = frozenset(
     {"", ".", "cd", "export", "popd", "pushd", "set", "source", "ulimit", "umask"}
 )
 
 
-def _head(text: str) -> str:
+def _words(text: str) -> list[str]:
     line = text.strip(GROUPING).split("\n", 1)[0]
     try:
-        tokens = shlex.split(line)
+        return shlex.split(line)
     except ValueError:
-        tokens = line.split()
-    name, _ = command_head(tokens)
-    return name
+        return line.split()
+
+
+def _heads(texts: list[str]) -> list[str]:
+    heads: list[str] = []
+    waiting = False
+    for words in map(_words, texts):
+        first = next(iter(words), "")
+        waiting = first in CONDITION_WORDS or (waiting and first != "do")
+        name, _ = command_head(words[1:] if first == "do" else words)
+        heads = [*heads, LOOP_CONDITION if waiting else name]
+    return heads
 
 
 def _last_statement_start(operators: list[str]) -> int:
@@ -73,9 +99,9 @@ def find_masking_reporter(command: str) -> str | None:
     segments = [
         (text, op) for text, op in operator_segments(command) if text.strip(GROUPING)
     ]
-    heads = [_head(text) for text, _ in segments]
+    heads = _heads([text for text, _ in segments])
     statement = heads[_last_statement_start([op for _, op in segments]) :]
-    measured = [head for head in heads[:-1] if head not in REPORTERS | SETUP]
+    measured = [head for head in heads[:-1] if head not in REPORTERS | SETUP | WAITERS]
     if not measured or statement[0] == "exit" or statement[-1] not in REPORTERS:
         return None
     if (

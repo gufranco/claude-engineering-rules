@@ -260,3 +260,33 @@ def test_malformed_json_passes_through_without_rewrite(tmp_path: Path) -> None:
     # Assert
     assert result.returncode == 0
     assert result.stdout == ""
+
+
+def test_auto_mode_leaves_the_command_as_reviewed(tmp_path: Path) -> None:
+    # Arrange
+    bin_dir = _make_rtk_stub(
+        tmp_path, version="0.50.0", rewrite_exit=0, rewrite_stdout="rtk git status"
+    )
+    tool_input = {"command": "git status"}
+    payload = {"tool_input": tool_input, "permission_mode": "auto"}
+
+    # Act
+    result = _run(payload, bin_dir=bin_dir)
+
+    # Assert
+    assert (result.returncode, result.stdout) == (0, "")
+
+
+def test_another_mode_is_still_rewritten(tmp_path: Path) -> None:
+    # Arrange
+    bin_dir = _make_rtk_stub(
+        tmp_path, version="0.50.0", rewrite_exit=0, rewrite_stdout="rtk git status"
+    )
+    tool_input = {"command": "git status"}
+    payload = {"tool_input": tool_input, "permission_mode": "default"}
+
+    # Act
+    result = _run(payload, bin_dir=bin_dir)
+
+    # Assert
+    assert "rtk git status" in result.stdout

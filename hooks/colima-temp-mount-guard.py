@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.audit_log import record as _audit  # noqa: E402
 from _lib.bypass import is_bypassed  # noqa: E402
 from _lib.hook_input import read_hook_payload  # noqa: E402
+from _lib.shell_segments import strip_data_heredoc_bodies  # noqa: E402
 
 HOOK = "colima-temp-mount-guard"
 
@@ -94,7 +95,7 @@ def main() -> int:
     if not os.path.isdir(os.path.join(os.path.expanduser("~"), ".colima")):
         return 0
     command = (data.get("tool_input") or {}).get("command", "")
-    source = find_temp_mount(command)
+    source = find_temp_mount(strip_data_heredoc_bodies(command))
     if source is None:
         return 0
     return emit_block(_block_reason(source), command)

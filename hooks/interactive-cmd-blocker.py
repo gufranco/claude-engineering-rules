@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
 INTERACTIVE_PRONE = ("rm", "cp", "mv")
+SNAPSHOT_DIR_ENV = "CLAUDE_SHELL_SNAPSHOT_DIR"
+PROMPTING_ALIAS = r"^alias (?:-- )?{base}=.*\s-[a-zA-Z]*i"
 MAKE_COMMANDS = ("make", "gmake")
 MAKEFILE_NAMES = ("GNUmakefile", "makefile", "Makefile")
 COVERAGE_TARGET = "coverage"
@@ -76,12 +80,30 @@ def bypasses_alias(tokens: list[str]) -> bool:
     return bool(words) and words[0] == "command"
 
 
+def _newest_snapshot() -> str | None:
+    default = Path.home() / ".claude" / "shell-snapshots"
+    folder = Path(os.environ.get(SNAPSHOT_DIR_ENV, str(default)))
+    try:
+        files = sorted(folder.glob("snapshot-*.sh"), key=lambda f: f.stat().st_mtime)
+        return files[-1].read_text(encoding="utf-8", errors="replace")
+    except (OSError, IndexError):
+        return None
+
+
+def may_prompt(base: str) -> bool:
+    snapshot = _newest_snapshot()
+    if snapshot is None:
+        return True
+    pattern = PROMPTING_ALIAS.format(base=base)
+    return re.search(pattern, snapshot, re.MULTILINE) is not None
+
+
 def is_blocked(command: str) -> tuple[bool, str]:
     for tokens in quoted_segments(command):
         base, effective = command_head(tokens)
         if base not in INTERACTIVE_PRONE or bypasses_alias(tokens):
             continue
-        if not has_force_flag(effective):
+        if not has_force_flag(effective) and may_prompt(base):
             return True, base
     return False, ""
 

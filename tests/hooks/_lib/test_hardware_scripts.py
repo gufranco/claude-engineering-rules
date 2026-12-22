@@ -118,3 +118,15 @@ def test_a_script_too_large_to_read_whole_stops_the_command(tmp_path):
 
     # Assert
     assert str(raised.value).endswith("larger than 1 MiB")
+
+
+def test_a_large_data_file_is_not_a_script(tmp_path):
+    # Arrange
+    path = tmp_path / "session.jsonl"
+    path.write_text("x" * ((1 << 20) + 1))
+
+    # Act
+    result = read_script(path)
+
+    # Assert
+    assert result is None

@@ -120,3 +120,17 @@ def test_the_fix_names_the_swept_home_folder_and_deletes_it_on_exit(
     # Assert
     _code, stderr = assert_blocked(result, '"$HOME/.cache/claude-tmp/name-XXXXXX"')
     assert "trap 'rm -rf \"$S\"' EXIT" in stderr
+
+
+def test_allows_a_temp_mount_named_in_text_written_to_a_file(
+    tool_use, run_hook, colima_home
+):
+    # Arrange
+    text = "docker run --rm -v /tmp/work:/app image\nW=$(mktemp -d)"
+    payload = tool_use("Bash", {"command": f"cat > notes.md <<'EOF'\n{text}\nEOF"})
+
+    # Act
+    result = run_hook(HOOK, payload, env=colima_home)
+
+    # Assert
+    assert_allowed(result)

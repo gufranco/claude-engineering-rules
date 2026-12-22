@@ -17,6 +17,7 @@ from _lib.comment_syntax import (  # noqa: E402
 )
 from _lib.edit_resolution import payload_fragments, resolved_change  # noqa: E402
 from _lib.hook_profile import should_run  # noqa: E402
+from _lib.published_text import is_scratch_path  # noqa: E402
 from _lib.staged_blobs import (  # noqa: E402
     StagedScanError,
     commit_request,
@@ -99,10 +100,12 @@ def change_findings(
 
 
 def edit_findings(tool: str, tool_input: Mapping[str, object]) -> list[str]:
+    path = str(tool_input.get("file_path") or "")
+    if is_scratch_path(path):
+        return []
     change = resolved_change(tool, tool_input)
     if change is not None:
         return change_findings(change.path, change.before, change.after, EDIT_LABEL)
-    path = str(tool_input.get("file_path") or "")
     return [
         finding
         for field, text in payload_fragments(tool, tool_input)

@@ -236,3 +236,45 @@ def test_ignores_tools_other_than_bash(repo, tool_use, run_hook):
     # Assert
     _code, stderr = assert_allowed(result)
     assert stderr == ""
+
+
+def test_blocks_from_another_folder_and_says_to_push_again(
+    repo, tool_use, run_hook, tmp_path
+):
+    # Arrange
+    _commit(repo, {TEST_FILE: TEST_TEXT}, "test: cover totals")
+    command = f'date | tail -1; cd "{repo}" && git push origin main'
+
+    # Act
+    result = run_hook(HOOK, tool_use("Bash", {"command": command}, cwd=str(tmp_path)))
+
+    # Assert
+    _code, stderr = assert_blocked(result, TEST_FILE)
+    assert "--runner other" in stderr
+    assert "never hand it or a later push to the user" in stderr
+
+
+def test_allows_a_javascript_fixture_that_holds_no_test(repo, tool_use, run_hook):
+    # Arrange
+    fixture = "export const ok = (value) => /^a/.test(value)\n"
+    _commit(repo, {"src/__tests__/fixtures/fakeRecord.ts": fixture}, "test: add fake")
+
+    # Act
+    result = run_hook(HOOK, _push(tool_use, repo))
+
+    # Assert
+    _code, stderr = assert_allowed(result)
+    assert stderr == ""
+
+
+def test_blocks_a_javascript_file_that_calls_a_test(repo, tool_use, run_hook):
+    # Arrange
+    name = "src/__tests__/orders.ts"
+    _commit(repo, {name: "it.each([1])('adds', () => {})\n"}, "test: cover orders")
+
+    # Act
+    result = run_hook(HOOK, _push(tool_use, repo))
+
+    # Assert
+    _code, stderr = assert_blocked(result, name)
+    assert "Changed test files with no proof" in stderr

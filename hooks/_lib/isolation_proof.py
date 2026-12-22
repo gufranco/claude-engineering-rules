@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 import shlex
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -23,12 +24,18 @@ SEQUENCER_SOURCE = (
     "};\n"
 )
 NO_XDIST = "pytest-xdist is not installed, so the parallel mode cannot run"
+NO_NODE_SHUFFLE = "this Node.js has no --test-randomize"
+NO_KNOWN_SHUFFLE = "the runner has no shuffle option this tool knows"
+NODE_TEST_IMPORT = re.compile(r"[\"']node:test[\"']")
+JS_TEST_CALL = re.compile(r"(?<![\w.$])(?:it|test|describe|suite)\s*[.(]")
 
 
 class Runner(str, Enum):
     JEST = "jest"
     VITEST = "vitest"
     PYTEST = "pytest"
+    NODE = "node"
+    OTHER = "other"
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +50,7 @@ class Mode:
     runs: tuple[Run, ...]
     contention: bool = False
     unsupported: str | None = None
+    not_run: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +64,7 @@ class Target:
     repeat: int
     parallel_available: bool
     sequencer: str
+    shuffle_available: bool = True
 
 
 def _jest_ordered(target: Target, name: str, order: tuple[str, ...]) -> Mode:
@@ -208,10 +217,63 @@ def _pytest_plan(target: Target) -> tuple[Mode, ...]:
     )
 
 
+def _node_shuffled(target: Target) -> tuple[Mode, ...]:
+    names = ("shuffled", "in one process with its neighbours, shuffled")
+    if not target.shuffle_available:
+        return tuple(Mode(name, (), not_run=NO_NODE_SHUFFLE) for name in names)
+    seeded = [
+        (*target.command, "--test-randomize", f"--test-random-seed={seed}")
+        for seed in target.seeds
+    ]
+    beside = (*target.neighbours, *target.files)
+    return (
+        Mode(names[0], tuple(Run((*argv, *target.files)) for argv in seeded)),
+        Mode(
+            names[1],
+            tuple(Run((*argv, "--test-isolation=none", *beside)) for argv in seeded),
+        ),
+    )
+
+
+def _node_plan(target: Target) -> tuple[Mode, ...]:
+    together = Run((*target.command, *target.files))
+    beside = Run(
+        (
+            *target.command,
+            f"--test-concurrency={PARALLEL_WORKERS}",
+            *target.files,
+            *target.neighbours,
+        )
+    )
+    return (
+        Mode("alone", tuple(Run((*target.command, path)) for path in target.files)),
+        *_node_shuffled(target),
+        Mode("twice on one database", (together, together)),
+        Mode("parallel with its neighbours", (beside,)),
+        Mode("under CPU contention", (together,) * target.repeat, contention=True),
+    )
+
+
+def _other_plan(target: Target) -> tuple[Mode, ...]:
+    together = Run((*target.command, *target.files))
+    return (
+        Mode("alone", tuple(Run((*target.command, path)) for path in target.files)),
+        Mode("shuffled", (), not_run=NO_KNOWN_SHUFFLE),
+        Mode("twice on one database", (together, together)),
+        Mode(
+            "beside its neighbours",
+            (Run((*target.command, *target.neighbours, *target.files)),),
+        ),
+        Mode("under CPU contention", (together,) * target.repeat, contention=True),
+    )
+
+
 PLANS: Mapping[Runner, Callable[[Target], tuple[Mode, ...]]] = {
     Runner.JEST: _jest_plan,
     Runner.VITEST: _vitest_plan,
     Runner.PYTEST: _pytest_plan,
+    Runner.NODE: _node_plan,
+    Runner.OTHER: _other_plan,
 }
 
 
@@ -245,6 +307,16 @@ def parse_node_ids(output: str) -> tuple[str, ...]:
     return tuple(line.strip() for line in output.splitlines() if "::" in line)
 
 
+def uses_node_runner(source: str) -> bool:
+    return NODE_TEST_IMPORT.search(source) is not None
+
+
+def needs_proof(name: str, data: bytes) -> bool:
+    if name.endswith(".py"):
+        return True
+    return JS_TEST_CALL.search(data.decode("utf-8", "replace")) is not None
+
+
 def content_hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -255,9 +327,11 @@ def updated_record(
     *,
     runner: str,
     proved_at: str,
+    not_run: Sequence[str] = (),
 ) -> dict[str, object]:
+    unproven = {"notRun": list(not_run)} if not_run else {}
     fresh = {
-        path: {"sha256": digest, "runner": runner, "provedAt": proved_at}
+        path: {"sha256": digest, "runner": runner, "provedAt": proved_at, **unproven}
         for path, digest in digests.items()
     }
     return {**existing, **fresh}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from _helpers.hook_assertions import assert_allowed
 from comment_blocker_test_data import (
     HOOK,
@@ -250,3 +251,22 @@ def test_unreadable_stdin_is_blocked():
     # Assert
     assert proc.returncode == 2
     assert "could not read its input" in proc.stderr
+
+
+@pytest.mark.parametrize(
+    ("folder", "code"),
+    [("/private/tmp/claude-501/s/1/scratchpad", 0), ("/work/project", 2)],
+)
+def test_only_session_scratch_files_may_carry_comments(
+    tool_use, run_hook, folder, code
+):
+    # Arrange
+    payload = tool_use(
+        "Write", {"file_path": f"{folder}/probe.py", "content": "# note\nx = 1\n"}
+    )
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert result[0] == code

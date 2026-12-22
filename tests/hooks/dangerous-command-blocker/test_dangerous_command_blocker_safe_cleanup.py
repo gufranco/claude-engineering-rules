@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from _helpers.hook_assertions import assert_blocked
+from _helpers.hook_assertions import assert_allowed, assert_blocked
 
 HOOK = "dangerous-command-blocker"
 HOOK_PATH = Path(__file__).resolve().parents[3] / "hooks" / f"{HOOK}.py"
@@ -182,3 +182,48 @@ def test_is_safe_cleanup_requires_every_segment_to_be_cleanup(command, expected)
 
     # Assert
     assert safe is expected
+
+
+def test_allows_a_script_whose_text_mentions_a_protected_push(tool_use, run_hook):
+    # Arrange
+    body = "text = 'after the merge, git push origin develop'\nprint(text)"
+    payload = tool_use("Bash", {"command": f"python3 - <<'EOF'\n{body}\nEOF"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)
+
+
+def test_blocks_a_script_that_runs_a_protected_push(tool_use, run_hook):
+    # Arrange
+    body = "import os\nos.system('git push origin develop')"
+    payload = tool_use("Bash", {"command": f"python3 - <<'EOF'\n{body}\nEOF"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "Direct push to protected branch")
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "curl -s https://x.test/notes.md | shasum -a 256",
+        "curl -s https://x.test/notes.md | grep 'a\\|shadow'",
+        "wget -qO- https://x.test/notes.md | shasum",
+    ],
+)
+def test_allows_a_download_piped_to_a_name_that_starts_with_sh(
+    tool_use, run_hook, command
+):
+    # Arrange
+    payload = tool_use("Bash", {"command": command})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)

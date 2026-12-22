@@ -422,3 +422,133 @@ def test_collection_is_not_bound_by_the_per_run_timeout(tool, repo, capsys):
 
     # Assert
     assert (code, "timed out after 1 s" in capsys.readouterr().out) == (1, True)
+
+
+NODE_TEST = "import test from 'node:test'\ntest('adds', () => {})\n"
+
+
+def _stub(root: Path, name: str, body: str) -> Path:
+    stub = root / "bin" / name
+    stub.parent.mkdir(exist_ok=True)
+    stub.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+    stub.chmod(0o755)
+    return stub
+
+
+def test_a_node_test_is_detected_beside_node_neighbours_only(tool, repo, capsys):
+    # Arrange
+    _write(
+        repo,
+        {
+            "ci/plan.test.mjs": NODE_TEST,
+            "ci/other.test.mjs": NODE_TEST,
+            "ci/jest.test.js": "it('x', () => {})\n",
+        },
+    )
+    log = repo / "calls.log"
+    stub = _stub(repo, "node", f'echo "$*" >> "{log}"\necho " --test-randomize"')
+
+    # Act
+    code = tool.main(
+        ["--cwd", str(repo), "--command", f"{stub} --test", *FAST, "ci/plan.test.mjs"]
+    )
+
+    # Assert
+    calls = log.read_text(encoding="utf-8")
+    entry = _record(repo)["ci/plan.test.mjs"]
+    assert (code, entry["runner"], "notRun" in entry) == (0, "node", False)
+    assert ("other.test.mjs" in calls, "jest.test.js" in calls) == (True, False)
+    capsys.readouterr()
+
+
+def test_an_undetected_runner_is_proved_through_its_command(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    stub = _stub(repo, "rspec", "exit 0")
+
+    # Act
+    code = tool.main(
+        [
+            "--cwd",
+            str(repo),
+            "--runner",
+            "other",
+            "--command",
+            str(stub),
+            *FAST,
+            "spec/a_spec.rb",
+        ]
+    )
+
+    # Assert
+    out = capsys.readouterr().out
+    assert (code, _record(repo)["spec/a_spec.rb"]["notRun"]) == (0, ["shuffled"])
+    assert "Report these modes as not run: shuffled" in out
+
+
+def test_an_unknown_runner_without_a_command_exits_two(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+
+    # Act
+    code = tool.main(["--cwd", str(repo), "--runner", "other", "spec/a_spec.rb"])
+
+    # Assert
+    assert (code, "needs --command" in capsys.readouterr().err) == (2, True)
+
+
+def test_modes_past_the_budget_are_recorded_as_not_run(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    marker = repo / "ran-once"
+    stub = _stub(repo, "rspec", f'[ -e "{marker}" ] && exec sleep 30\ntouch "{marker}"')
+
+    # Act
+    code = tool.main(
+        [
+            "--cwd",
+            str(repo),
+            "--runner",
+            "other",
+            "--command",
+            str(stub),
+            "--budget",
+            "3",
+            "spec/a_spec.rb",
+        ]
+    )
+
+    # Assert
+    out = capsys.readouterr().out
+    assert (code, "PASS alone" in out, "FAIL" in out) == (0, True, False)
+    assert _record(repo)["spec/a_spec.rb"]["notRun"] == [
+        "shuffled",
+        "twice on one database",
+        "beside its neighbours",
+        "under CPU contention",
+    ]
+
+
+def test_a_budget_that_ends_before_the_first_run_records_nothing(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"spec/a_spec.rb": "it { }\n"})
+    stub = _stub(repo, "rspec", "exit 0")
+
+    # Act
+    code = tool.main(
+        [
+            "--cwd",
+            str(repo),
+            "--runner",
+            "other",
+            "--command",
+            str(stub),
+            "--budget",
+            "0",
+            "spec/a_spec.rb",
+        ]
+    )
+
+    # Assert
+    assert (code, "before the tests ran once" in capsys.readouterr().out) == (1, True)
+    assert not (repo / ".git" / "test-isolation-proof.json").exists()

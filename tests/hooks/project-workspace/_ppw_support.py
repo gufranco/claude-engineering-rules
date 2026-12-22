@@ -75,7 +75,7 @@ def claim_docs_with_stale_prompt(run_hook, repo: Path) -> None:
     (repo / "docs").mkdir()
     prompt = repo / "docs" / "PROMPT.md"
     prompt.write_text(words())
-    stamp = time.time() - 600
+    stamp = time.time() - 5 * 3600
     os.utime(prompt, (stamp, stamp))
     (repo / "main.py").write_text(words())
 

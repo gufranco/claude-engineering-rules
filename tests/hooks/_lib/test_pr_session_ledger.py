@@ -12,9 +12,11 @@ from faker import Faker
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 
 from _lib.pr_session_ledger import (  # noqa: E402
-    create_repos,
+    Creation,
+    creations,
     ledger_dir,
     opened,
+    repeats,
     record,
 )
 
@@ -122,7 +124,7 @@ def test_a_corrupt_ledger_raises_instead_of_reading_as_empty(tmp_path):
         attempt()
 
 
-def test_create_repos_reads_the_repo_flag_or_the_origin_remote_after_a_cd(tmp_path):
+def test_creations_reads_the_repo_flag_or_the_origin_remote_after_a_cd(tmp_path):
     # Arrange
     repo = _repo(tmp_path, "git@github-work:acme/admin.git")
     command = (
@@ -131,30 +133,30 @@ def test_create_repos_reads_the_repo_flag_or_the_origin_remote_after_a_cd(tmp_pa
     )
 
     # Act
-    result = create_repos(command, str(tmp_path))
+    result = [found.slug for found in creations(command, str(tmp_path))]
 
     # Assert
     assert result == ["acme/admin", "acme/web"]
 
 
-def test_create_repos_takes_the_repo_equals_form(tmp_path):
+def test_creations_takes_the_repo_equals_form(tmp_path):
     # Arrange
     command = "gh pr create -t x -b y --repo=acme/x"
 
     # Act
-    result = create_repos(command, str(tmp_path))
+    result = [found.slug for found in creations(command, str(tmp_path))]
 
     # Assert
     assert result == ["acme/x"]
 
 
-def test_create_repos_skips_a_folder_with_no_remote(tmp_path):
+def test_creations_skips_a_folder_with_no_remote(tmp_path):
     # Arrange
     folder = tmp_path / "plain"
     folder.mkdir()
 
     # Act
-    result = create_repos("gh pr create -t x -b y", str(folder))
+    result = creations("gh pr create -t x -b y", str(folder))
 
     # Assert
     assert result == []
@@ -218,3 +220,47 @@ def test_the_ledger_folder_defaults_under_the_home_claude_folder(tmp_path, monke
 
     # Assert
     assert result == tmp_path / ".claude" / ".pr-session-ledger"
+
+
+@pytest.mark.parametrize(
+    ("flags", "scope"),
+    [
+        ("-B develop -t 'ENG-12: fix'", "base=develop key=ENG-12"),
+        ("--base=main -t '[ENG-12] fix'", "base=main key=ENG-12"),
+        ("-t 'fix: x' -H fix/eng-12-login", "key=ENG-12"),
+        ("-B \"$BASE\" -t 'fix: x'", ""),
+    ],
+)
+def test_a_creation_carries_its_base_and_ticket(tmp_path, flags, scope):
+    # Arrange
+    command = f"gh pr create --repo acme/app {flags} -b y"
+
+    # Act
+    result = creations(command, str(tmp_path))
+
+    # Assert
+    assert [found.scope() for found in result] == [scope]
+
+
+@pytest.mark.parametrize(
+    ("base", "key", "expected"),
+    [
+        ("main", "ENG-1", ("acme/app#7",)),
+        ("develop", "ENG-1", ()),
+        ("main", "ENG-2", ()),
+        ("", "", ("acme/app#7",)),
+    ],
+)
+def test_only_the_same_base_and_ticket_repeat_a_pull_request(
+    tmp_path, base, key, expected
+):
+    # Arrange
+    session = _session()
+    url = "https://github.com/acme/app/pull/7\n"
+    record(session, url, tmp_path, NOW, "base=main key=ENG-1")
+
+    # Act
+    result = repeats(session, Creation("acme/app", base, key), tmp_path)
+
+    # Assert
+    assert result == expected

@@ -325,3 +325,92 @@ def test_pytest_alone_keeps_every_file_when_none_collects_tests() -> None:
     assert [run.argv for run in modes["alone"].runs] == [
         ("tool", "-p", "no:randomly", "tests/conftest.py")
     ]
+
+
+def test_node_plan_covers_every_mode() -> None:
+    # Arrange
+    target = _target(Runner.NODE)
+
+    # Act
+    modes = {m.name: [run.argv for run in m.runs] for m in plan(target)}
+
+    # Assert
+    assert modes == {
+        "alone": [("tool", *FILES)],
+        "shuffled": [
+            ("tool", "--test-randomize", "--test-random-seed=11", *FILES),
+            ("tool", "--test-randomize", "--test-random-seed=22", *FILES),
+        ],
+        "in one process with its neighbours, shuffled": [
+            (
+                "tool",
+                "--test-randomize",
+                f"--test-random-seed={seed}",
+                "--test-isolation=none",
+                *NEIGHBOURS,
+                *FILES,
+            )
+            for seed in (11, 22)
+        ],
+        "twice on one database": [("tool", *FILES), ("tool", *FILES)],
+        "parallel with its neighbours": [
+            ("tool", "--test-concurrency=4", *FILES, *NEIGHBOURS)
+        ],
+        "under CPU contention": [("tool", *FILES), ("tool", *FILES)],
+    }
+
+
+def test_node_without_a_shuffle_flag_marks_both_shuffles_not_run() -> None:
+    # Arrange
+    target = _target(Runner.NODE, shuffle_available=False)
+
+    # Act
+    skipped = [(m.name, m.not_run) for m in plan(target) if m.not_run]
+
+    # Assert
+    reason = "this Node.js has no --test-randomize"
+    assert skipped == [
+        ("shuffled", reason),
+        ("in one process with its neighbours, shuffled", reason),
+    ]
+
+
+def test_an_unknown_runner_runs_every_mode_but_the_shuffle() -> None:
+    # Arrange
+    target = _target(Runner.OTHER)
+
+    # Act
+    modes = [(m.name, len(m.runs), m.not_run) for m in plan(target)]
+
+    # Assert
+    assert modes == [
+        ("alone", 1, None),
+        ("shuffled", 0, "the runner has no shuffle option this tool knows"),
+        ("twice on one database", 2, None),
+        ("beside its neighbours", 1, None),
+        ("under CPU contention", 2, None),
+    ]
+
+
+def test_the_record_names_the_modes_that_did_not_run() -> None:
+    # Arrange
+    digests = {"a.test.mjs": "d1"}
+
+    # Act
+    record = updated_record(
+        {},
+        digests,
+        runner="node",
+        proved_at="2026-01-01T00:00:00Z",
+        not_run=("shuffled",),
+    )
+
+    # Assert
+    assert record == {
+        "a.test.mjs": {
+            "sha256": "d1",
+            "runner": "node",
+            "provedAt": "2026-01-01T00:00:00Z",
+            "notRun": ["shuffled"],
+        }
+    }

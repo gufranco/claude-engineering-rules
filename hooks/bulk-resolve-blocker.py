@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.audit_log import record as _audit  # noqa: E402
 
 
-RESOLVE_MUTATION = re.compile(r"\bresolveReviewThread\b")
+RESOLVE_MUTATION = re.compile(r"\bresolveReviewThread\s*\(")
 FORGE_API = re.compile(r"\b(?:gh|glab)\s+api\b")
 GLAB_RESOLVE = re.compile(
     r"(?:gh|glab)\s+api[^\n]*?-X\s+PUT[^\n]*?resolved=true",

@@ -41,7 +41,8 @@ if sys.argv[1:3] == ["auth", "token"]:
     print(answers["token"])
     sys.exit(answers.get("token_exit", 0))
 assert os.environ["GH_TOKEN"] == answers["token"]
-key = "runs" if "/workflows/" in sys.argv[2] else "run"
+endpoint = sys.argv[2]
+key = "contents" if "/contents/" in endpoint else "runs" if "/workflows/" in endpoint else "run"
 if key not in answers:
     sys.exit(1)
 print(json.dumps(answers[key]) if not isinstance(answers[key], str) else answers[key])
@@ -300,6 +301,33 @@ def test_the_newest_release_run_asks_first(guard):
 
     # Act
     result = guard(f"{AS_OWNER}gh run rerun 7", answers)
+
+    # Assert
+    _assert_asks(result, "newest")
+
+
+def test_a_run_of_another_repository_is_judged_by_its_own_workflow(guard):
+    # Arrange
+    answers = {
+        "run": _run_answer(".github/workflows/ci.yml@main"),
+        "contents": CHECK_WORKFLOW,
+    }
+
+    # Act
+    result = guard(f"{AS_OWNER}gh run rerun 7 -R acme/other --failed", answers)
+
+    # Assert
+    assert_allowed(result)
+
+
+@pytest.mark.parametrize("contents", [{"contents": RELEASE_WORKFLOW}, {}])
+def test_another_repository_that_may_publish_still_asks(guard, contents):
+    # Arrange
+    run = _run_answer(".github/workflows/ci.yml")
+    answers = {"run": run, "runs": _newest(7), **contents}
+
+    # Act
+    result = guard(f"{AS_OWNER}gh run rerun 7 -R acme/other", answers)
 
     # Assert
     _assert_asks(result, "newest")

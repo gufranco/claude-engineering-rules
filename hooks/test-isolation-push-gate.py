@@ -16,7 +16,12 @@ from _lib.hook_profile import should_run  # noqa: E402
 from _lib.outgoing_commits import MAX_OUTGOING_COMMITS, PushInvocation, find_pushes  # noqa: E402
 from _lib.output import block  # noqa: E402
 from _lib.isolation_detectors import is_test_source  # noqa: E402
-from _lib.isolation_proof import RECORD_NAME, content_hash, missing_proofs  # noqa: E402
+from _lib.isolation_proof import (  # noqa: E402
+    RECORD_NAME,
+    content_hash,
+    missing_proofs,
+    needs_proof,
+)
 
 HOOK = "test-isolation-push-gate"
 ENV_DISABLE = "TEST_ISOLATION_PROOF_DISABLE"
@@ -73,7 +78,7 @@ def _digests(push: PushInvocation, names: tuple[str, ...]) -> dict[str, str]:
     return {
         name: content_hash(done.stdout)
         for name, done in shown.items()
-        if done is not None
+        if done is not None and needs_proof(name, done.stdout)
     }
 
 
@@ -110,7 +115,10 @@ def _message(found: list[str]) -> str:
         fix=(
             f"  Run the proof from the folder the runner starts in, then push again:\n"
             f"  python3 {PROOF_TOOL} --cwd <package dir> [--command '<runner command>'] <test files>\n"
-            "  Fix every mode it reports as FAIL; a failing mode is a test defect."
+            "  Fix every mode it reports as FAIL; a failing mode is a test defect.\n"
+            "  Any runner works: pass --runner other --command '<runner command>' when it is not detected.\n"
+            "  On a busy machine, --budget <seconds> bounds the run; modes it does not reach are recorded as not run.\n"
+            "  Then push again yourself. This block covers this push only: never hand it or a later push to the user."
         ),
         bypass_when="The owner accepted pushing these tests without the proof.",
         decision="FIX-AND-RETRY",

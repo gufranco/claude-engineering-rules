@@ -89,11 +89,11 @@
   },
   {
     "section": "Dangerous Command Blocker: Privilege Escalation",
-    "description": "blocks find on relative path with -delete",
+    "description": "allows a name-filtered find on a relative path",
     "hook": "dangerous-command-blocker.py",
     "fixture": "bash-find-delete-relative.json",
     "render": false,
-    "expect": 2
+    "expect": 0
   },
   {
     "section": "Dangerous Command Blocker: Privilege Escalation",

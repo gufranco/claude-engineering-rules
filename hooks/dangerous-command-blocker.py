@@ -39,6 +39,8 @@ from _lib.shell_segments import (  # noqa: E402
     command_head,
     mask_container_rm_flag,
     quoted_segments,
+    CODE_INTERPRETERS,
+    DATA_SINKS,
     strip_data_heredoc_bodies,
 )
 from _lib.tracked_files import removes_only_uncommitted_tests  # noqa: E402
@@ -55,6 +57,12 @@ SAFE_CLEANUP: list[tuple[str, str]] = [
     (".turbo", "remove .turbo"),
     ("out", "remove out"),
 ]
+
+NAME_FILTER = r"(?<!\s-not)(?<!\s!)\s-i?(?:name|path|regex)\s+[\"']?\*?[^\s\"'*]"
+OUTSIDE_ROOT = (
+    r"[\"']?(?:/(?!(?:private/)?tmp/|(?:private/)?var/folders/)"
+    r"|~|\$\{?HOME\b|\.\.(?=[/\s\"']))"
+)
 
 CATASTROPHIC: list[tuple[str, str]] = [
     (r"\brm\s+(-[a-zA-Z]*f[a-zA-Z]*\s+)?/\s*$", "recursive delete of the root path"),
@@ -90,8 +98,17 @@ CATASTROPHIC: list[tuple[str, str]] = [
         "dd to an additional device class",
     ),
     (
-        r"\bfind(\s+(\.{1,2}\S*|[/~]\S*))?\s+[^|;&]*-delete\b",
-        "find with -delete on a root, home, or relative path",
+        rf"\bfind\b(?![^|;&]*{NAME_FILTER})[^|;&]*-delete\b",
+        "find with -delete and no name filter",
+    ),
+    (
+        r"\bfind\b[^|;&]*(?:\s-o\s+|\.(?:git|env|ssh|aws|gnupg|kube|claude)\b"
+        r"[^|;&]*)-delete\b",
+        "find with -delete on unmatched files or a critical dotfile",
+    ),
+    (
+        rf"\bfind\s(?:[^|;&]*\s)?{OUTSIDE_ROOT}[^|;&]*-delete\b",
+        "find with -delete on a root, home, or parent path",
     ),
     (r"\bfind\s+[/~]\S*\s+.*-exec\s+rm\b", "find -exec delete on a system root"),
     (
@@ -99,8 +116,8 @@ CATASTROPHIC: list[tuple[str, str]] = [
         "xargs recursive delete pipeline",
     ),
     (r"\btar\s+.*--absolute-(names|paths)\b.*\bx", "tar extract with absolute paths"),
-    (r"\bwget\b.*\|\s*(ba)?sh", "pipe a remote script from wget into a shell"),
-    (r"\bcurl\b.*\|\s*(ba)?sh", "pipe a remote script from curl into a shell"),
+    (r"\bwget\b.*\|\s*(ba)?sh\b", "pipe a remote script from wget into a shell"),
+    (r"\bcurl\b.*\|\s*(ba)?sh\b", "pipe a remote script from curl into a shell"),
     (r"\bbash\s+-i\s+>&\s*/dev/tcp/", "bash reverse shell"),
     (r"\bnc\s+.*-e\s+/bin/(ba)?sh", "netcat reverse shell"),
     (r"\bncat\s+.*-e\s+/bin/(ba)?sh", "ncat reverse shell"),
@@ -116,7 +133,7 @@ CATASTROPHIC: list[tuple[str, str]] = [
 SAME_CALL = r"[^;&|\n]*\s"
 FLAG_END = r"(?=[\s'\";&|)]|$)"
 OUTSIDE_TEMP = r"(?:(?!(?:/private)?/tmp/)|(?=[^\s\"';&|]*\.\./))"
-RM_TARGET = r"\brm\b[^;&|\n]*?\s[\"']?"
+RM_TARGET = r"\brm(?=\s)[^;&|\n]*?\s[\"']?"
 TARGET_PATH = r"[^\s\"';&|]*"
 
 
@@ -452,12 +469,24 @@ def _solo_push_root(push_cwd: str | None, command_cwd: str) -> str:
     return repo_root if repo_root and _is_solo_repo(repo_root) else ""
 
 
+SCRIPT_RUNS_COMMANDS = re.compile(
+    r"\bsubprocess\b|\bsystem\b|\bpopen\b|\bchild_process\b|\bexec|\bspawn",
+    re.IGNORECASE,
+)
+
+
 def _skipped() -> bool:
     if os.environ.get("DANGEROUS_COMMAND_BLOCKER_DISABLE") == "1":
         return True
     if is_bypassed(HOOK_NAME):
         return True
     return not should_run(HOOK_NAME)
+
+
+def _without_script_text(command: str) -> str:
+    if SCRIPT_RUNS_COMMANDS.search(command):
+        return command
+    return strip_data_heredoc_bodies(command, DATA_SINKS | CODE_INTERPRETERS)
 
 
 def _recoverable(command: str, cwd: str) -> list[tuple[str, str]]:
@@ -485,8 +514,9 @@ def main() -> None:
         "CONFIRM REQUIRED: ",
         CONFIRM_SUFFIX,
     )
-    if re.search(r"\bgit\s+push\b", matched):
-        check_protected_push(command, matched, notices, _solo_push_root)
+    pushed = _without_script_text(matched)
+    if re.search(r"\bgit\s+push\b", pushed):
+        check_protected_push(command, pushed, notices, _solo_push_root)
     allow([*notices, *first_notice(command, matched, SUSPICIOUS, "WARNING: ")])
 
 

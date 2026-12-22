@@ -21,6 +21,7 @@ from _helpers.timeouts import SUBPROCESS_TIMEOUT_S  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HOOKS_DIR = REPO_ROOT / "hooks"
+SHELL_SNAPSHOT_VAR = "CLAUDE_SHELL_SNAPSHOT_DIR"
 SCRATCH_REPO_DIRNAME = "repo"
 SCRATCH_README_TEXT = "# Scratch\n"
 REAL_TREE_PARENT = "/var/tmp"
@@ -68,10 +69,13 @@ def _run_hook(
 
 
 @pytest.fixture(scope="session", autouse=True)
-def isolate_ambient_hook_state() -> Iterator[None]:
+def isolate_ambient_hook_state(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[None]:
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv(AUDIT_DISABLE_VAR, "1")
         patch.setenv(BYPASS_STATE_VAR, EMPTY_BYPASS_REGISTRY)
+        patch.setenv(SHELL_SNAPSHOT_VAR, str(tmp_path_factory.mktemp("snapshots")))
         yield
 
 

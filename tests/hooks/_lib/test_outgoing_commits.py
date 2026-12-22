@@ -160,3 +160,56 @@ def test_outgoing_messages_is_none_for_an_unknown_source(tmp_path, faker):
 
     # Assert
     assert messages is None
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ('cat notes.txt | tail -1; cd "/work/my repo" && git push', "/work/my repo"),
+        ("export TOKEN=x; cd /other && git push", "/other"),
+        ("cd /other && cd nested && git push", "/other/nested"),
+        ('(set -e && W="/work/my repo" && git -C "$W" push)', "/work/my repo"),
+        ("(cd /other && git push)", "/other"),
+        ("cd - && git push", "/work/repo"),
+        ("cd && git push", "/work/repo"),
+    ],
+)
+def test_find_pushes_follows_every_folder_change(command, expected):
+    # Arrange
+    cwd = "/work/repo"
+
+    # Act
+    pushes = find_pushes(command, cwd)
+
+    # Assert
+    assert pushes == (PushInvocation(expected, ("HEAD",)),)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        'git push -u origin "$(git branch --show-current)"',
+        'B=$(git rev-parse --abbrev-ref HEAD) && git push origin "$B"',
+        "git push origin $(git symbolic-ref --short HEAD)",
+    ],
+)
+def test_find_pushes_reads_the_current_branch_as_head(command):
+    # Arrange
+    cwd = "/work/repo"
+
+    # Act
+    pushes = find_pushes(command, cwd)
+
+    # Assert
+    assert pushes == (PushInvocation(cwd, ("HEAD",)),)
+
+
+def test_find_pushes_skips_a_segment_with_an_open_quote():
+    # Arrange
+    command = "echo 'open && git push"
+
+    # Act
+    pushes = find_pushes(command, "/work/repo")
+
+    # Assert
+    assert pushes == ()

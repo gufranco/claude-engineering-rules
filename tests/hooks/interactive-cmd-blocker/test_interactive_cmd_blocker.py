@@ -28,6 +28,15 @@ def hook():
     return load_hook()
 
 
+@pytest.fixture(autouse=True)
+def snapshots(tmp_path_factory, monkeypatch) -> Path:
+    folder = tmp_path_factory.mktemp("snapshots")
+    aliases = "".join(f"alias -- {name}='{name} -i'\n" for name in ("cp", "mv", "rm"))
+    (folder / "snapshot-zsh-1.sh").write_text(aliases)
+    monkeypatch.setenv("CLAUDE_SHELL_SNAPSHOT_DIR", str(folder))
+    return folder
+
+
 def write_makefile(directory: Path, text: str, name: str = "Makefile") -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     (directory / name).write_text(text)
@@ -522,3 +531,31 @@ def test_main_blocks_kcov_when_the_platform_is_macos(
 
     # Assert
     assert (code, "kcov on macOS" in capsys.readouterr().out) == (2, True)
+
+
+def test_a_shell_without_a_prompting_alias_needs_no_force_flag(
+    tool_use, run_hook, snapshots
+):
+    # Arrange
+    (snapshots / "snapshot-zsh-1.sh").write_text("alias -- ls='ls --color=auto'\n")
+    payload = tool_use("Bash", {"command": "cp a b && mv b c && rm c"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)
+
+
+def test_a_missing_snapshot_keeps_the_force_flag_required(
+    tool_use, run_hook, snapshots
+):
+    # Arrange
+    (snapshots / "snapshot-zsh-1.sh").unlink()
+    payload = tool_use("Bash", {"command": "rm file.txt"})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "without `-f`")

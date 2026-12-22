@@ -74,3 +74,18 @@ def test_a_query_fed_to_the_api_by_heredoc_is_still_counted(tool_use, run_hook):
 
     # Assert
     assert_blocked(result, "BLOCKED: bulk resolution of review threads.")
+
+
+def test_reading_the_mutation_result_is_not_a_second_resolve(tool_use, run_hook):
+    # Arrange
+    query = f'mutation {{ {MUTATION}(input: {{threadId: "1"}}) {{ thread {{ id }} }} }}'
+    command = (
+        f"{GH} api graphql -f query='{query}' --jq .data.{MUTATION}.thread.isResolved"
+    )
+    payload = tool_use("Bash", {"command": command})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)

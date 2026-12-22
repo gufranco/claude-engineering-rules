@@ -18,6 +18,7 @@ ENV_DISABLE = "RTK_REWRITE_DISABLE"
 MIN_MAJOR = 0
 MIN_MINOR = 23
 RTK_TIMEOUT_SECONDS = 5
+AUTO_MODE = "auto"
 VERSION_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
 
@@ -90,8 +91,9 @@ def _rtk_unavailable() -> bool:
     return _command_too_old()
 
 
-def _command_input() -> tuple[dict[str, object], str] | None:
-    payload = _read_payload()
+def _command_input(
+    payload: dict[str, object],
+) -> tuple[dict[str, object], str] | None:
     tool_input = payload.get("tool_input") or {}
     if not isinstance(tool_input, dict):
         return None
@@ -131,9 +133,10 @@ def main() -> int:
         return 0
     if is_bypassed(HOOK_NAME):
         return 0
-    if _rtk_unavailable():
+    payload = _read_payload()
+    if payload.get("permission_mode") == AUTO_MODE or _rtk_unavailable():
         return 0
-    command_input = _command_input()
+    command_input = _command_input(payload)
     if command_input is None:
         return 0
     tool_input, command = command_input

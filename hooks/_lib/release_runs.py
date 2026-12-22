@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from _lib.release_surface import (
+    RELEASE_STEP,
     SurfaceAction,
     SurfaceError,
     origin_repository,
@@ -16,6 +17,7 @@ from _lib.release_surface import (
 )
 
 GH_TIMEOUT_SECONDS: Final = 15
+RAW_CONTENT: Final = "Accept: application/vnd.github.raw+json"
 ACCOUNT: Final = re.compile(r"gh\s+auth\s+token\s+(?:--user|-u)[=\s]+([\w-]+)")
 
 
@@ -70,6 +72,17 @@ def _newest_run(runs: dict[str, object]) -> int:
     return number
 
 
+def _run_publishes(action: SurfaceAction, repo: str, token: str, workflow: str) -> bool:
+    if origin_repository(action.cwd).lower() == repo.lower():
+        return publishes(repository_root(action.cwd), workflow)
+    endpoint = f"repos/{repo}/contents/{workflow.split('@', 1)[0]}"
+    try:
+        text = _gh(token, "api", endpoint, "-H", RAW_CONTENT)
+    except SurfaceError:
+        return True
+    return RELEASE_STEP.search(text) is not None
+
+
 def run_order(action: SurfaceAction, command: str) -> RunOrder:
     repo = action.repo or origin_repository(action.cwd)
     if not (repo and action.detail.isdigit()):
@@ -78,7 +91,7 @@ def run_order(action: SurfaceAction, command: str) -> RunOrder:
     base = f"repos/{repo}/actions"
     requested = int(action.detail)
     run = _object(_gh(token, "api", f"{base}/runs/{requested}"))
-    if not publishes(repository_root(action.cwd), str(run.get("path") or "")):
+    if not _run_publishes(action, repo, token, str(run.get("path") or "")):
         return RunOrder(False, requested, requested)
     query = f"branch={run.get('head_branch')}&per_page=1"
     runs = _gh(token, "api", f"{base}/workflows/{run.get('workflow_id')}/runs?{query}")

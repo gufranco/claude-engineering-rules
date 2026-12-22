@@ -79,3 +79,18 @@ def test_an_unreadable_ledger_asks_instead_of_passing(tmp_path, tool_use, run_ho
         "could not read the pull-request ledger"
         in (decision["permissionDecisionReason"])
     )
+
+
+def test_a_pull_request_for_another_base_passes_silently(tmp_path, tool_use, run_hook):
+    # Arrange
+    session = fake.uuid4()
+    url = "https://github.com/acme/admin/pull/101\n"
+    record(session, url, tmp_path, NOW, "base=develop key=ENG-1")
+    command = "gh pr create --repo acme/admin -B main -t 'ENG-1: x' -b body"
+    payload = tool_use("Bash", {"command": command}, session_id=session)
+
+    # Act
+    result = run_hook(HOOK, payload, env={"CLAUDE_PR_LEDGER_DIR": str(tmp_path)})
+
+    # Assert
+    assert (result.code, result.stdout, result.stderr) == (0, "", "")

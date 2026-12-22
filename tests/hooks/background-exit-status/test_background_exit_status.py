@@ -119,3 +119,43 @@ def test_the_minimal_profile_does_not_run_it(tool_use, run_hook):
 
     # Assert
     assert_allowed(result)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "until grep -q '^exit ' run.log; do sleep 5; done; tail -1 run.log",
+        "until ! pgrep -f 'make previews' >/dev/null; do sleep 15; done; echo done",
+        "while kill -0 4242 2>/dev/null; do sleep 5; done; tail -12 run.log",
+        'until s=$(gh run view 7) && [ "$s" = completed ]; do sleep 9; done; echo "$s"',
+        "for i in 1 2 3; do grep -q done run.log && break; sleep 3; done; cat run.log",
+    ],
+)
+def test_a_wait_loop_followed_by_a_report_is_allowed(tool_use, run_hook, command):
+    # Arrange
+    payload = _background(tool_use, command)
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_allowed(result)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "for t in lint test; do make $t; done; echo done",
+        "until test -s ready; do sleep 5; done; make test > log 2>&1; tail -3 log",
+        "while read -r t; do make $t; done < targets; echo done",
+    ],
+)
+def test_a_measured_step_beside_a_loop_is_still_blocked(tool_use, run_hook, command):
+    # Arrange
+    payload = _background(tool_use, command)
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "A background command ends in")

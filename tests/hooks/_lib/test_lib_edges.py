@@ -51,10 +51,10 @@ def test_an_unbalanced_push_segment_is_not_a_push():
     segment = 'git push origin "main'
 
     # Act
-    result = outgoing_commits._segment_push(segment, "", "/repo")
+    result = outgoing_commits.find_pushes(segment, "/repo")
 
     # Assert
-    assert result is None
+    assert result == ()
 
 
 def test_outgoing_messages_are_unknown_without_git(monkeypatch, tmp_path):

@@ -6,7 +6,8 @@ from pathlib import Path
 WORKSPACE_CANDIDATES = ("docs", ".work", ".work-local")
 PROMPT_NAME = "PROMPT.md"
 EXCLUDE_MARKER = "# local workspace, never committed"
-GIT_TIMEOUT_S = 3.0
+GIT_TIMEOUT_S = 10.0
+PROMPT_REFRESH_S = 4 * 3600
 MAX_STATUS_ENTRIES = 5000
 RENAME_CODES = frozenset("RC")
 
@@ -178,6 +179,13 @@ def prompt_is_stale(top: Path, rel: str) -> bool:
         return False
     prompt = prompt_path(top, rel)
     return not prompt.is_file() or max(stamps) > prompt.stat().st_mtime
+
+
+def prompt_is_due(top: Path, rel: str, now: float) -> bool:
+    if not prompt_is_stale(top, rel):
+        return False
+    prompt = prompt_path(top, rel)
+    return not prompt.is_file() or now - prompt.stat().st_mtime > PROMPT_REFRESH_S
 
 
 def is_prompt_file(path: str) -> bool:

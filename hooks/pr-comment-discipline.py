@@ -18,7 +18,7 @@ from _lib.bypass import is_bypassed  # noqa: E402
 
 
 from _lib.hook_profile import should_run  # noqa: E402
-from _lib.pr_session_ledger import create_repos, ledger_dir, opened  # noqa: E402
+from _lib.pr_session_ledger import creations, ledger_dir, repeats  # noqa: E402
 
 
 HOOK_ID = "pr-comment-discipline"
@@ -353,14 +353,14 @@ UNREADABLE_LEDGER = (
 
 def second_pr_reason(command: str, cwd: str, session: str) -> str:
     try:
-        repeats = [
+        repeated = [
             entry
-            for slug in create_repos(command, cwd or os.getcwd())
-            for entry in opened(session, slug, ledger_dir())
+            for creation in creations(command, cwd or os.getcwd())
+            for entry in repeats(session, creation, ledger_dir())
         ]
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         return UNREADABLE_LEDGER.format(error=exc)
-    return SECOND_PR.format(prs=", ".join(repeats)) if repeats else ""
+    return SECOND_PR.format(prs=", ".join(repeated)) if repeated else ""
 
 
 def _ask(reason: str, command: str) -> int:

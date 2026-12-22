@@ -218,7 +218,10 @@ def record_created(data: dict, directory: Path, now: float) -> None:
         return
     response = data.get("tool_response")
     stdout = response.get("stdout", "") if isinstance(response, dict) else ""
-    pr_session_ledger.record(str(data.get("session_id") or ""), stdout, directory, now)
+    created = pr_session_ledger.creations(command, data.get("cwd") or os.getcwd())
+    scope = created[0].scope() if len(created) == 1 else ""
+    session = str(data.get("session_id") or "")
+    pr_session_ledger.record(session, stdout, directory, now, scope)
 
 
 def _run(args: list[str], cwd: str | None = None) -> str:

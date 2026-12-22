@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -31,6 +32,7 @@ from _lib.isolation_proof import (  # noqa: E402
     parse_node_ids,
     plan,
     updated_record,
+    uses_node_runner,
     without_random_order,
 )
 
@@ -40,6 +42,7 @@ DEFAULT_COMMANDS = {
     Runner.JEST: ("pnpm", "exec", "jest"),
     Runner.VITEST: ("pnpm", "exec", "vitest", "run"),
     Runner.PYTEST: ("uv", "run", "pytest"),
+    Runner.NODE: ("node", "--test"),
 }
 XDIST_FLAG = re.compile(r"^\s+-n\b", re.MULTILINE)
 QUIET_FLAGS = frozenset({"-q", "-qq", "--quiet"})
@@ -47,6 +50,8 @@ ADDOPTS = "PYTEST_ADDOPTS"
 COLLECT_TIMEOUT_S = 300
 GIT_TIMEOUT_S = 30
 TAIL_LINES = 25
+NODE_SHUFFLE_FLAG = "--test-randomize"
+BUDGET_SPENT = "the time budget ended first; raise --budget to run it"
 BUSY = "import time\nend = time.monotonic() + {limit}\nwhile time.monotonic() < end:\n    pass\n"
 
 
@@ -60,9 +65,20 @@ class Outcome:
     passed: bool
     reason: str = ""
     tail: str = ""
+    ran: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class Execution:
+    passed: bool
+    reason: str
+    tail: str = ""
+    timed_out: bool = False
 
 
 def default_command(runner: Runner) -> tuple[str, ...]:
+    if runner not in DEFAULT_COMMANDS:
+        raise ProofError(f"--runner {runner.value} needs --command")
     return DEFAULT_COMMANDS[runner]
 
 
@@ -92,6 +108,12 @@ def _arguments(argv: Sequence[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--timeout", type=int, default=900, help="Seconds allowed per run (default 900)"
+    )
+    parser.add_argument(
+        "--budget",
+        type=int,
+        default=900,
+        help="Seconds allowed for all modes; modes not reached are recorded as not run (default 900)",
     )
     parser.add_argument(
         "--neighbours",
@@ -126,16 +148,24 @@ def _files(cwd: Path, names: Sequence[str]) -> tuple[str, ...]:
     return paths
 
 
+def _is_node_test(path: str) -> bool:
+    return not path.endswith(".py") and uses_node_runner(
+        Path(path).read_text(encoding="utf-8", errors="replace")
+    )
+
+
 def _runner(args: argparse.Namespace, cwd: Path, files: Sequence[str]) -> Runner:
     if args.runner:
         return Runner(args.runner)
+    if all(_is_node_test(path) for path in files):
+        return Runner.NODE
     manifest = cwd / "package.json"
     found = detect_runner(
         files, manifest.read_text(encoding="utf-8") if manifest.is_file() else None
     )
     if found is None:
         raise ProofError(
-            f"cannot tell which runner runs {', '.join(files)}: pass --runner"
+            f"cannot tell which runner runs {', '.join(files)}: pass --runner, or --runner other with --command"
         )
     return found
 
@@ -191,6 +221,10 @@ def _pytest_facts(
     return parse_node_ids(collected.stdout), bool(XDIST_FLAG.search(helped.stdout))
 
 
+def _node_shuffles(command: tuple[str, ...], cwd: Path, timeout: int) -> bool:
+    return NODE_SHUFFLE_FLAG in _capture((*command, "--help"), cwd, timeout).stdout
+
+
 def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
     files = _files(cwd, args.files)
     runner = _runner(args, cwd, files)
@@ -198,6 +232,8 @@ def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
         tuple(shlex.split(args.command)) if args.command else default_command(runner)
     )
     neighbours = _neighbours(files, args.neighbours)
+    if runner is Runner.NODE:
+        neighbours = tuple(path for path in neighbours if _is_node_test(path))
     if runner is Runner.PYTEST:
         files, neighbours = (
             tuple(os.path.relpath(p, cwd) for p in files),
@@ -219,6 +255,7 @@ def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
         args.repeat,
         parallel,
         sequencer,
+        runner is not Runner.NODE or _node_shuffles(command, cwd, args.timeout),
     )
 
 
@@ -240,7 +277,7 @@ def _contention(active: bool, limit: int) -> Iterator[None]:
             worker.wait(timeout=GIT_TIMEOUT_S)
 
 
-def _execute(run: Run, cwd: Path, timeout: int) -> tuple[bool, str, str]:
+def _execute(run: Run, cwd: Path, timeout: float) -> Execution:
     try:
         done = subprocess.run(
             list(run.argv),
@@ -252,36 +289,48 @@ def _execute(run: Run, cwd: Path, timeout: int) -> tuple[bool, str, str]:
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return False, f"timed out after {timeout} s: {shlex.join(run.argv)}", ""
+        return Execution(
+            False,
+            f"timed out after {timeout:.0f} s: {shlex.join(run.argv)}",
+            timed_out=True,
+        )
     except OSError as error:
-        return False, f"could not start {run.argv[0]}: {error}", ""
+        return Execution(False, f"could not start {run.argv[0]}: {error}")
     tail = "\n".join((done.stdout + done.stderr).splitlines()[-TAIL_LINES:])
-    return done.returncode == 0, f"exit {done.returncode}: {shlex.join(run.argv)}", tail
+    return Execution(
+        done.returncode == 0, f"exit {done.returncode}: {shlex.join(run.argv)}", tail
+    )
 
 
-def _prove(mode: Mode, cwd: Path, timeout: int) -> Outcome:
+def _prove(mode: Mode, cwd: Path, timeout: int, deadline: float) -> Outcome:
+    if mode.not_run is not None:
+        return Outcome(mode.name, False, mode.not_run, ran=False)
     if mode.unsupported is not None:
         return Outcome(mode.name, False, mode.unsupported)
     with _contention(mode.contention, timeout * max(1, len(mode.runs))):
         for run in mode.runs:
-            passed, reason, tail = _execute(run, cwd, timeout)
-            if not passed:
-                return Outcome(mode.name, False, reason, tail)
+            left = deadline - time.monotonic()
+            done = _execute(run, cwd, min(timeout, left)) if left > 0 else None
+            if done is None or (done.timed_out and left < timeout):
+                return Outcome(mode.name, False, BUDGET_SPENT, ran=False)
+            if not done.passed:
+                return Outcome(mode.name, False, done.reason, done.tail)
     return Outcome(mode.name, True)
 
 
 def _report(outcomes: Sequence[Outcome]) -> None:
     for outcome in outcomes:
+        label = "FAIL" if outcome.ran else "NOT RUN"
         print(
             f"PASS {outcome.mode}"
             if outcome.passed
-            else f"FAIL {outcome.mode}: {outcome.reason}"
+            else f"{label} {outcome.mode}: {outcome.reason}"
         )
         if outcome.tail:
             print("    " + outcome.tail.replace("\n", "\n    "))
 
 
-def _record(cwd: Path, target: Target) -> Path:
+def _record(cwd: Path, target: Target, not_run: Sequence[str]) -> Path:
     top = _git(cwd, "rev-parse", "--show-toplevel")
     path = cwd / _git(cwd, "rev-parse", "--git-path", RECORD_NAME)
     existing = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -295,7 +344,11 @@ def _record(cwd: Path, target: Target) -> Path:
     path.write_text(
         json.dumps(
             updated_record(
-                existing, digests, runner=target.runner.value, proved_at=proved_at
+                existing,
+                digests,
+                runner=target.runner.value,
+                proved_at=proved_at,
+                not_run=not_run,
             ),
             indent=2,
         )
@@ -312,12 +365,19 @@ def _run(args: argparse.Namespace) -> int:
         sequencer = Path(scratch) / "sequencer.cjs"
         sequencer.write_text(SEQUENCER_SOURCE, encoding="utf-8")
         target = _target(args, cwd, str(sequencer))
-        outcomes = [_prove(mode, cwd, args.timeout) for mode in plan(target)]
+        deadline = time.monotonic() + args.budget
+        outcomes = [_prove(mode, cwd, args.timeout, deadline) for mode in plan(target)]
     _report(outcomes)
-    if not all(outcome.passed for outcome in outcomes):
+    if any(outcome.ran and not outcome.passed for outcome in outcomes):
         print("Not recorded: fix the failing modes, then run the proof again.")
         return 1
-    print(f"Recorded the proof in {_record(cwd, target)}")
+    if not outcomes[0].passed:
+        print("Not recorded: the budget ended before the tests ran once.")
+        return 1
+    not_run = tuple(outcome.mode for outcome in outcomes if not outcome.ran)
+    print(f"Recorded the proof in {_record(cwd, target, not_run)}")
+    if not_run:
+        print(f"Report these modes as not run: {', '.join(not_run)}")
     return 0
 
 

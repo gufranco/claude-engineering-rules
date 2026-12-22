@@ -6,6 +6,7 @@ import os
 import re
 import shlex
 import sys
+import time
 from typing import cast
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ HOOK_NAME = "project-workspace"
 ADD_COMMANDS = frozenset({"add", "stage"})
 GIT_OPTIONS_WITH_VALUE = frozenset(OPTIONS_WITH_SEPARATE_VALUE)
 SEGMENT_BREAK = re.compile(r"^[;&|()]+$")
+REDIRECT = re.compile(r"^[&|]?[<>][<>&|]*$")
 COMMAND_PREFIXES = frozenset({"command", "builtin", "exec", "nohup"})
 ENV_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 GLOB_CHARS = re.compile(r"[*?\[]")
@@ -74,6 +76,20 @@ def _log(message: str) -> None:
     sys.stderr.write(f"{HOOK_NAME}: {message}\n")
 
 
+def _without_redirects(tokens: list[str]) -> list[str]:
+    kept: list[str] = []
+    target_follows = False
+    for token in tokens:
+        if target_follows:
+            target_follows = False
+        elif REDIRECT.match(token):
+            target_follows = True
+            kept = kept[:-1] if kept and kept[-1].isdigit() else kept
+        else:
+            kept = [*kept, token]
+    return kept
+
+
 def _segments(command: str) -> list[list[str]]:
     segments: list[list[str]] = []
     for line in command.splitlines():
@@ -87,7 +103,8 @@ def _segments(command: str) -> list[list[str]]:
             else:
                 current.append(token)
         segments.append(current)
-    return [segment for segment in segments if segment]
+    cleaned = [_without_redirects(segment) for segment in segments]
+    return [segment for segment in cleaned if segment]
 
 
 def _split_git_prefix(tokens: list[str], cwd: Path) -> tuple[Path, list[str]] | None:
@@ -321,7 +338,7 @@ def handle_start(cwd: Path) -> int:
 
 def _stop_reason(root: str) -> str:
     return (
-        f"{root}/PROMPT.md is older than the newest change in this repository. "
+        f"{root}/PROMPT.md is over four hours old and older than the newest change here. "
         f"Rewrite it before ending the turn, per ~/.claude/standards/project-workspace.md: "
         f"what the project is with a pointer to the README, what to read first, the hard "
         f"constraints, a dated state, the numbered next steps, and what was decided against. "
@@ -337,11 +354,11 @@ def handle_stop(data: dict[str, object], cwd: Path) -> int:
         if top is None:
             return 0
         root = pw.resolve_root(top)
-        stale = pw.prompt_is_stale(top, root)
+        due = pw.prompt_is_due(top, root, time.time())
     except (pw.WorkspaceError, OSError) as exc:
         _log(f"prompt freshness not checked: {exc}")
         return 0
-    if stale:
+    if due:
         sys.stdout.write(
             json.dumps({"decision": "block", "reason": _stop_reason(root)})
         )
