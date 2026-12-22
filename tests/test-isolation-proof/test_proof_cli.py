@@ -571,3 +571,31 @@ def test_two_changed_conftests_are_proved_through_the_tests_below_them(
 
     # Assert
     assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()
+
+
+def test_a_sibling_conftest_and_a_coverage_gate_do_not_fail_the_proof(
+    tool, repo, capsys
+):
+    # Arrange
+    passing = "def test_ok():\n    pass\n"
+    _write(
+        repo,
+        {
+            "pyproject.toml": (
+                "[tool.pytest.ini_options]\n"
+                'addopts = "--cov=app --cov-fail-under=100"\n'
+            ),
+            "app/__init__.py": "VALUE = 1\n",
+            "tests/a/conftest.py": "",
+            "tests/a/test_a.py": passing,
+            "tests/b/conftest.py": "",
+            "tests/b/test_b.py": passing,
+        },
+    )
+    files = ("tests/a/test_a.py", "tests/b/test_b.py")
+
+    # Act
+    code = tool.main(["--cwd", str(repo), "--command", PYTEST, *FAST, *files])
+
+    # Assert
+    assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()

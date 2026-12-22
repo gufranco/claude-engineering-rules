@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hooks"))
 
 from _lib.isolation_detectors import is_test_source  # noqa: E402
 from _lib.isolation_proof import (  # noqa: E402
+    CONFTEST,
     NO_RANDOMLY,
     RECORD_NAME,
     SEQUENCER_SOURCE,
@@ -51,6 +52,7 @@ ADDOPTS = "PYTEST_ADDOPTS"
 COLLECT_TIMEOUT_S = 300
 GIT_TIMEOUT_S = 30
 TAIL_LINES = 25
+NO_COVERAGE_FLAG = "--no-cov"
 NODE_SHUFFLE_FLAG = "--test-randomize"
 BUDGET_SPENT = "the time budget ended first; raise --budget to run it"
 BUSY = "import time\nend = time.monotonic() + {limit}\nwhile time.monotonic() < end:\n    pass\n"
@@ -208,7 +210,7 @@ def _capture(
 
 def _pytest_facts(
     command: tuple[str, ...], cwd: Path, files: Sequence[str], timeout: int
-) -> tuple[tuple[str, ...], bool]:
+) -> tuple[tuple[str, ...], bool, tuple[str, ...]]:
     verbose = tuple(arg for arg in command if arg not in QUIET_FLAGS)
     timeout = max(timeout, COLLECT_TIMEOUT_S)
     collected = _capture(
@@ -219,7 +221,12 @@ def _pytest_facts(
             f"could not collect the tests:\n{collected.stdout}{collected.stderr}"
         )
     helped = _capture((*command, "--help"), cwd, timeout)
-    return parse_node_ids(collected.stdout), bool(XDIST_FLAG.search(helped.stdout))
+    uncovered = (NO_COVERAGE_FLAG,) if NO_COVERAGE_FLAG in helped.stdout else ()
+    return (
+        parse_node_ids(collected.stdout),
+        bool(XDIST_FLAG.search(helped.stdout)),
+        uncovered,
+    )
 
 
 def _node_shuffles(command: tuple[str, ...], cwd: Path, timeout: int) -> bool:
@@ -239,17 +246,19 @@ def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
     if runner is Runner.PYTEST:
         files, neighbours = (
             tuple(os.path.relpath(p, cwd) for p in files if p not in support),
-            tuple(os.path.relpath(p, cwd) for p in neighbours),
+            tuple(
+                os.path.relpath(p, cwd) for p in neighbours if Path(p).name != CONFTEST
+            ),
         )
-    node_ids, parallel = (
+    node_ids, parallel, extra = (
         _pytest_facts(command, cwd, files, args.timeout)
         if runner is Runner.PYTEST
-        else ((), True)
+        else ((), True, ())
     )
     seeds = tuple(int(seed) for seed in args.seeds.split(",") if seed.strip())
     return Target(
         runner,
-        command,
+        (*command, *extra),
         files,
         neighbours,
         node_ids,
