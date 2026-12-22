@@ -518,7 +518,7 @@ Every changed test file passes the proof before it is pushed:
 python3 ~/.claude/tools/test-isolation-proof.py --cwd <package dir> --command '<runner command>' <test files>
 ```
 
-It runs the files alone, shuffled under the reverse order and three seeds, twice against the same database, after and before the sibling test files in one worker, in parallel with them, and five times under CPU contention. Jest, Vitest, and pytest are supported; a mode a runner cannot run is a failure. A passing proof is recorded in the git directory against the exact file content, and the push gate refuses a push whose changed test files have no record for their current content. `/test isolation` walks through it.
+It runs the files alone, shuffled under the reverse order and three seeds, twice against the same database, after and before the sibling test files in one worker, in parallel with them, and five times under CPU contention. Jest, Vitest, and pytest are supported; a mode a runner cannot run is a failure. A pytest support file such as `conftest.py` or a helper module collects no tests of its own, so it is proved beside a test file that loads it: the alone mode skips it and every other mode runs it with that file. A passing proof is recorded in the git directory against the exact file content, and the push gate refuses a push whose changed test files have no record for their current content. `/test isolation` walks through it.
 
 A failure that appears only under contention reproduces by slowing one side, such as 100 ms on each new connection or a random 0 to 200 ms delay before a call. Reproduce it that way, watch it fail, then fix the code or the test and watch the same reproduction pass.
 

@@ -171,12 +171,21 @@ def _pytest_parallel(target: Target, base: tuple[str, ...]) -> Mode:
     )
 
 
+def _holding_tests(target: Target) -> tuple[str, ...]:
+    holders = tuple(
+        path
+        for path in target.files
+        if any(node.startswith(f"{path}::") for node in target.node_ids)
+    )
+    return holders or target.files
+
+
 def _pytest_plan(target: Target) -> tuple[Mode, ...]:
     base = (*target.command, *NO_RANDOMLY)
     items = target.node_ids or target.files
     together = Run((*base, *target.files))
     return (
-        Mode("alone", tuple(Run((*base, path)) for path in target.files)),
+        Mode("alone", tuple(Run((*base, path)) for path in _holding_tests(target))),
         Mode(
             "shuffled",
             (

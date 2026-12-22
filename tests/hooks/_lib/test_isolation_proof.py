@@ -291,3 +291,37 @@ def test_random_order_options_leave_pytest_addopts(addopts: str, expected: str) 
 
     # Assert
     assert kept == expected
+
+
+def test_pytest_alone_skips_a_support_file_that_collects_no_tests() -> None:
+    # Arrange
+    target = _target(
+        Runner.PYTEST,
+        files=("tests/conftest.py", "tests/test_a.py"),
+        node_ids=("tests/test_a.py::test_one",),
+    )
+
+    # Act
+    modes = {m.name: m for m in plan(target)}
+
+    # Assert
+    assert [run.argv for run in modes["alone"].runs] == [
+        ("tool", "-p", "no:randomly", "tests/test_a.py")
+    ]
+    assert modes["twice on one database"].runs[0].argv[-2:] == (
+        "tests/conftest.py",
+        "tests/test_a.py",
+    )
+
+
+def test_pytest_alone_keeps_every_file_when_none_collects_tests() -> None:
+    # Arrange
+    target = _target(Runner.PYTEST, files=("tests/conftest.py",), node_ids=())
+
+    # Act
+    modes = {m.name: m for m in plan(target)}
+
+    # Assert
+    assert [run.argv for run in modes["alone"].runs] == [
+        ("tool", "-p", "no:randomly", "tests/conftest.py")
+    ]
