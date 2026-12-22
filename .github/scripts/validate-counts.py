@@ -163,6 +163,40 @@ COUNT_CHECKS = [
         "checklist_categories",
         "categories in context",
     ),
+    (r"hooks, and (\d+) agents\b", "agents", "agents count in the summary"),
+    (
+        r"常時ロードされるルール(\d+)件",
+        "always_on_rules",
+        "always-on rules count in Japanese",
+    ),
+    (r"オンデマンドの標準(\d+)件", "standards", "standards count in Japanese"),
+    (r"スキル(\d+)件", "skills", "skills count in Japanese"),
+    (r"フック(\d+)件", "hooks", "hooks count in Japanese"),
+    (r"エージェント(\d+)件", "agents", "agents count in Japanese"),
+    (r"(\d+)件の専門サブエージェント", "agents", "agents count in Japanese prose"),
+    (r"(\d+)件の標準", "standards", "standards count in Japanese prose"),
+    (r"(\d+)件のスキル", "skills", "skills count in Japanese prose"),
+    (r"(\d+)件のフック", "hooks", "hooks count in Japanese prose"),
+    (r"(\d+)件のMCPサーバー", "mcp_servers", "MCP servers count in Japanese"),
+    (r"(\d+) 份(?:标准|標準)", "standards", "standards count in Chinese prose"),
+    (
+        r"(\d+) [个個] MCP (?:服务器|伺服器)",
+        "mcp_servers",
+        "MCP servers count in Chinese",
+    ),
+    (
+        r"(\d+) (?:条常驻规则|條常駐規則)",
+        "always_on_rules",
+        "always-on rules count in Chinese",
+    ),
+    (
+        r"(\d+) 份按需(?:加载的标准|載入的標準)",
+        "standards",
+        "standards count in Chinese",
+    ),
+    (r"(\d+) [个個]技能", "skills", "skills count in Chinese"),
+    (r"(\d+) [个個](?:钩子|鈎子)", "hooks", "hooks count in Chinese"),
+    (r"(\d+) [个個](?:专门的子|專門的子)?代理", "agents", "agents count in Chinese"),
 ]
 
 

@@ -245,3 +245,86 @@ def test_derived_counts_include_agents_and_language_rules(
     # Assert
     assert counts["agents"] == len(agents)
     assert counts["lang_rules"] == len(lang_rules)
+
+
+TRANSLATED_COUNTS = {
+    "always_on_rules": 52,
+    "standards": 154,
+    "skills": 43,
+    "hooks": 116,
+    "agents": 23,
+    "mcp_servers": 42,
+}
+
+
+@pytest.mark.parametrize(
+    ("line", "label", "found", "expected"),
+    [
+        ("hooks, and 18 agents, plus", "agents count in the summary", 18, 23),
+        ("常時ロードされるルール50件、", "always-on rules count in Japanese", 50, 52),
+        ("オンデマンドの標準150件、", "standards count in Japanese", 150, 154),
+        ("スキル40件、", "skills count in Japanese", 40, 43),
+        ("フック110件、", "hooks count in Japanese", 110, 116),
+        ("エージェント18件に加え", "agents count in Japanese", 18, 23),
+        (
+            "に18件の専門サブエージェントがあります。",
+            "agents count in Japanese prose",
+            18,
+            23,
+        ),
+        ("50 条常驻规则、", "always-on rules count in Chinese", 50, 52),
+        ("50 條常駐規則、", "always-on rules count in Chinese", 50, 52),
+        ("150 份按需加载的标准、", "standards count in Chinese", 150, 154),
+        ("150 份按需載入的標準、", "standards count in Chinese", 150, 154),
+        ("40 个技能、", "skills count in Chinese", 40, 43),
+        ("40 個技能、", "skills count in Chinese", 40, 43),
+        ("110 个钩子和", "hooks count in Chinese", 110, 116),
+        ("110 個鈎子和", "hooks count in Chinese", 110, 116),
+        ("和 18 个代理，", "agents count in Chinese", 18, 23),
+        ("中有 18 個專門的子代理。", "agents count in Chinese", 18, 23),
+        ("に150件の標準があります", "standards count in Japanese prose", 150, 154),
+        ("に40件のスキルがあります", "skills count in Japanese prose", 40, 43),
+        ("に110件のフックがあり", "hooks count in Japanese prose", 110, 116),
+        ("に40件のMCPサーバーが接続", "MCP servers count in Japanese", 40, 42),
+        ("中有 150 份标准。", "standards count in Chinese prose", 150, 154),
+        ("150 份標準合計", "standards count in Chinese prose", 150, 154),
+        ("接入了 40 个 MCP 服务器：", "MCP servers count in Chinese", 40, 42),
+        ("接駁了 40 個 MCP 伺服器：", "MCP servers count in Chinese", 40, 42),
+    ],
+)
+def test_a_stale_translated_count_is_reported(
+    counts_module: ModuleType,
+    tmp_path: Path,
+    line: str,
+    label: str,
+    found: int,
+    expected: int,
+) -> None:
+    # Arrange
+    doc = tmp_path / "doc.md"
+    doc.write_text(line + "\n", encoding="utf-8")
+
+    # Act
+    mismatches, _ = counts_module.scan_file(str(doc), TRANSLATED_COUNTS)
+
+    # Assert
+    assert mismatches == [
+        f"  {_rel(counts_module, tmp_path)}:1: {label}: found {found}, expected {expected}"
+    ]
+
+
+def test_a_current_translated_count_is_accepted(
+    counts_module: ModuleType, tmp_path: Path
+) -> None:
+    # Arrange
+    doc = tmp_path / "doc.md"
+    doc.write_text(
+        "52 条常驻规则、154 份按需加载的标准、43 个技能、116 个钩子和 23 个代理\n",
+        encoding="utf-8",
+    )
+
+    # Act
+    mismatches, _ = counts_module.scan_file(str(doc), TRANSLATED_COUNTS)
+
+    # Assert
+    assert mismatches == []

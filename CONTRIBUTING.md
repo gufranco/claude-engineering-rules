@@ -180,8 +180,9 @@ configuration rather than source, and do carry explanatory comments.
   time verifying lines nobody asked for.
 - A problem that CI surfaces is in scope for your pull request even if you did
   not introduce it. See [`rules/found-fix.md`](rules/found-fix.md).
-- Update [`README.md`](README.md) counts when you add a rule, standard, skill,
-  hook, or agent. `validate-counts.py` fails the build otherwise.
+- Update the counts in [`README.md`](README.md) and its Japanese and Chinese
+  translations when you add a rule, standard, skill, hook, or agent.
+  `validate-counts.py` fails the build otherwise.
 
 ## Releases
 
