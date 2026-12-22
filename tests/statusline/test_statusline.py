@@ -8,11 +8,11 @@ from pathlib import Path
 
 from faker import Faker
 from _helpers.cov_env import apply_coverage_env
+from _helpers.timeouts import SUBPROCESS_TIMEOUT_S
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "statusline.py"
 OPUS = "claude-opus-4-7"
 SONNET = "claude-sonnet-4-6"
-SCRIPT_TIMEOUT_S = 6
 
 Usage = dict[str, int]
 Payload = dict[str, object]
@@ -24,7 +24,7 @@ def run(stdin_text: str, cwd: Path | None = None) -> tuple[int, str, str]:
         input=stdin_text,
         capture_output=True,
         text=True,
-        timeout=SCRIPT_TIMEOUT_S,
+        timeout=SUBPROCESS_TIMEOUT_S,
         env=apply_coverage_env(dict(os.environ)),
         cwd=cwd,
         check=False,
