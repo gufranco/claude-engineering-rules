@@ -8,6 +8,7 @@ import shlex
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import PurePath
 
 PARALLEL_WORKERS = "4"
 NO_RANDOMLY = ("-p", "no:randomly")
@@ -24,6 +25,7 @@ SEQUENCER_SOURCE = (
     "};\n"
 )
 NO_XDIST = "pytest-xdist is not installed, so the parallel mode cannot run"
+CONFTEST = "conftest.py"
 NO_NODE_SHUFFLE = "this Node.js has no --test-randomize"
 NO_KNOWN_SHUFFLE = "the runner has no shuffle option this tool knows"
 NODE_TEST_IMPORT = re.compile(r"[\"']node:test[\"']")
@@ -65,6 +67,7 @@ class Target:
     parallel_available: bool
     sequencer: str
     shuffle_available: bool = True
+    support: tuple[str, ...] = ()
 
 
 def _jest_ordered(target: Target, name: str, order: tuple[str, ...]) -> Mode:
@@ -305,6 +308,16 @@ def detect_runner(files: Sequence[str], manifest: str | None) -> Runner | None:
 
 def parse_node_ids(output: str) -> tuple[str, ...]:
     return tuple(line.strip() for line in output.splitlines() if "::" in line)
+
+
+def loaded_by_pytest(files: Sequence[str]) -> tuple[str, ...]:
+    tests = [PurePath(path) for path in files if PurePath(path).name != CONFTEST]
+    return tuple(
+        path
+        for path in files
+        if PurePath(path).name == CONFTEST
+        and any(PurePath(path).parent in test.parents for test in tests)
+    )
 
 
 def uses_node_runner(source: str) -> bool:

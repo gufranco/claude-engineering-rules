@@ -29,6 +29,7 @@ from _lib.isolation_proof import (  # noqa: E402
     Target,
     content_hash,
     detect_runner,
+    loaded_by_pytest,
     parse_node_ids,
     plan,
     updated_record,
@@ -234,9 +235,10 @@ def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
     neighbours = _neighbours(files, args.neighbours)
     if runner is Runner.NODE:
         neighbours = tuple(path for path in neighbours if _is_node_test(path))
+    support = loaded_by_pytest(files) if runner is Runner.PYTEST else ()
     if runner is Runner.PYTEST:
         files, neighbours = (
-            tuple(os.path.relpath(p, cwd) for p in files),
+            tuple(os.path.relpath(p, cwd) for p in files if p not in support),
             tuple(os.path.relpath(p, cwd) for p in neighbours),
         )
     node_ids, parallel = (
@@ -256,6 +258,7 @@ def _target(args: argparse.Namespace, cwd: Path, sequencer: str) -> Target:
         parallel,
         sequencer,
         runner is not Runner.NODE or _node_shuffles(command, cwd, args.timeout),
+        support,
     )
 
 
@@ -338,7 +341,7 @@ def _record(cwd: Path, target: Target, not_run: Sequence[str]) -> Path:
         os.path.relpath(os.path.realpath(cwd / name), top): content_hash(
             (cwd / name).read_bytes()
         )
-        for name in target.files
+        for name in (*target.files, *target.support)
     }
     proved_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     path.write_text(

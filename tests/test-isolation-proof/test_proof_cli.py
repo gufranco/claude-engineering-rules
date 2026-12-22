@@ -552,3 +552,22 @@ def test_a_budget_that_ends_before_the_first_run_records_nothing(tool, repo, cap
     # Assert
     assert (code, "before the tests ran once" in capsys.readouterr().out) == (1, True)
     assert not (repo / ".git" / "test-isolation-proof.json").exists()
+
+
+def test_two_changed_conftests_are_proved_through_the_tests_below_them(
+    tool, repo, capsys
+):
+    # Arrange
+    files = {
+        "tests/conftest.py": "",
+        "tests/test_a.py": "def test_a():\n    pass\n",
+        "tests/deep/conftest.py": "",
+        "tests/deep/test_b.py": "def test_b():\n    pass\n",
+    }
+    _write(repo, files)
+
+    # Act
+    code = tool.main(["--cwd", str(repo), "--command", PYTEST, *FAST, *files])
+
+    # Assert
+    assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()
