@@ -399,7 +399,7 @@ Structure commits for easy `git bisect`:
 
 - Separate rename/move operations from behavior changes
 - Separate test infrastructure from test implementations
-- Each commit must independently compile and pass tests
+- Each commit must independently compile and pass the tests covering it
 - Never mix formatting changes with logic changes
 - Group by concern, never by file. One file routinely carries two unrelated changes, and staging the file stages both. When a single file's diff answers two separate questions, such as a stale number and a format rewrite, it is two commits
 

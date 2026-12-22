@@ -19,7 +19,7 @@ Every compaction must retain these items. If any is lost, the session is broken.
 
 ## Plan Re-reading
 
-Re-read `plan.md` from the spec folder every 50 tool calls. Context degrades gradually. By the time 50 tool calls have passed, the model's recall of the original plan is unreliable. A fresh read costs almost nothing compared to wrong-direction work.
+Re-read `plan.md` from the spec folder when a new phase starts and after a context compaction. Those are the points where the plan and the work drift apart; a fixed count of tool calls is not.
 
 ## Subagent Context Isolation
 

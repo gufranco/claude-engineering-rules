@@ -17,18 +17,21 @@ Before declaring ANY task complete, pass every applicable gate. A gate that was 
    - **Writing style for prose, docs, and rules:** em dashes removed? No parentheses in prose? Check every documentation, rule, or comment block you write or modify.
    - **Slop:** does any sentence survive the substitution test, meaning it would read the same in a document about a different subject? Any negative parallelism, unearned significance clause, participial evaluation tail, unnamed authority, or trailing recap? See [`rules/anti-slop.md`](../rules/anti-slop.md).
 
-   These are quick-scan reminders for the most critical categories. All 76 categories in [`checklists/checklist.md`](../checklists/checklist.md) must be checked: categories 1-17 for code-level quality, categories 18-49 for architecture and infrastructure, category 50 for clean room verification when external sources were consulted, category 51 for deployment verification, category 52 for design quality, category 53 for LLM trust boundary, category 54 for performance budget, category 55 for zero-downtime deployment, category 56 for supply chain security, category 57 for event-driven architecture, category 58 for licensing and SPDX compliance, categories 59-66 for resilience and operational concerns covering time zones, numerical precision, i18n, device diversity, backups, disaster recovery, capacity planning, and multi-region; category 67 for compliance and audit trail, category 68 for vendor and third-party risk, category 69 for schema-migration sync, category 70 for question and communication quality, and category 71 for frontend compliance defaults. Read the full checklist, not just this summary.
+   These are reminders for the most critical categories. Apply every one of the 76 categories in [`checklists/checklist.md`](../checklists/checklist.md) that fits the change, and skip those clearly outside it.
 
-   State findings for each file before proceeding. "No issues" is an acceptable finding. If issues are found, fix them and re-read. Do not proceed to step 2 until this pass is clean.
+   State findings for each file before proceeding. "No issues" is an acceptable finding. Fix what is found, then run a second round over the fixes only. After two rounds, stop and report what is still open instead of starting a third.
 
-   This step is NOT optional. Skipping it to jump to format/lint/test is the single most common failure mode. Steps 2-5 verify syntax and behavior. Step 1 verifies logic and design. They catch different classes of bugs.
-2. **Run the formatter.** Any file that needs reformatting must be fixed before continuing. Show output.
-3. Run the test suite. Full suite, not just changed tests. Show output
-4. Run the linter. Zero warnings, zero errors. Show output
-5. Run the build. Clean build, zero warnings, zero errors. Show output
-6. **Render it, when the change is visible.** A diff touching markup, styles, theme tokens, or the component tree is unverified until an engine has drawn it. Steps 2-5 cannot reach cascade outcome, paint order, the accessibility tree, focus order, or anything inside a third-party frame, and a DOM emulation implements none of them. Drive the project's browser or simulator suite, or `agent-browser open` plus `eval` for computed style on `document.activeElement` and `snapshot -i` for the tree. When the surface is genuinely unreachable, state which checks were skipped rather than reporting the change as verified. Full obligation and evidence tiers: [`rules/frontend-render-gate.md`](../rules/frontend-render-gate.md).
-7. **If steps 3-6 required code fixes, return to step 1.** Every code change gets a fresh self-review. No exceptions.
-8. After push, check CI annotations and warnings. Deprecation notices, version warnings, and non-fatal alerts all require a fix before the task is done. The age or source of the warning is irrelevant. See [`rules/found-fix.md`](../rules/found-fix.md) for the explicit ban on "pre-existing" and "not introduced by this change" rationalizations
+   This step is NOT optional. The other gates verify syntax and behavior; this one verifies logic and design, and they catch different classes of bugs.
+2. **Run the mechanical gates once, at the end.** While working, run the tests that cover the change. When the change is complete, run these and show the output of each:
+   - Formatter. Any file that needs reformatting is fixed before continuing.
+   - Linter. Zero warnings, zero errors.
+   - Test suite. The full suite, not only the changed tests.
+   - Build. Clean, zero warnings, zero errors.
+3. **Render it, when the change is visible.** A diff touching markup, styles, theme tokens, or the component tree is unverified until an engine has drawn it. The mechanical gates cannot reach cascade outcome, paint order, the accessibility tree, focus order, or anything inside a third-party frame, and a DOM emulation implements none of them. Drive the project's browser or simulator suite, or `agent-browser open` plus `eval` for computed style on `document.activeElement` and `snapshot -i` for the tree. When the surface is genuinely unreachable, state which checks were skipped rather than reporting the change as verified. Full obligation and evidence tiers: [`rules/frontend-render-gate.md`](../rules/frontend-render-gate.md).
+4. **After a later fix, check the fix.** Review the lines it changed and rerun the checks it affects. The exact tree being pushed must have passed the full suite; a check that passed is never rerun on an unchanged tree.
+5. After push, check CI annotations and warnings. Deprecation notices, version warnings, and non-fatal alerts all require a fix before the task is done. The age or source of the warning is irrelevant. See [`rules/found-fix.md`](../rules/found-fix.md) for the explicit ban on "pre-existing" and "not introduced by this change" rationalizations
+
+Migrations, concurrency, security, and hard-to-reproduce bugs are exempt from the round limit and get as much checking as they need.
 
 **Bug fixes add:**
 

@@ -4,7 +4,7 @@ Single source of truth for what to verify. Shared by completion gates for self-r
 
 Each consumer applies the checklist differently:
 
-- **Completion gates:** after writing code and before declaring done, read the full diff and run through every applicable category. Fix issues found. Re-read. Repeat until clean.
+- **Completion gates:** after writing code and before declaring done, read the full diff and run through every applicable category. Fix issues found, then check the fixes in one second round and report anything still open.
 - **`/review`:** checks items against the **diff**. Issues become review comments with explanation, impact, and fix example.
 - **`/assessment`:** checks items against the **full implementation**. Evaluates whether patterns are present, partial, or missing.
 

@@ -19,7 +19,7 @@ A rule alone did not spread the convention, for the same timing reason described
 | Moment | Mechanism |
 |---|---|
 | Session start | [`hooks/project-workspace.py`](../hooks/project-workspace.py) claims the folder in `.git/info/exclude`; [`hooks/session-resume-context.py`](../hooks/session-resume-context.py) names it and injects `PROMPT.md` |
-| End of a turn that changed the repository | [`hooks/project-workspace.py`](../hooks/project-workspace.py) blocks the stop once while `PROMPT.md` is older than the newest change |
+| End of a turn | [`hooks/project-workspace.py`](../hooks/project-workspace.py) blocks the stop once when the repository changed and `PROMPT.md` is missing, or is older than the newest change and more than four hours old |
 | Staging | [`hooks/project-workspace.py`](../hooks/project-workspace.py) refuses `git add --force` over the workspace |
 
 Work repositories often track their own `<repo>/docs/`, and a workspace must never interfere with a project's own documentation.

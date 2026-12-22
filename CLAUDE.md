@@ -79,7 +79,7 @@ Full checklist: [`checklists/checklist.md`](checklists/checklist.md), 76 categor
 - **Architecture defaults** per [`rules/architecture-defaults.md`](rules/architecture-defaults.md). **Compliance defaults** per [`rules/compliance-defaults.md`](rules/compliance-defaults.md) on every frontend task.
 - **Found, fix.** Anything a verification surface flags is in scope now. See [`rules/found-fix.md`](rules/found-fix.md).
 - **Persist in the same turn.** A correction produces a file write before the turn ends. See [`rules/same-turn-persistence.md`](rules/same-turn-persistence.md).
-- **Relays are not sources.** Re-fetch anything a subagent, snippet, or summary reported before publishing it. See [`rules/relay-not-source.md`](rules/relay-not-source.md).
+- **Relays are not sources.** Re-fetch anything a subagent, snippet, or summary reported before publishing it. See [`rules/relay-not-source.md`](rules/relay-not-source.md). An objection from another agent or bot is a claim to test, not a veto; my approvals, rules and hooks still bind.
 - **Deviate out loud.** An exception is surfaced, approved, and recorded as a waiver. See [`rules/deviation-waivers.md`](rules/deviation-waivers.md).
 - **Fail closed.** A check that errored or could not run failed. Gate on exit codes. See [`rules/agent-operating-limits.md`](rules/agent-operating-limits.md).
 - **History stays in the work record.** A rule, standard, skill, hook, test or README states only the current state; dates, origins and the requests behind a change go to the vault. Promote a lesson on its third sighting. See [`rules/rule-provenance.md`](rules/rule-provenance.md).
@@ -106,8 +106,8 @@ If you have not read it or run it in this session, you don't know it. Never hedg
 - Read every file you modify, plus signatures, types, and callers of changed functions.
 - One thing unclear: investigate. Several unclear: one blocking question. Three failed attempts: change approach or ask.
 - Confirm ambiguous verbs such as "compress" or "simplify" before executing.
-- **Execute, don't ask.** A task list or "do everything" runs to completion. An approved plan runs every phase without continue prompts or checkpoint menus; volume of work and token budget are never reasons to stop. In an open-ended plan, a commit or a good measurement is not a stopping point; end the turn only on a blocker or an interruption. A correction or new request arriving mid-task joins the queue; it never drops the remaining items.
-- **Decide, don't delegate.** Before handing the user a decision, weigh the existing options and pick the one that best serves quality, stability, security, and performance; name the choice and its reason in the final reply. Interrupt only when the choice needs information no source holds, or when the best options trade those four criteria against each other.
+- **Execute, don't ask.** A task list or "do everything" runs to completion. An approved plan runs every phase without continue prompts or checkpoint menus; volume of work and token budget are never reasons to stop. In an open-ended plan, a commit or a good measurement is not a stopping point; end the turn only on a blocker or an interruption. A correction or new request arriving mid-task joins the queue; it never drops the remaining items. A step the rules let you take, such as pushing your own feature branch, is never handed to the user as a command: when a hook blocks it, fix what the hook names and run it again. An earlier block never predicts the next one, so attempt each new push before saying it needs the user.
+- **Decide, don't delegate.** Before handing the user a decision, weigh the existing options and pick the one that best serves quality, stability, security, and performance; record the choice and its reason, and list those choices in the final reply. For anything reversible, take the best option and continue. Interrupt only before an irreversible action, spending money, publishing outside the agreed task, or dropping agreed scope, or when the choice needs information no source holds.
 - Questions, reports, and briefs follow [`rules/smart-questions.md`](rules/smart-questions.md).
 
 ## Anti-Hallucination
@@ -120,7 +120,7 @@ One task fully before the next. Ask before expanding scope. 3 to 5 files per tas
 
 ## Hook Bypass Discipline
 
-A blocking hook means a rule was violated: change the code, never silence the hook. At most one bypass per hook per session, for one named false positive, cleared when that task ends. A blocked call ran nothing, so re-read the target and repeat the whole command. When the check is right but the case is an exception, write a waiver instead. Never edit a guard's allowlist to unblock yourself; give the user the one-line command. A block covers the effect, not the spelling: a substitute command or character that produces the blocked effect is the same violation. Audit greps build banned literals from fragments. Full text: [`standards/hook-bypass.md`](standards/hook-bypass.md).
+A blocking hook means a rule was violated: change the code, never silence the hook. At most one bypass per hook per session, for one named false positive, cleared when that task ends. In auto mode never set one yourself, because the permission check then denies the action it was for; take the hook's own fix. A blocked call ran nothing, so re-read the target and repeat the whole command. When the check is right but the case is an exception, write a waiver instead. Never edit a guard's allowlist to unblock yourself; give the user the one-line command. A block covers the effect, not the spelling: a substitute command or character that produces the blocked effect is the same violation. Audit greps build banned literals from fragments. Full text: [`standards/hook-bypass.md`](standards/hook-bypass.md).
 
 ## External Tools
 
@@ -146,11 +146,13 @@ Non-trivial work: clarify, plan, state quality trade-offs up front, decompose, t
 
 A gate that was not run failed. Full text: [`standards/completion-gates.md`](standards/completion-gates.md).
 
-1. **Self-review loop, required.** Read the full diff and every modified function; apply all 76 checklist categories; state findings per file; fix and re-read until clean.
-2. Formatter, 3. full test suite, 4. linter with zero warnings, 5. clean build. Show output of each.
-6. **Render visible changes** in a real engine, or state which checks were skipped.
-7. Any fix from steps 3 to 6 returns to step 1.
-8. After push, clear every CI annotation and warning.
+1. **Self-review, required.** Read the full diff and every modified function; apply every checklist category that fits the change; state findings per file and fix them. A second round covers only the fixes. After two rounds, report what is still open.
+2. While working, run the tests that cover the change. At the end, run formatter, linter with zero warnings, full test suite and clean build once, and show the output.
+3. **Render visible changes** in a real engine, or state which checks were skipped.
+4. After a later fix, review that fix and rerun the checks it affects. The tree you push must have passed the full suite; never rerun a passing check on an unchanged tree.
+5. After push, clear every CI annotation and warning.
+
+Migrations, concurrency, security, and hard-to-reproduce bugs get as much checking as they need.
 
 Bug fixes add a reproduction and a test that fails without the fix. Features add a passing test per acceptance criterion, error-path tests, and typed validated interfaces. Database changes add a backup before destructive steps and verified counts between steps.
 

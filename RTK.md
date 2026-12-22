@@ -23,7 +23,8 @@ which rtk             # Verify correct binary
 
 ## Hook-Based Usage
 
-All other commands are automatically rewritten by the Claude Code hook.
-Example: `git status` becomes `rtk git status`, transparent with zero tokens overhead.
+In auto mode, commands run exactly as written, because a hook that changes a reviewed command voids that review. Call `rtk` directly when the output will be large: `rtk git log`, `rtk git diff`, `rtk grep`, `rtk read`, and test or lint runs. Never prefix a command whose exact output a script parses.
+
+In every other mode, the hook rewrites supported commands on its own: `git status` becomes `rtk git status`.
 
 Run `rtk --help` for the full command reference.

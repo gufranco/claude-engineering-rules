@@ -1,6 +1,6 @@
 # Git Workflow
 
-Conventional commits, a full local quality gate before every commit, one push per task, and CI watched until green with zero annotations.
+Conventional commits, a local quality gate before every commit and the full one before the push, one push per task, and CI watched until green with zero annotations.
 
 - A commit records the whole index: it carries only the paths its own `git add` names, and `git show --stat HEAD` is read before pushing.
 - Commit format `<type>(<scope>): <subject>`. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
@@ -8,7 +8,8 @@ Conventional commits, a full local quality gate before every commit, one push pe
 - Body wraps at 72 and explains what and why. Footer: `BREAKING CHANGE:`, `Fixes #123`. Optional trailers `Rejected: <alt> | <reason>`, `Constraint:`, `Risk:`.
 - Never add AI attribution or `Co-authored-by` lines for any AI. Never write phase-N markers, plan or spec paths, or process narration.
 - Branches: `<type>/<ticket-id>-<description>`.
-- Before every commit or push, in order: format, lint, type check, full test suite, build. Show output. Rerun if code changed.
+- Before each commit: format, lint, type check, and the tests covering the change. Before the push: full test suite and build, once, on the exact tree being pushed. Show output.
+- Commits on a throwaway `spike/*` branch that is never merged skip the test and coverage gate.
 - Lint does not imply format: run `prettier --check` separately, over the whole project as CI does: `prettier --write .` then `prettier --check .`.
 - Schema changes: push to dev and test DBs, `prisma generate`, full suite. Env var changes update `.env.example`, `.env.test`, CI, and Compose.
 - Push once, at the end of the task, after all gates pass. Batch CI fixes into one push. Subagents never push.

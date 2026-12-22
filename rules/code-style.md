@@ -71,7 +71,7 @@ Always choose the complete implementation, and write code that is self-explanato
 - Use Temporal or `date-fns`, never raw `Date` methods for formatting or arithmetic; pass the app locale to every `format()`.
 - Destructive single-click actions show a framework confirmation dialog, never `window.confirm()`.
 - Treat LLM output as untrusted input: validate shape, sanitize, allowlist URLs.
-- Commits: separate renames from behavior changes, never mix formatting with logic, each commit builds and passes tests.
+- Commits: separate renames from behavior changes, never mix formatting with logic, each commit builds and passes the tests covering it.
 
 Full rule, examples, and rationale: [`standards/code-style.md`](../standards/code-style.md). Read it before exceeding a size threshold, choosing a dependency, designing error returns, or writing locale-aware or i18n code.
 

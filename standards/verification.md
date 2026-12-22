@@ -62,7 +62,7 @@ Apply [`checklists/checklist.md`](../checklists/checklist.md) category 17 during
 
 When reporting verification output to the user, lead with the symptom, then chronology, then hypothesis, per [`smart-questions.md`](smart-questions.md) "4. Status and Error Reports". When the task is complete, close with a one-line `FIXED:`, `RESOLVED:`, or `DONE:` resolution that names what changed, where, and the evidence command.
 
-**Code changes**: run formatter + tests + lint + build. All four.
+**Code changes**: run formatter + tests + lint + build. All four, once on the final tree. While working, run the tests that cover the change, and never rerun a passing check on an unchanged tree.
 
 **Configuration changes**: verify the config loads correctly. Start the relevant service or run a validation command.
 

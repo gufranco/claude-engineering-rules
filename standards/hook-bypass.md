@@ -6,6 +6,8 @@ A blocking hook fires because a rule was violated. The default response is to ch
 
 - **Engage a bypass at most once per session, per hook.** Reaching for the same bypass a second time means the rule is being fought rather than a false positive being cleared. Stop and ask the user instead.
 - **A bypass covers one specific false positive, never a category.** Approval to bypass for one case does not carry to the next file, the next batch, or a related case. Re-derive the justification each time or do not bypass.
+- **In auto mode, never engage a bypass yourself.** The permission check reads a self-set bypass as undermining oversight and denies the very action it was set for. Take the fix the hook names. When its tool cannot handle the input, use the tool's general option, such as `--runner other` in the isolation proof.
+- **A block covers one call, never the rest of the session.** Attempt the next push, commit, or write normally. Telling the user that every later push needs them, because an earlier one was blocked, stops the session for nothing.
 - **Narrow approval stays narrow.** When the user approves an exception, apply it to exactly what they approved. "Write JSDoc on public functions" is not permission to add inline body comments, schema comments, or commentary anywhere else.
 - **Name the false positive out loud before bypassing.** State which specific pattern the hook misread and why the code is correct as written. If that sentence cannot be written honestly, the hook is right.
 - **Clear bypasses when the task that justified them ends.** A TTL bypass left running silences the rule for unrelated work later in the session.
