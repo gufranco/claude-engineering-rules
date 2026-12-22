@@ -169,7 +169,7 @@ Say in the terminal report which side got the line-by-line pass and which side w
 
    **9c. Read the database schema.** For every application-level uniqueness check, `findFirst` then `create`, `SELECT` then `INSERT`, read the actual schema file and verify a corresponding `UNIQUE` constraint, `@@unique`, or `UNIQUE INDEX` exists. An application check without a DB constraint is a TOCTOU race that produces duplicates under concurrency. Never assume a constraint exists because the code checks for it.
 
-   **9c-bis. Schema-migration parity. MANDATORY when SCOPE_MIGRATIONS detected.** This gate exists because a pull request in a production repository shipped a migration with 7 raw-SQL `CREATE INDEX` statements and zero matching `@@index` declarations in `schema.prisma`, and the drift went undetected for 17 days. Reference: the `## Prisma` section of [`standards/orm-migrations.md`](../../standards/orm-migrations.md). Reference checklist: category 69.
+   **9c-bis. Schema-migration parity. MANDATORY when SCOPE_MIGRATIONS detected.** Raw-SQL DDL with no matching schema declaration drifts silently, because no build step compares the two. Reference: the `## Prisma` section of [`standards/orm-migrations.md`](../../standards/orm-migrations.md). Reference checklist: category 69.
 
    For every changed migration file, perform these checks in order. Skipping any of them is a review failure.
 
@@ -260,7 +260,7 @@ Say in the terminal report which side got the line-by-line pass and which side w
 
     This is a forward filter, not a post-hoc rewrite. If you find yourself rewriting after generation to scrub these, the generation prompt was wrong. Cleanliness from the first draft is the bar. See [`standards/code-review.md`](../../standards/code-review.md) "No Internal Config Leakage" and the `internal-config-leakage.py` hook, which will block the post if you miss something.
 15. **Next steps**:
-    - **Own PR / local**: offer to fix issues. Convergence loop, max 5 iterations: fix, re-verify, re-audit. If 5 iterations are exhausted with findings still open, stop, list the remaining issues, and inform the author. Five iterations is enough for any reasonable convergence; remaining issues likely need a design change, not another fix pass.
+    - **Own PR / local**: offer to fix issues. At most two rounds: fix, then re-check the fixes. After the second, stop and list what is still open; those issues likely need a design change, not another fix pass.
     - **Someone else's PR**: offer to post inline comments. Show the exact payload first: each comment with file, line, body text, and suggestion blocks. Ask for confirmation before posting. `--post` skips the confirmation prompt but still shows the payload summary. Inline findings are the only thing that gets posted; the review carries no summary body, per [`../../rules/pr-comment-discipline.md`](../../rules/pr-comment-discipline.md).
 
 ### Spec Axis
@@ -314,14 +314,14 @@ GH_TOKEN=$(gh auth token --user <account>) gh pr view <PR_NUMBER> --json commits
 }
 ```
 
-Write the file with `cat <<'EOF' > /tmp/review-payload.json`, single-quoted delimiter to prevent shell expansion. Clean up after posting.
+Write the file with the Write tool as `review-payload.json` in the session scratchpad, and delete it after posting.
 
 **Step 3: Submit the review in a single API call.**
 
 ```bash
 GH_TOKEN=$(gh auth token --user <account>) gh api repos/:owner/:repo/pulls/<PR_NUMBER>/reviews \
   -X POST \
-  --input /tmp/review-payload.json \
+  --input <scratchpad>/review-payload.json \
   --jq '{id: .id, state: .state}'
 ```
 
@@ -333,7 +333,7 @@ This creates and submits the review in one step. No separate "create PENDING the
 - **The top-level `body` is always the empty string.** It is the review summary slot, and a summary is never published. `body` inside each comment is the inline comment text
 - A review with an empty body cannot have its body edited later, which the GitHub API enforces. That is the intended outcome: there is nothing to edit
 - For multi-line comments, add `start_line` alongside `line`
-- Always clean up the temp file after posting: `rm /tmp/review-payload.json`
+- Always delete the payload file after posting.
 
 **Establish which lines are anchorable before writing any comment.** Fetch the per-file patch once with `GH_TOKEN=$(gh auth token --user <account>) gh api repos/:owner/:repo/pulls/<n>/files` and read the hunk headers from that. `gh pr diff --patch`, and a `--paginate` call piped through a `jq select`, both concatenate patches across commits or pages, so the same file comes back with several hunk sets whose line numbers do not describe head. A comment anchored from those lands on the wrong line or is rejected outright.
 

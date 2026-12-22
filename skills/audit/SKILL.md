@@ -50,7 +50,7 @@ If no subcommand is given, run all layers except threat modeling, daily, and com
 
 1. **Detect project and tools**, parallel: identify languages from manifests, check for Dockerfiles, check available tools, `pnpm`, `pip-audit`, `cargo-audit`, `trivy`, `grype`, `semgrep`, `bandit`, read `.env.example`.
 2. **Dependency scan**: per-language audit (see deps section).
-3. **Secret scanning**: scan all tracked files, `git ls-files` using patterns from `~/.claude/hooks/secret-scanner.py`. Skip binaries, lockfiles, vendored code. Check [`.gitignore`](../../.gitignore) covers `.env`, `*.pem`, `*.key`. Apply the extended provider-specific patterns below (see secrets section) for Stripe, Twilio, GCP, Azure, Slack, Shopify, and other services not covered by the hook's generic patterns.
+3. **Secret scanning**: scan all tracked files, `git ls-files` using patterns from `~/.claude/hooks/secret-scanner.py`. Skip binaries, lockfiles, vendored code. Check [`.gitignore`](../../.gitignore) covers `.env`, `*.pem`, `*.key`. Apply the patterns under [Extended Secret Detection Patterns](#extended-secret-detection-patterns) for Stripe, Twilio, GCP, Azure, Slack, Shopify, and other services not covered by the hook's generic patterns.
 4. **Dockerfile and Compose checks**: see the `docker` subcommand section below. Run the full Dockerfile checklist and, when `compose*.yml` or `docker-compose*.yml` is present, the full Compose checklist. If `hadolint` is on `PATH`, run `hadolint Dockerfile`. If `docker scout` is available, run `docker scout quickview` and `docker scout cves`. If `trivy` is available, scan built images.
 5. **Code patterns**: SQL injection, string concatenation in queries, command injection via `exec`, `spawn`, or `eval` with dynamic input, XSS through `dangerouslySetInnerHTML` or `innerHTML`, path traversal, hardcoded secrets, insecure randomness using `Math.random()` for security, empty catch blocks. Run `semgrep --config auto` if available. Also check supply chain risks: review `postinstall` scripts in dependencies via `cat node_modules/<pkg>/package.json | jq .scripts.postinstall`, verify scoped packages resolve to the private registry, `pnpm install --lockfile-only --ignore-scripts`, verify Docker secrets use `--mount=type=secret` not `ENV` or `ARG`, and confirm lockfile integrity hashes are present.
 6. **Firmware and FPGA checks**, when the repository holds either: signing keys and fuse material outside the signing step, signed but not enforced updates, rollback and anti-rollback settings, plaintext credentials in NVS, debug and JTAG left open, an update channel that accepts an older version, vendor images committed as hex or memory text, forked files with no notice or licence, licences that do not combine in one bitstream, and host tools that program a device without an acknowledgement. Standards: [`../../standards/esp-idf.md`](../../standards/esp-idf.md), [`../../standards/firmware-update-safety.md`](../../standards/firmware-update-safety.md), [`../../standards/clean-room.md`](../../standards/clean-room.md).
@@ -121,7 +121,7 @@ Apply these provider-specific patterns during `secrets` and `scan` runs. These e
 | Twilio | `AC[a-f0-9]{32}` or `SK[a-f0-9]{32}` | CRITICAL |
 | GCP service account | `"type":\s*"service_account"` with `private_key_id` | CRITICAL |
 | Azure storage | `AccountKey=[a-zA-Z0-9+/=]{88,}` | CRITICAL |
-| Slack | `xoxb-[a-zA-Z0-9-]{50,}` or `hooks\.slack\.com/services/` | CRITICAL |
+| Slack | `xox[baprs]-[0-9a-zA-Z-]{10,}` or `hooks\.slack\.com/services/` | CRITICAL |
 | GitHub PAT | `ghp_[a-zA-Z0-9]{36}` | CRITICAL |
 | GitLab PAT | `glpat-[a-zA-Z0-9-]{20}` | CRITICAL |
 | Shopify | `shppa_[a-z0-9]{32}` or `shpat_[a-z0-9]{32}` | CRITICAL |
@@ -131,7 +131,7 @@ Apply these provider-specific patterns during `secrets` and `scan` runs. These e
 | Firebase | `firebase-adminsdk` or `serviceAccount.json` | CRITICAL |
 | npm registry | `//registry.npmjs.org/:_authToken` | CRITICAL |
 | OpenAI | `sk-[a-zA-Z0-9]{48,}` | HIGH |
-| Anthropic | `sk-ant-[a-zA-Z0-9_-]{48,}` | HIGH |
+| Anthropic | `sk-ant-[a-zA-Z0-9_-]{20,}` | HIGH |
 | Google Maps | `AIzaSy[a-zA-Z0-9_-]{33}` | HIGH |
 | Datadog | `DD_API_KEY=[a-f0-9]{32}` | HIGH |
 | Cloudflare | `CF_API_TOKEN=` or `X-Auth-Key:` | HIGH |
@@ -329,7 +329,7 @@ Fast security gate for routine use. Three focused checks that catch the highest-
 3. **CI/CD pipeline security review.** Audit workflow files:
    - Check for `pull_request_target` triggers with checkout of PR code, which enables code injection.
    - Check for secrets passed to steps that run user-controlled code.
-   - Check for `actions/checkout` without pinned SHA versions.
+   - Check for third-party actions not pinned to a full commit SHA. `actions/*` may use a version tag, per [`rules/git-workflow.md`](../../rules/git-workflow.md); in a repository from outside, report tags as [`trust-patterns.md`](trust-patterns.md) Section E rates them.
    - Check for overly permissive `permissions` blocks.
    - Check for self-hosted runners on public repos.
    - Verify OIDC is used for cloud provider authentication where possible.
@@ -463,7 +463,7 @@ Read-only safety scan for untrusted projects. Detects install-time hooks, creden
 ### When to use
 
 - First contact with a project from any external source: take-home, contractor delivery, open-source repo from an unknown maintainer, a dependency you are considering adding.
-- Automatically invoked by `/onboard` Phase 0 before any architecture exploration begins.
+- From `/onboard` Phase 0, when the user opts in, before any architecture exploration begins.
 - Before running `pnpm install`, `uv sync`, `cargo build`, or any build/setup command on a fresh clone.
 
 ### When NOT to use
@@ -497,7 +497,7 @@ Read-only safety scan for untrusted projects. Detects install-time hooks, creden
 
 7. **Scan for exfiltration endpoints.** Grep for Section D patterns. Discord/Telegram webhook URLs are CRITICAL on sight. Pastebin URLs are HIGH. Direct public IP addresses in production code are HIGH. URL shorteners are HIGH.
 
-8. **Scan CI/CD files.** Walk [`.github/workflows/`](../../.github/workflows), `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`. Apply Section E patterns. `pull_request_target` with PR-ref checkout is CRITICAL. Unpinned actions in sensitive workflows are MEDIUM. Secrets piped to network calls is CRITICAL.
+8. **Scan CI/CD files.** Walk [`.github/workflows/`](../../.github/workflows), `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`. Apply Section E patterns. `pull_request_target` with PR-ref checkout is CRITICAL. An action on a branch or moving tag in a workflow that uses secrets is HIGH; a tag with no SHA comment elsewhere is MEDIUM. Secrets piped to network calls is CRITICAL.
 
 9. **Scan editor configs.** Read `.vscode/settings.json`, `.vscode/tasks.json`, `.idea/workspace.xml`, `.envrc`, `.devcontainer/devcontainer.json`. Apply Section F patterns. Auto-run on folder open is HIGH. `eval` in `.envrc` is CRITICAL.
 
@@ -510,7 +510,7 @@ Read-only safety scan for untrusted projects. Detects install-time hooks, creden
 11. **Scan binaries.** Walk the tree for files with executable bits, non-text content, in non-build directories. Apply Section H patterns. Pre-compiled binaries in source-only directories are HIGH.
 
 12. **Integrate external tools, auto-detect, parallel.**
-    - `gitleaks` if installed: run `gitleaks detect --no-git --redact --report-path /tmp/gitleaks-trust.json`. Parse findings.
+    - `gitleaks` if installed: run `gitleaks detect --no-git --redact --report-path <scratchpad>/gitleaks-trust.json`. Parse findings.
     - `semgrep` if installed and the `apiiro/malicious-code-ruleset` is reachable: run with that ruleset. Parse findings.
     - `trivy` if installed: run `trivy fs --scanners misconfig,secret,vuln .`. Parse findings.
     - `pnpm audit signatures` if `package.json` and `pnpm-lock.yaml` are present, network is available, and `--no-signatures` was not passed. Verifies Sigstore provenance.

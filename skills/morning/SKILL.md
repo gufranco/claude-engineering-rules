@@ -10,7 +10,7 @@ Start-of-day sweep across every git identity on the machine. Finds the work, ran
 
 ## Overview
 
-Four authenticated accounts, four organizations, and roughly 140 open items is not a queue a person can hold in their head, and it is not a queue a browser tab can show. The manual version of this sweep means four logins, dozens of repository pages, and a high chance of missing the one thread that blocks a colleague.
+Work spread over several accounts and organizations does not fit in one browser tab. Sweeping it by hand means a login per account, a page per repository, and a high chance of missing the one thread that blocks a colleague.
 
 This skill is an orchestrator, not a new implementation. Every per-item action already lives in a dedicated skill. What it adds is the part none of them can do alone: discovery across accounts, ranking across repositories, a durable report, and a consent-gated loop that walks the queue.
 

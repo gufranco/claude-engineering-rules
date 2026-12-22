@@ -4,7 +4,7 @@ Indicators of compromise catalog for untrusted-project safety scans. Consumed by
 
 ## How to use this file
 
-The catalog is append-only. Patterns are not removed, only deprecated with a date stamp on the right-hand column. New IOCs land at the top of their section so the most recent threats are visible first.
+The catalog is append-only. Patterns are not removed, only marked deprecated, with a date, in the last column. New IOCs land at the top of their section so the most recent threats are visible first.
 
 Each section uses one table format:
 
@@ -207,13 +207,13 @@ This list seeds the typosquat and definitive-IOC checks. Update as new attacks p
 | `durabletask` versions 1.4.1, 1.4.2, 1.4.3 | PyPI | 2026-05 | Microsoft package compromise, Linux wiper plus cloud credential stealer |
 | `pytorch-lightning` and `lightning` versions 2.6.2, 2.6.3 | PyPI | 2026-04 | Bun runtime credential stealer |
 | `@tanstack/*` published 2026-05-11 19:20-19:26 UTC, 84 versions | npm | 2026-05 | OIDC token extraction via GitHub Actions cache poisoning |
-| Shai-Hulud sample list (571 packages, Sep 2025) | npm | 2025-09 | Reference: Sysdig and Unit 42 reports. Listed in references file |
+| Shai-Hulud sample list (571 packages, Sep 2025) | npm | 2025-09 | Reference: Sysdig and Unit 42 reports |
 | Mini Shai-Hulud sample list (169 packages, May 2026) | npm | 2026-05 | Reference: StepSecurity and CyberSec Guru reports |
 | TrapDoor sample list (34 packages, 384 versions, May 2026) | npm, PyPI, Crates | 2026-05 | Reference: Cyber Kendra report |
 | `undicy-http` | npm | 2026 | Screen-streaming RAT and browser injector |
 | `mysql-dumpdiscord` and pattern variants | npm | Ongoing | Discord webhook exfiltration of `.env`, `config.json` |
 
-The actual per-version lists are tracked in the originating advisories linked from the spec folder. This table holds the names the scanner matches against. When the user runs `/audit trust` and detects a match here, the verdict is **MALICIOUS** with no override.
+The actual per-version lists are in the originating advisories; search the campaign name with the publisher in the Reference column. This table holds the names the scanner matches against. When the user runs `/audit trust` and detects a match here, the verdict is **MALICIOUS** with no override.
 
 ## Maintenance
 

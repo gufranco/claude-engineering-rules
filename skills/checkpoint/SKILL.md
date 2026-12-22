@@ -179,7 +179,7 @@ The file is overwritten in place on every save. Outside a git repository, checkp
 ## Verification
 
 - The file exists at the confirmed path: `<root>/PROMPT.md` inside a repository, `~/.claude/checkpoints/<YYYYMMDD-HHmmss>.md` outside one.
-- The file carries a GMT timestamp, the branch, numbered next steps, and 2 to 5 suggested skills.
+- The file carries numbered next steps and the date of its state. Outside a repository it also carries a GMT timestamp, the branch, and 2 to 5 suggested skills.
 - A scan of the file for `sk_`, `ghp_`, `AKIA`, `Bearer `, and `-----BEGIN` finds nothing outside `[REDACTED:...]` tokens.
 - `git status --short` lists the same files before and after the save, and `PROMPT.md` is absent from it.
 - On resume, every discrepancy between the checkpoint and the current git state is stated in the output.

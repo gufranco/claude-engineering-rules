@@ -40,12 +40,12 @@ A third-party API. Stripe, Twilio, Salesforce.
 
 ### Seam discipline
 
-- One adapter is hypothetical. Two are real. Never introduce a port unless at least two adapters are justified. A single-adapter port is indirection without payoff.
+- One adapter is hypothetical. Two are real. Never introduce a port unless at least two adapters are justified. A Category 4 port meets that bar with its production adapter and its test adapter; any other single-adapter port is indirection without payoff.
 - Internal seams are private to the module's implementation and usable by the module's own tests. Do not expose them through the external interface just because the tests use them.
 
 ### Testing strategy: replace, do not layer
 
-- Old tests on the shallow modules become waste once the deepened module is tested at its interface. Delete the old tests.
+- Old tests on the shallow modules become waste once the deepened module is tested at its interface. List them for the user with the new test that covers each one, and delete them only after the user agrees.
 - New tests assert on observable outcomes through the deepened interface. They survive internal refactors.
 - A test that has to change when the implementation changes is testing past the interface. The interface is the wrong shape, or the test is.
 
@@ -53,4 +53,4 @@ A third-party API. Stripe, Twilio, Salesforce.
 
 1. Is every dependency in Category 1? Consolidate. No port.
 2. Is some dependency in Category 2? Consolidate. Test against the real local instance.
-3. Is some dependency in Category 3 or 4? Decide whether two adapters are real. If yes, introduce a port. If no, postpone the port and consolidate without it.
+3. Is some dependency in Category 3 or 4? Category 4 gets a port at the edge. For Category 3, decide whether two production adapters are real. If yes, introduce a port. If no, postpone the port and consolidate without it.

@@ -69,7 +69,7 @@ Auxiliary bots: `ggshield-bot`, `gitlab-dependabot`, `gitlab-renovate`, `pipelin
 For inline replies in a discussion thread:
 
 ```bash
-cat <<'PAYLOAD' > /tmp/respond-reply-<discussion-id>.json
+cat <<'PAYLOAD' > <scratchpad>/respond-reply-<discussion-id>.json
 {
   "body": "<draft reply body, includes the fix SHA>"
 }
@@ -78,7 +78,7 @@ PAYLOAD
 GITLAB_TOKEN=$(glab config get token --host <host>) glab api \
   "projects/<encoded-project-path>/merge_requests/<iid>/discussions/<discussion-id>/notes" \
   -X POST \
-  --input /tmp/respond-reply-<discussion-id>.json
+  --input <scratchpad>/respond-reply-<discussion-id>.json
 ```
 
 There is no MR-level reply. An individual note, a non-diff discussion opened by a bot, and a commit discussion are all answered by the code change and closed by resolving where the endpoint allows it. GitLab has no minimize action, so an individual note that cannot be resolved stays open and is reported as such.

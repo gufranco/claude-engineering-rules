@@ -24,7 +24,7 @@ Run with an issue number when the issue itself holds the requirements. Pass `--d
 
 1. **Fetch the issue into a file.** Run:
    ```bash
-   issue_file="$(mktemp -t issue-XXXXXX).json"
+   issue_file="$(mktemp -d)/issue.json"
    GH_TOKEN=$(gh auth token --user <account>) gh issue view <number> --json title,body,labels,assignees,comments > "$issue_file"
    ```
    Determine the account from the git remote URL using the mapping in [`standards/github-accounts.md`](../../standards/github-accounts.md). Read `$issue_file` with the Read tool.

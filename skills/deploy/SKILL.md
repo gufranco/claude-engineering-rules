@@ -80,7 +80,7 @@ Merge a PR, wait for the deployment pipeline, and verify production health.
 
    | Signal | Platform | How to monitor |
    |--------|---------|---------------|
-   | [`.github/workflows/`](../../.github/workflows) with deploy job | GitHub Actions | `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch main --limit 1 --json databaseId,status`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 60 seconds, at most 20 times, and every 3 minutes while the run is `queued`; GitLab: `glab ci status -F json` on the same schedule |
+   | [`.github/workflows/`](../../.github/workflows) with deploy job | GitHub Actions | `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch main --limit 1 --json databaseId,status`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule |
    | Vercel project | Vercel | Check Vercel MCP or `vercel ls --limit 1` |
    | Railway, Render, Fly | PaaS | Suggest user check the dashboard |
    | Manual deploy | Any | Ask user to trigger and confirm |
@@ -183,7 +183,7 @@ Monitor a recently deployed change for errors, performance regressions, and unex
    ```
 
 5. **If issues detected:** suggest rollback steps:
-   - `git revert <merge-commit> && git push`
+   - `git revert <merge-commit>` on a branch, then a pull request. In a repository listed in `solo-repos.txt`, push the revert straight to the default branch.
    - Or revert via the platform's rollback mechanism.
 
 ## Rules

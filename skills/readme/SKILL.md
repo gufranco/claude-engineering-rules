@@ -447,31 +447,9 @@ Render sponsor logos from a controlled directory like `assets/sponsors/` so the 
 
 ### 7e. AI Companion Files
 
-Modern READMEs ship with companion files that help AI agents and assistants navigate the repo. Two conventions are emerging.
+**`llms.txt` at the site root**, only when the project has a documentation site separate from the README. Structure: an H1 with the project name, a blockquote summary, then H2 sections of links in the form `[name](url): optional notes`. The spec is at `llmstxt.org`.
 
-**`llms.txt` at the site root** for documentation sites. Plain-text Markdown file that summarizes the project for LLM consumption. Required structure: H1 with project name, blockquote summary, optional paragraphs, then H2 sections containing markdown links of the form `[name](url): optional notes`. Original spec at `llmstxt.org`. Adoption is around 10% of sites overall, near-100% among developer-facing SaaS. Cursor, Windsurf, Claude Code, and similar IDE agents fetch `/llms.txt` and `/llms-full.txt` when pointed at a documentation domain.
-
-```markdown
-# Project Name
-
-> One-paragraph summary of what the project does and who it is for.
-
-## Docs
-
-- [Quick Start](https://example.com/docs/quick-start): get running in 60 seconds
-- [API Reference](https://example.com/docs/api): full type signatures and examples
-
-## Examples
-
-- [Basic Example](https://example.com/examples/basic): the 5-line demo
-- [Advanced Example](https://example.com/examples/advanced): full-stack walkthrough
-```
-
-Generate `llms.txt` when the project has a documentation site distinct from the GitHub README. Skip when the README is the only documentation.
-
-**`AGENTS.md` at the repo root** for in-repo AI agent context. Emerged mid-2025 from a Sourcegraph, OpenAI, Google, and Cursor collaboration, now maintained by the Agentic AI Foundation under the Linux Foundation. Single Markdown file that AI coding agents read for project context: dev commands, conventions, deploy notes, code map. Distinct from `llms.txt`, which is a web standard, and distinct from per-tool files like [`CLAUDE.md`](../../CLAUDE.md) or `.cursor/rules`.
-
-Generate `AGENTS.md` when the project will be touched by AI coding agents. Include: project overview, common commands, test conventions, where to find what, and any non-obvious constraints. Match the tone of a senior engineer briefing a new hire on day one.
+**`AGENTS.md` at the repo root**, when AI coding agents will work in the repository. Include the project overview, common commands, test conventions, where to find what, and any constraint the code does not show.
 
 ### 7f. Multilingual Variants
 
@@ -573,7 +551,7 @@ Tables with variable name, description, required/optional, and default value.
 ```markdown
 | Variable | Description | Required | Default |
 |:---------|:------------|:--------:|:--------|
-| `DATABASE_URL` | PostgreSQL connection string | Yes |, |
+| `DATABASE_URL` | PostgreSQL connection string | Yes | none |
 | `PORT` | Server port | No | `3000` |
 | `LOG_LEVEL` | Logging verbosity | No | `info` |
 ```
@@ -801,33 +779,15 @@ Quick reference for README generation:
 - Fenced code blocks stay bare; compensate with a linked summary line above or below.
 - Repeat mentions in the same section: link the first occurrence only.
 
-After generating the README, the validator must report zero findings before presenting to the user.
+After generating the README, open every link target it names and fix the ones that do not resolve. In this repository, `python3 .github/scripts/validate-markdown-links.py README.md` must report zero findings.
 
 ## Accessibility
-
-READMEs render in browsers, screen readers, and increasingly in AI assistants reading the repo. The legal risk has risen since the European Accessibility Act took effect 2025-06-28. WebAIM's 2024 Million study found color contrast violations on 83.6% of sites surveyed.
 
 - **Every image has alt text.** Including badges. The bracket `![alt](url)` form puts the alt text inside the brackets by default. For decorative-only images, use empty alt `alt=""` so screen readers skip them. Otherwise, screen readers cut off around 125 characters of alt text.
 - **Color contrast at 4.5:1 for normal text and 3:1 for large text.** Applies to any custom HTML in the README, especially the centered hero `<div>` with a background color.
 - **Never rely on color alone.** Screen readers ignore color. Comparison tables that use only red and green cells without `Yes` and `No` text fail. Pair every color signal with a text or icon label.
 - **Heading order matters.** One H1, then H2 for top-level sections, then H3. Screen reader users navigate by heading. Skipping levels breaks the outline. The `<div align="center"><h1>` pattern preserves order while centering.
-- **Image-only badges leave screen readers silent.** Shields.io badges include alt text in the markdown form by default. Custom HTML `<img>` badges need explicit `alt=""`.
-
-## Measurement
-
-A README upgrade should show up in measurable repo signals within 30 days. Capture a baseline before the upgrade and compare after.
-
-| Signal | Tool | Notes |
-|--------|------|-------|
-| Unique visitors and page views | GitHub Insights | 14-day rolling window. Requires push access |
-| Clones | GitHub Insights | Leading indicator of intent to use |
-| Star trajectory | star-history.com | Embeddable chart, optional in the README itself once the project crosses 1k stars |
-| Referral sources | GitHub Insights | Shows what's driving traffic, useful when paired with social posts |
-| Long-term history | repohistory.com | Extends GitHub Insights past the 14-day window |
-| Daily stars detail | emanuelef/daily-stars-explorer | Deeper star-trajectory analysis |
-| Conversion ratios | Manual | Repo views to clones (intent), clones to stars (worth bookmarking), stars to contributors (worth contributing to) |
-
-Capture before the upgrade: baseline star count, weekly view count, clone count. Capture again after 30 days. Significant change correlates with the upgrade if no external mention on HN, Reddit, or Twitter coincided. View counts move first, stars follow.
+- **Image-only badges leave screen readers silent.** Shields.io badges include alt text in the markdown form by default. A custom HTML `<img>` badge needs an `alt` that states what the badge says.
 
 ## Anti-Patterns
 

@@ -8,7 +8,7 @@ sensitive: true
 
 ## Overview
 
-Unified learning skill for extracting patterns from conversations and codebases. Enhanced with the self-improving agent lifecycle from alirezarezvani/claude-skills: capture, flag for promotion, graduate to rules.
+Unified learning skill for extracting patterns from conversations and codebases. Findings move through one lifecycle: capture, flag for promotion, graduate to rules.
 
 ## When to Use
 
@@ -75,10 +75,10 @@ Analyze the current conversation to extract directives, corrections, preferences
    2. `~/.claude/CLAUDE.md`: universal behavior, style, workflow.
    3. `~/.claude/rules/*.md`: domain-specific conventions.
    4. Skill update: change to skill operation.
-   5. Memory file: project-specific facts only.
+   5. Memory: project facts, plus a `feedback` note for a working preference that has not yet earned a rule. Route it per [Memory Writes](#memory-writes).
    6. No action: one-time context.
 
-   **Hard rule**: behavior/preference/mistake goes in `~/.claude/`. Memory does not change behavior.
+   **Hard rule**: a repeated mistake or a standing behavior goes in `~/.claude/` as a check, a rule, or a skill change. A first sighting is a `feedback` memory, per [`rules/same-turn-persistence.md`](../../rules/same-turn-persistence.md).
 
    **Look for an existing check first.** Before proposing a new one, read the repo's own check commands: manifest scripts, linter config, pre-commit config, and CI workflows. A check that exists but is unwired or silently broken is the finding; wire or repair it instead of writing a second one. A repo with no guardrail for a recurring mistake, meaning no pre-commit hook and no CI job running its lint, type check, or tests, is itself a finding.
 
@@ -254,7 +254,7 @@ memory/
 | You can write the rule in 3-6 sentences with concrete examples. | You can write it in one or two sentences as a hypothesis. |
 | Confidence the rule is durable is 8+ out of 10. | Confidence is 4-7. Needs validation across more sessions. |
 
-An instinct that hits confidence 8+ on the next promotion review graduates to a feedback memory or to `global.md`, cross-project.
+An instinct that hits confidence 8+ on the next promotion review is proposed for graduation to a feedback memory or to `global.md`, cross-project, and moves once the user approves.
 
 ### `/retro instinct` steps
 
@@ -282,7 +282,7 @@ source-session: <session id or transcript path>
 
 **Why:** <where this came from in the session>
 **How to apply:** <when this should affect future behavior>
-**Promote at:** confidence >= 8 AND seen in 2+ projects, OR user explicitly approves earlier.
+**Promote at:** proposed at confidence >= 8 and seen in 2+ projects; the user approves every promotion.
 ```
 
 5. Do not touch `MEMORY.md` for instincts. Instincts are not in the global index; only graduated feedback/project memories are.
@@ -346,7 +346,7 @@ source-session: <session id or transcript path>
 
 ## Common Rationalizations
 
-- "A memory note is enough to change behavior": memory does not change behavior. A preference or a repeated mistake goes into `~/.claude/` as a check, a rule, or a skill change, per step 3.
+- "A memory note is enough for a repeated mistake": a memory informs, it does not enforce. A repeated mistake goes into `~/.claude/` as a check, a rule, or a skill change, per step 3.
 - "The existing rule covers it, so there is nothing to do": a rule that was broken is a finding. Name why it was not respected and strengthen it.
 - "A prose rule is quicker than a hook": a mechanical violation gets a deterministic check first. Look for an existing check that is unwired before writing a new one.
 - "Writing the memory file directly is faster than a capture": with a vault configured, the memory directory is compiled output. Route the change through [Memory Writes](#memory-writes).

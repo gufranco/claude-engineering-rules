@@ -49,13 +49,12 @@ If no subcommand is given, default to the full workflow.
 | `--re-request` | Re-request review from the original reviewers after the batch ships |
 | `--no-resolve` | Skip the resolution step |
 | `--resolve-by <author\|reviewer>` | Resolution convention. Default `author`, opt-in `reviewer` |
-| `--force-during-review` | Allow force-push even when an open CHANGES_REQUESTED review exists. Off by default |
 
 ## Phase 1: Discover PR
 
 1. Run **in parallel**: `git remote get-url origin`, `git branch --show-current`, `git status --porcelain`.
 2. Detect platform from the remote URL. Supported platforms: GitHub, GitLab, Bitbucket Cloud. The default workflow in this file documents GitHub. For GitLab specifics, read [`platform-gitlab.md`](platform-gitlab.md) and substitute the API surface. For Bitbucket Cloud, read [`platform-bitbucket.md`](platform-bitbucket.md) and substitute. The classification taxonomy, reply templates, and bot triage rules are identical across platforms.
-3. Resolve the platform account per [`../../standards/multi-account-cli.md`](../../standards/multi-account-cli.md). GitHub uses `GH_TOKEN=$(gh auth token --user <account>) gh ...`. GitLab uses `GITLAB_TOKEN=$(glab auth token --hostname <host>) glab ...`. Bitbucket uses `BITBUCKET_TOKEN` or `BITBUCKET_USERNAME`+`BITBUCKET_APP_PASSWORD` via `curl`.
+3. Resolve the platform account per [`../../standards/multi-account-cli.md`](../../standards/multi-account-cli.md). GitHub uses `GH_TOKEN=$(gh auth token --user <account>) gh ...`. GitLab uses `GITLAB_TOKEN=$(glab config get token --host <host>) glab ...`. Bitbucket uses `BITBUCKET_TOKEN` or `BITBUCKET_USERNAME`+`BITBUCKET_APP_PASSWORD` via `curl`.
 4. Resolve the PR. If an argument is passed, parse it. Otherwise look up the PR for the current branch.
 
    ```bash
@@ -152,7 +151,7 @@ There is no `defer` decision. A problem that can be fixed in this change is fixe
 
 ### Verification step
 
-For every thread classified as `issue:*`, `suggestion`, or `architectural`, read the cited file at the cited line, plus 50 lines of surrounding context. Verify against the current code, not against the code at the time the comment was posted.
+For every thread classified as `issue:*`, `suggestion`, or `architectural`, read the whole cited file, then the cited line in it. Verify against the current code, not against the code at the time the comment was posted.
 
 | Check | Why |
 |-------|-----|
@@ -202,7 +201,7 @@ Every reply obeys the ceiling in [`../../rules/pr-comment-discipline.md`](../../
 
 ### Principle 1: Fix the code before explaining it
 
-When a reviewer did not understand, the code is the first thing to change. Renaming a confusing variable, extracting a helper, or adding a code-level comment beats writing a thread reply that future readers will not see.
+When a reviewer did not understand, the code is the first thing to change. Renaming a confusing variable or extracting a named helper beats writing a thread reply that future readers will not see.
 
 ### Principle 2: Lead with reasoning when pushing back
 
@@ -309,7 +308,7 @@ Use the same detection logic as `/deliver pr` step 4.
 
 ### Step 3: Push once at the end
 
-After all commits land cleanly. Use `-u` if no upstream is set. Use `--force-with-lease` only if a rebase rewrote history. Never use `--force`. If an open CHANGES_REQUESTED review exists on the PR, the push hooks block force unless `--force-during-review` was passed.
+After all commits land cleanly. Use `-u` if no upstream is set. Never force-push in any form. When the base moved, merge it into the branch instead of rebasing a pushed one.
 
 ### Step 4: Re-fetch threads
 
@@ -334,10 +333,10 @@ GH_TOKEN=$(gh auth token --user <account>) gh pr view <pr> --json body --jq .bod
 
 Copy the uploaded URL into the reply body as `![After: <screen>](<url>)`.
 
-Write a JSON file to `/tmp/respond-reply-<thread-id>.json`. Single-quoted heredoc to prevent shell expansion.
+Write a JSON file to `<scratchpad>/respond-reply-<thread-id>.json`. Single-quoted heredoc to prevent shell expansion.
 
 ```bash
-cat <<'PAYLOAD' > /tmp/respond-reply-<thread-id>.json
+cat <<'PAYLOAD' > <scratchpad>/respond-reply-<thread-id>.json
 {
   "body": "<draft reply body, includes the fix SHA>"
 }
@@ -346,7 +345,7 @@ PAYLOAD
 GH_TOKEN=$(gh auth token --user <account>) gh api \
   repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies \
   -X POST \
-  --input /tmp/respond-reply-<thread-id>.json
+  --input <scratchpad>/respond-reply-<thread-id>.json
 ```
 
 ### Step 6: Close every item
@@ -393,12 +392,12 @@ The re-request is the whole signal. What changed since the last round belongs in
 ### Step 8: Clean up
 
 ```bash
-rm /tmp/respond-reply-*.json /tmp/respond-query-*.graphql
+rm <scratchpad>/respond-reply-*.json <scratchpad>/respond-query-*.graphql
 ```
 
 ## Phase 7: Monitor and Close
 
-After every push triggered by the batch, enter the Pipeline Monitoring loop from `/deliver`. Reuse the same loop as a shared procedure. Loop until CI is green on the latest SHA AND no new threads have appeared since the last fetch. Bot threads that appear after the push go through the same triage, unless `--humans-only` was set, in which case they are deferred to `/deliver --pipeline`.
+After every push triggered by the batch, enter the Pipeline Monitoring loop from `/deliver`. Reuse the same loop as a shared procedure. Loop until CI is green on the latest SHA. For bot threads, stop after two rounds, or sooner when a round yields no verified fix. Bot threads that appear after the push go through the same triage, unless `--humans-only` was set, in which case they are deferred to `/deliver --pipeline`.
 
 Final output:
 
@@ -464,11 +463,8 @@ Some tools claim to learn from a written dismissal over two to four weeks. The c
 | Command | Effect |
 |---------|--------|
 | `@coderabbitai pause` in the PR description | Pauses re-review during heavy iteration. In the description, never in a comment |
-| `@coderabbitai resume` | Resumes |
-| `@coderabbitai review` | Single re-pass |
-| `@coderabbitai ignore` | Disables on this PR |
-| `bugbot run` | Triggers a new Cursor BugBot pass |
-| `cursor review` | Same |
+
+Every other bot command is published as a comment, which the comment rule bans. Push a commit to get a fresh pass.
 
 ### Never credit a bot as commit author
 
@@ -493,7 +489,7 @@ Two community conventions exist.
 
 ### Default convention from Tidyverse and GitLab
 
-The author resolves only the threads they have fully addressed and that are unambiguous. Anything with an open reply, an open question, a suggestion the author chose not to take, or a request for verification stays open for the reviewer to resolve. This is the default in the skill.
+The author resolves only the threads they have fully addressed and that are unambiguous. A suggestion the author declines gets a reply with the reason, then is resolved. A thread stays open only while it holds an unanswered question or two reviewers disagree. This is the default in the skill.
 
 ### Alternative convention from Dan Clarke
 
@@ -535,7 +531,7 @@ The skill prompts before adding any credit trailer. The default is no trailer un
 - AI bot threads are in scope by default and `--humans-only` excludes them. In scope or not, they receive no reply.
 - Account safety: every `gh` call uses `GH_TOKEN=$(gh auth token --user <account>)` inline.
 - Never `git push --no-verify`. Never bypass hooks without an explicit user-confirmed env var.
-- Force-push is blocked during open CHANGES_REQUESTED reviews unless `--force-during-review` is passed.
+- Never force-push, with or without a lease.
 - The skill never dismisses, deletes, or downgrades a review that the running user did not author.
 - Restore the working tree on any failure inside Phase 6. The skill leaves a clean tree if it cannot complete the batch.
 
@@ -558,7 +554,7 @@ The skill prompts before adding any credit trailer. The default is no trailer un
 
 - Stop and drop the preview when a reply draft sits on any row other than a human inline thread.
 - Stop and re-run the fetch when one channel reports zero items and the standard's cross-check was not run.
-- Stop and use `--force-with-lease` when a push command carries `--force`.
+- Stop and merge the base branch when a push would need any form of force.
 - Stop and redact when a draft reply contains a `~/.claude/` path, a rule citation, or a checklist number.
 - Stop and resolve one thread per call when about to resolve several in one command.
 

@@ -130,7 +130,7 @@ Research design patterns in the ecosystem, propose a component hierarchy, and pr
    <Anything unresolved that needs validation, user input, or follow-up. Empty if none.>
    ```
 
-6. **Run the 5-dimension self-critique.** Before presenting, score the draft on each lens. State the score, the reasoning, and any fix made.
+6. **Close the gaps.** Before presenting, check the draft on each lens, fix what is missing, and name every one-way door.
 
    | Lens | Question |
    |------|----------|
@@ -140,7 +140,7 @@ Research design patterns in the ecosystem, propose a component hierarchy, and pr
    | Reversibility | If this design proves wrong, how hard is it to undo? Flag one-way doors. |
    | Blast radius | What breaks if this design is wrong? Who is affected, and how widely? |
 
-   If any lens scores below 7 of 10, fix the gap before presenting. Document the score line in DESIGN.md under "Open Questions" only when the gap is acknowledged but deferred.
+   A gap that is acknowledged but deferred goes in DESIGN.md under "Open Questions".
 
 7. **Present for approval.** Wait for user feedback before implementation begins.
 
@@ -246,7 +246,7 @@ Scaffold a design system or extend an existing component library with new tokens
 ## Red Flags
 
 - Stop and ask one question when the user's goal, inputs, or states are unknown after reading the code.
-- Stop and fix the draft when any self-critique lens scores below 7 of 10.
+- Stop and fix the draft when a lens in step 6 has an open gap that is not listed under "Open Questions".
 - Stop and swap to a token when the draft names a color, spacing, or font size absent from the project's tokens.
 - Stop and regenerate when two variants differ in no major dimension from step 2 of `variants`.
 
@@ -254,7 +254,7 @@ Scaffold a design system or extend an existing component library with new tokens
 
 - The per-feature DESIGN.md exists outside the project root with all 8 sections in schema order, Options Considered has at least two rows, and the project root `DESIGN.md`, when present, is unchanged by `consult` and `variants`.
 - The States table covers empty, loading, error, and success, and Accessibility names ARIA roles, keyboard behavior, and screen reader announcements.
-- The self-critique scores for all five lenses appear in the presented output.
+- Every one-way door is named in the presented output, and every deferred gap is under "Open Questions".
 - `git status` lists no new source files besides DESIGN.md and, for `system`, proposed config changes.
 - The user approved the design, or chose a variant, before the run ended.
 

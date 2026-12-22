@@ -1,8 +1,8 @@
 # Security Vulnerability Patterns
 
-Condensed reference for code review and architecture assessment. Each pattern includes CWE mapping, detection guidance, and one vulnerable/safe TypeScript example.
+Condensed reference for code review and architecture assessment. Each pattern has its CWE, how to detect it, and the fix.
 
-Derived from internal penetration testing knowledge. Used by `/review`, `/assessment`, and `/audit`.
+Used by `/review`, `/assessment`, and `/audit`.
 
 ---
 
@@ -13,88 +13,28 @@ Derived from internal penetration testing knowledge. Used by `/review`, `/assess
 
 **Detect:** `$queryRawUnsafe`, `$executeRawUnsafe`, string concatenation near SQL keywords, template literals in raw query calls.
 
-**Vulnerable:**
-
-```typescript
-const users = await prisma.$queryRawUnsafe(
-  `SELECT * FROM users WHERE email = '${req.body.email}'`
-)
-```
-
-**Safe:** a validated value passed to the ORM query builder, which binds it as a parameter. No raw SQL outside migrations.
-
-```typescript
-const { email } = EmailQuery.parse(req.body)
-const users = await prisma.user.findMany({ where: { email } })
-```
+**Fix:** Pass a validated value to the ORM query builder, which binds it. No raw SQL outside migrations.
 
 ### Second-Order Injection
 **CWE-89.** User input is stored safely but retrieved later and interpolated into a raw query. The developer trusts data from the database.
 
 **Detect:** `$queryRawUnsafe` or `$executeRawUnsafe` using values from ORM reads, not from `req.body`.
 
-**Vulnerable:** stored username used in raw query.
-
-```typescript
-const user = await prisma.user.findUnique({ where: { id: userId } })
-const logs = await prisma.$queryRawUnsafe(
-  `SELECT * FROM audit_logs WHERE actor = '${user.username}'`
-)
-```
-
-**Safe:** the stored value goes through the ORM query builder like any other input.
-
-```typescript
-const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-const logs = await prisma.auditLog.findMany({ where: { actor: user.username } })
-```
+**Fix:** Treat a stored value like any other input: it goes through the query builder.
 
 ### ORM Operator Injection
 **CWE-943.** User-controlled input passed directly as an ORM filter object. The attacker supplies query operators instead of plain values.
 
 **Detect:** ORM `where` clauses receiving `req.body` or `req.query` directly, `as any` casts on filter objects.
 
-**Vulnerable:**
-
-```typescript
-const users = await prisma.user.findMany({
-  where: req.query.filter as any
-})
-```
-
-**Safe:** explicit field extraction.
-
-```typescript
-const RoleQuery = z.object({ role: z.nativeEnum(Role) })
-const { role } = RoleQuery.parse(req.query)
-const users = await prisma.user.findMany({ where: { role } })
-```
+**Fix:** Parse the query with Zod and pass named fields, never the object.
 
 ### Command Injection via Library
 **CWE-78.** User input reaches an OS command through library calls like image conversion, archive handling, or PDF generation.
 
 **Detect:** `child_process.exec` with string interpolation, `execSync` with user-derived arguments, `spawn` with `shell: true`.
 
-**Vulnerable:**
-
-```typescript
-exec(`convert ${req.body.filename} output.png`, (err, stdout) => {
-  res.send(stdout)
-})
-```
-
-**Safe:** execFile with argument array, no shell.
-
-```typescript
-execFile('convert', [safePath, 'output.png'], (error: Error | null, stdout: string) => {
-  if (error) {
-    logger.error({ err: error, safePath }, 'image conversion failed')
-    res.status(500).json({ error: { code: 'CONVERSION_FAILED' } })
-    return
-  }
-  res.send(stdout)
-})
-```
+**Fix:** `execFile` with an argument array and no shell, and an error path that logs and answers.
 
 ---
 
@@ -105,100 +45,28 @@ execFile('convert', [safePath, 'output.png'], (error: Error | null, stdout: stri
 
 **Detect:** `jwt.sign` with hardcoded strings, `JWT_SECRET` defaulting to a fallback, secrets shorter than 32 characters.
 
-**Vulnerable:**
-
-```typescript
-const token = jwt.sign({ userId: user.id }, 'secret')
-const token2 = jwt.sign({ userId: user.id }, process.env.JWT_SECRET || 'changeme')
-```
-
-**Safe:**
-
-```typescript
-const secret = process.env.JWT_SECRET
-if (!secret || secret.length < 32) {
-  throw new Error('JWT_SECRET must be set and at least 32 characters')
-}
-const token = jwt.sign({ userId: user.id }, secret, { expiresIn: '15m' })
-```
+**Fix:** Fail at startup when the secret is unset or under 32 characters, and sign with a 15-minute expiry.
 
 ### Session Cookie Missing Security Flags
 **CWE-1004.** Session cookies without HttpOnly, JS can read them, Secure, transmitted over HTTP, or SameSite, sent in cross-site requests.
 
 **Detect:** Cookie configuration missing `httpOnly`, `secure`, or `sameSite` properties.
 
-**Vulnerable:**
-
-```typescript
-app.use(session({
-  cookie: { maxAge: 86400000 }
-}))
-```
-
-**Safe:**
-
-```typescript
-app.use(session({
-  cookie: {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'strict',
-    maxAge: 86400000
-  }
-}))
-```
+**Fix:** Set `httpOnly`, `secure`, and `sameSite`.
 
 ### Auth State in Mutable Session
 **CWE-384.** Multi-step auth flow stores intermediate state in a mutable session shared across concurrent requests. A concurrent request can skip steps.
 
 **Detect:** `req.session.pending*`, `req.session.step`, `req.session.mfa*` set in one handler and read in another.
 
-**Vulnerable:** shared mutable session.
-
-```typescript
-app.post('/auth/login', async (req, res) => {
-  const user = await verifyPassword(req.body.email, req.body.password)
-  req.session.pendingUserId = user.id
-  res.json({ nextStep: '2fa' })
-})
-```
-
-**Safe:** single-use state token.
-
-```typescript
-app.post('/auth/login', async (req, res) => {
-  const user = await verifyPassword(req.body.email, req.body.password)
-  const stateToken = await createAuthState(user.id, '2fa_pending', { ttl: 300 })
-  res.json({ stateToken, nextStep: '2fa' })
-})
-```
+**Fix:** Carry the step in a single-use state token with a short TTL.
 
 ### OAuth Code Non-Atomic Consumption
 **CWE-367.** OAuth authorization code checked in one query and marked used in a separate query. Concurrent requests both pass the check.
 
 **Detect:** `findFirst` with `usedAt: null` followed by a separate `update` on the same record.
 
-**Vulnerable:** two queries, race window between them.
-
-```typescript
-const authCode = await prisma.oauthCode.findFirst({
-  where: { code, usedAt: null }
-})
-await prisma.oauthCode.update({
-  where: { id: authCode.id },
-  data: { usedAt: new Date() }
-})
-```
-
-**Safe:** atomic conditional update.
-
-```typescript
-const result = await prisma.oauthCode.updateMany({
-  where: { code, usedAt: null, expiresAt: { gt: new Date() } },
-  data: { usedAt: new Date() }
-})
-if (result.count === 0) throw new Error('Invalid or already-used code')
-```
+**Fix:** One conditional `updateMany` on `usedAt: null` and `expiresAt`, then reject when `count` is 0.
 
 ---
 
@@ -209,51 +77,14 @@ if (result.count === 0) throw new Error('Invalid or already-used code')
 
 **Detect:** `findUnique`/`findById` with `req.params` but no `userId`/`req.user` in the where clause.
 
-**Vulnerable:** no ownership check.
-
-```typescript
-app.get('/orders/:id', async (req, res) => {
-  const order = await prisma.order.findUnique({
-    where: { id: parseInt(req.params.id) }
-  })
-  res.json(order)
-})
-```
-
-**Safe:** ownership in query.
-
-```typescript
-app.get('/orders/:id', async (req, res) => {
-  const order = await prisma.order.findFirst({
-    where: { id: parseInt(req.params.id), userId: req.userId }
-  })
-  if (!order) return res.status(404).json({ error: 'Not found' })
-  res.json(order)
-})
-```
+**Fix:** Put the owner in the `where` clause and answer 404 when nothing matches.
 
 ### Mass Assignment
 **CWE-915.** ORM create/update receives `req.body` directly, allowing the client to set privileged fields like `role`, `isAdmin`, `balance`.
 
 **Detect:** `prisma.*.create({ data: req.body })`, `data: { ...req.body }`, spread of user input into ORM data argument.
 
-**Vulnerable:** the client sets `role`, `balance`, or `isAdmin` through the body.
-
-```typescript
-await prisma.user.update({
-  where: { id: req.userId },
-  data: req.body
-})
-```
-
-**Safe:** explicit field allowlist.
-
-```typescript
-await prisma.user.update({
-  where: { id: req.userId },
-  data: { displayName: req.body.displayName, bio: req.body.bio }
-})
-```
+**Fix:** List the writable fields one by one.
 
 ---
 
@@ -264,200 +95,49 @@ await prisma.user.update({
 
 **Detect:** `findUnique` followed by `update` with computed value, balance arithmetic before save, missing `decrement`/`increment`.
 
-**Vulnerable:**
-
-```typescript
-const account = await prisma.account.findUnique({ where: { userId } })
-if (account.balance < amount) throw new Error('Insufficient funds')
-await prisma.account.update({
-  where: { userId },
-  data: { balance: account.balance - amount }
-})
-```
-
-**Safe:** atomic conditional update.
-
-```typescript
-const result = await prisma.account.updateMany({
-  where: { userId, balance: { gte: amount } },
-  data: { balance: { decrement: amount } }
-})
-if (result.count === 0) throw new Error('Insufficient funds')
-```
+**Fix:** One `updateMany` with the balance check in `where` and `decrement` in `data`, then reject when `count` is 0.
 
 ### Single-Use Token Race (Find-Then-Update)
 **CWE-367.** A single-use resource, coupon, bonus, OTP, is checked in one query and marked used in another. Concurrent requests both see it as unused.
 
 **Detect:** `findFirst` with `usedAt: null` or `used: false` followed by a separate `update`.
 
-**Vulnerable:**
-
-```typescript
-const coupon = await prisma.coupon.findFirst({
-  where: { code, usedAt: null }
-})
-await prisma.coupon.update({
-  where: { id: coupon.id },
-  data: { usedAt: new Date(), usedBy: userId }
-})
-```
-
-**Safe:** atomic updateMany in transaction.
-
-```typescript
-await prisma.$transaction(async (tx) => {
-  const result = await tx.coupon.updateMany({
-    where: { code, usedAt: null },
-    data: { usedAt: new Date(), usedBy: userId }
-  })
-  if (result.count === 0) throw new Error('Already used')
-  const coupon = await tx.coupon.findFirst({ where: { code } })
-  await tx.account.update({
-    where: { userId },
-    data: { balance: { increment: coupon!.value } }
-  })
-})
-```
+**Fix:** Claim it with a conditional `updateMany` and apply its effect in the same transaction.
 
 ### Transaction Isolation Race (READ COMMITTED)
 **CWE-362.** Two transactions under READ COMMITTED each read the same row, compute a new value, and write back. Neither sees the other's uncommitted write.
 
 **Detect:** `$transaction` containing `findUnique` + arithmetic + `update` without `FOR UPDATE` or atomic `decrement`/`increment`.
 
-**Vulnerable:** READ COMMITTED allows both to read same balance.
-
-```typescript
-await prisma.$transaction(async (tx) => {
-  const account = await tx.account.findUnique({ where: { userId } })
-  await tx.account.update({
-    where: { id: account.id },
-    data: { balance: account.balance - amount }
-  })
-})
-```
-
-**Safe:** one conditional write, so the check and the decrement are a single atomic statement under any isolation level, with no raw SQL.
-
-```typescript
-const result = await prisma.account.updateMany({
-  where: { userId, balance: { gte: amount } },
-  data: { balance: { decrement: amount } }
-})
-if (result.count === 0) {
-  throw new InsufficientFundsError({ userId, amount })
-}
-```
+**Fix:** One conditional write, so the check and the change are a single statement under any isolation level.
 
 ### Lock Fail-Open
 **CWE-362.** Distributed lock acquisition error handler returns true or proceeds without the lock. When the lock store is down, the critical section runs unprotected.
 
 **Detect:** Lock acquisition in try/catch where the catch returns `true`, does not rethrow, or calls the protected function.
 
-**Vulnerable:** catch returns true, lock becomes decorative.
-
-```typescript
-async function tryLock(key: string): Promise<boolean> {
-  try {
-    await prisma.lock.create({ data: { key } })
-    return true
-  } catch {
-    return true
-  }
-}
-```
-
-**Safe:**
-
-```typescript
-async function tryLock(key: string): Promise<boolean> {
-  try {
-    await prisma.lock.create({ data: { key } })
-    return true
-  } catch (error: unknown) {
-    if (isUniqueViolation(error)) {
-      return false
-    }
-    logger.error({ err: error, key }, 'lock acquisition failed')
-    throw error
-  }
-}
-```
-
-A held lock answers `false`. Any other failure leaves the lock state unknown, so it is logged and rethrown, never read as either answer.
+**Fix:** Return `false` only for a unique violation. Log and rethrow any other error, because the lock state is then unknown.
 
 ### Lock TTL Shorter Than Operation
 **CWE-362.** Lock expires before the protected operation completes under load. A concurrent request acquires the expired lock and runs simultaneously.
 
 **Detect:** Lock with hardcoded TTL followed by calls to external APIs, batch updates, or expensive queries.
 
-**Vulnerable:** 2s TTL, operation takes 5-15s.
-
-```typescript
-const lock = await prisma.lock.upsert({
-  where: { key: `user-${userId}` },
-  create: { key: `user-${userId}`, expiresAt: new Date(Date.now() + 2000) },
-  update: { expiresAt: new Date(Date.now() + 2000) }
-})
-await runExpensiveBatchUpdate(userId)
-```
-
-**Safe:** a TTL set above the operation's measured p99 with headroom, and a fencing token every protected write checks, so a holder whose lease expired cannot write.
-
-```typescript
-const lock = await acquireLock({ key: `user-${userId}`, ttlMs: BATCH_UPDATE_P99_MS * LOCK_TTL_HEADROOM })
-await runExpensiveBatchUpdate({ userId, fencingToken: lock.fencingToken })
-```
+**Fix:** Set the TTL above the measured p99 with headroom, and check a fencing token on every protected write.
 
 ### Missing Idempotency on Jobs/Webhooks
 **CWE-841.** Job handler or webhook performs a side effect every invocation without checking if the event was already processed. At-least-once delivery causes double execution.
 
 **Detect:** Job handlers and webhook endpoints that write without checking a dedup key or `processedEvent` table.
 
-**Vulnerable:** no dedup, retries double-credit.
-
-```typescript
-async function handlePaymentWebhook(event: PaymentEvent) {
-  await prisma.account.update({
-    where: { userId: event.userId },
-    data: { balance: { increment: event.amount } }
-  })
-}
-```
-
-**Safe:** dedup key in same transaction.
-
-```typescript
-async function handlePaymentWebhook(event: PaymentEvent) {
-  await prisma.$transaction(async (tx) => {
-    await tx.processedEvent.create({ data: { eventId: event.id } })
-    await tx.account.update({
-      where: { userId: event.userId },
-      data: { balance: { increment: event.amount } }
-    })
-  })
-}
-```
+**Fix:** Insert the event id under a unique constraint in the same transaction as the effect.
 
 ### Retry Without Idempotency Key
 **CWE-841.** HTTP client retries on timeout, but the endpoint runs the write again. The first attempt may have succeeded before the timeout.
 
 **Detect:** `axiosRetry` or retry configuration on POST/PUT/PATCH without `Idempotency-Key` header.
 
-**Vulnerable:** retries re-execute the charge.
-
-```typescript
-axiosRetry(axios, { retries: 3 })
-await axios.post('/charge', { userId, amount })
-```
-
-**Safe:** idempotency key reused across retries.
-
-```typescript
-const key = crypto.randomUUID()
-await axios.post('/charge', { userId, amount }, {
-  headers: { 'Idempotency-Key': key }
-})
-```
+**Fix:** Generate one key per operation and send it on every retry.
 
 ---
 
@@ -468,74 +148,21 @@ await axios.post('/charge', { userId, amount }, {
 
 **Detect:** `cors({ origin: true, credentials: true })`, reflected `Origin` header in `Access-Control-Allow-Origin` with credentials.
 
-**Vulnerable:**
-
-```typescript
-app.use(cors({ origin: true, credentials: true }))
-```
-
-**Safe:** explicit allowlist.
-
-```typescript
-const ALLOWED_ORIGINS = new Set(['https://app.example.com'])
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin || ALLOWED_ORIGINS.has(origin)) {
-      cb(null, true)
-      return
-    }
-    cb(new Error('Not allowed'))
-  },
-  credentials: true
-}))
-```
+**Fix:** Compare the origin with an explicit allowlist.
 
 ### Unvalidated Redirect
 **CWE-601.** Redirect destination taken from user input without validating it belongs to the application's domain.
 
 **Detect:** `res.redirect` with `req.query`, `req.body`, or `req.params` as argument.
 
-**Vulnerable:**
-
-```typescript
-app.get('/login', (req, res) => {
-  res.redirect(req.query.next as string || '/dashboard')
-})
-```
-
-**Safe:** allowlist of relative paths.
-
-```typescript
-const ALLOWED_PATHS = /^\/[a-zA-Z0-9/_-]*$/
-app.get('/login', (req, res) => {
-  const next = req.query.next as string
-  res.redirect(next && ALLOWED_PATHS.test(next) ? next : '/dashboard')
-})
-```
+**Fix:** Accept only known relative paths. A pattern that starts with `/` must also reject `//host`.
 
 ### GraphQL Missing Depth/Batching Limits
 **CWE-400.** No depth or complexity limits on GraphQL queries. Clients can construct deeply nested queries causing O of n to the k database queries, or batch hundreds of operations.
 
 **Detect:** `ApolloServer` without `validationRules`, missing `depthLimit` or `createComplexityLimitRule`.
 
-**Vulnerable:**
-
-```typescript
-const server = new ApolloServer({ typeDefs, resolvers })
-```
-
-**Safe:**
-
-```typescript
-import depthLimit from 'graphql-depth-limit'
-import { createComplexityLimitRule } from 'graphql-validation-complexity'
-
-const server = new ApolloServer({
-  typeDefs, resolvers,
-  validationRules: [depthLimit(10), createComplexityLimitRule(1000)],
-  allowBatchedHttpRequests: false,
-})
-```
+**Fix:** Set depth and complexity rules and turn off HTTP batching.
 
 ---
 

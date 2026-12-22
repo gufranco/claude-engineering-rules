@@ -71,12 +71,12 @@ For each approved candidate, in priority order:
 1. **Describe the change.** State what will change and what will stay the same.
 2. **Predict the test outcome.** All existing tests must continue to pass with no modifications.
 3. **Apply the refactoring.** One structural change at a time.
-4. **Run tests.** If tests fail:
+4. **Run the tests covering the change.** The full suite runs at the baseline and in Phase 5. If tests fail:
    - Revert the change.
    - Analyze why the refactoring broke tests. If the tests were testing implementation details rather than behavior, note this as a separate finding.
    - Try an alternative approach.
    - If the alternative also fails, skip this candidate and move to the next.
-5. **Run formatter, linter, type checker, and build.** Fix any new warnings introduced by the refactoring before the commit.
+5. **Run formatter, linter, and type checker.** Fix any new warnings introduced by the refactoring before the commit.
 6. **Commit.** One commit per refactoring step:
    - `refactor(scope): extract validateInput from processOrder`
    - `refactor(scope): flatten nested conditionals in AuthService`

@@ -107,6 +107,7 @@ When a bot misses the same project rule repeatedly, the durable fix is the tool'
 
 Notes:
 
+- Every command in this table except the two that go in the PR body is published as a comment, which the comment rule bans. Push a commit to get a fresh pass.
 - The `resolve` command violates the "no bulk resolve" rule in `/respond`. Do not use it through `/respond`. If the user wants bulk resolution outside the skill, the `bulk-resolve-blocker.py` hook should be bypassed explicitly.
 - Agentic Chat would have the author reply inline asking for explanation or test generation. `/respond` never invokes it. A question asked of a bot is a comment published for no reader.
 
@@ -156,7 +157,7 @@ The Cursor IDE offers a separate review workflow that runs locally. When the use
 | Sourcery | Focus on refactor suggestions; resolve style findings that contradict the project lint config |
 | Qodo Merge | Focus on test gap findings |
 | Korbit | Treat as standard threads |
-| `dependabot[bot]`, `renovate[bot]`, `github-actions[bot]` | Always skip. These are not review bots; they are dependency or CI bots. Handled by `/deliver --pipeline` or by manual `gh` workflow |
+| `dependabot[bot]`, `renovate[bot]`, `github-actions[bot]` | Classified `bot:lint`. Verify a finding like any other and fix what holds; status output needs no action. No reply |
 
 ## Never Credit a Bot
 

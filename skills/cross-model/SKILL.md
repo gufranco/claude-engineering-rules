@@ -94,7 +94,7 @@ The response is a **relay, not a source**. Every specific it carries, a file pat
 |---|---|
 | Agreement | Real signal for calibration, and not proof. Both models may share a blindspot inherited from similar training. On a genuinely high-stakes call, ask what neither of you would see |
 | Divergence | Usually the most valuable result. It marks a non-obvious tradeoff, an unexamined assumption, or an edge case one of you missed |
-| It looks wrong to you | Articulate **why** before dismissing it. If the flaw cannot be stated clearly, that inability is the finding, and your confidence was the blindspot |
+| It looks wrong to you | Test the objection against the source. Keep your position if the evidence supports it, and state that evidence |
 
 **Synthesize, do not select.** The best outcome is usually a third answer neither model proposed, built from what each contributed. Picking a winner throws away the part that made the friction worth generating.
 

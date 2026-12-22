@@ -99,14 +99,14 @@ Repeat Steps 3-4 for every conflicted file.
 
 ### Step 5: Verify with tests
 
-Run the full test suite. This catches resolutions that compile but break behavior.
+Run the tests covering the resolved files. This catches resolutions that compile but break behavior.
 
 If tests fail:
 
 1. Identify which resolution likely caused the failure by examining the test error and the resolved files.
 2. Re-read the conflicting change.
 3. Re-resolve that specific conflict with a different approach.
-4. Run tests again.
+4. Run those tests again. After two failed re-resolutions of the same conflict, stop and show the user both sides, what each attempt broke, and a recommended resolution.
 
 ### Step 6: Complete the operation
 
@@ -120,7 +120,7 @@ If more conflicts appear after continuing a rebase, return to Step 1.
 
 ### Step 7: Final verification
 
-After the operation completes with no remaining conflicts:
+After the operation completes with no remaining conflicts, run the full gate once:
 
 1. Run the formatter check.
 2. Run the linter.

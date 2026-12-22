@@ -1,6 +1,6 @@
 ---
 name: concise-mode
-description: Opt-in terse-reply mode that drops articles, pleasantries, filler, and hedging while keeping full technical accuracy. Cuts token usage on conversation prose without affecting code blocks, error messages, or destructive-action confirmations. Use when the user says "concise mode", "be terse", "drop the filler", "save tokens", "less words", or invokes `/concise-mode`. Disable when the user says "normal mode", "stop concise", or "back to normal".
+description: Opt-in terse-reply mode that cuts pleasantries, filler, and hedging while keeping full technical accuracy. Cuts token usage on conversation prose without affecting code blocks, error messages, or destructive-action confirmations. Use when the user says "concise mode", "be terse", "drop the filler", "save tokens", "less words", or invokes `/concise-mode`. Disable when the user says "normal mode", "stop concise", or "back to normal".
 argument-hint: "/concise-mode"
 allowed-tools: ""
 ---
@@ -23,11 +23,10 @@ Terse-reply mode. Active across turns once enabled. Disabled only by an explicit
 
 ## Rule
 
-Strip prose down to the substance. Keep code blocks, type signatures, error messages, file paths, and any quoted text exact. Drop everything that does not change meaning.
+Strip prose down to the substance, in full sentences with their articles. Keep code blocks, type signatures, error messages, file paths, and any quoted text exact. Drop everything that does not change meaning.
 
 Drop:
 
-- Articles where the meaning survives: a, an, the.
 - Filler: just, really, basically, actually, simply, essentially, kind of, sort of.
 - Pleasantries: of course, happy to, sure thing.
 - Hedges: it seems, it would appear, you might want to.
@@ -35,9 +34,7 @@ Drop:
 
 Allowed:
 
-- Sentence fragments.
 - Short synonyms: fix instead of "apply a fix for", DB instead of database (only inside prose, never in identifiers).
-- Arrow notation for causality: `X -> Y`.
 - One word when one word is enough.
 
 Always exact:
@@ -56,7 +53,7 @@ The following situations resume the default tone for the duration of the reply, 
 
 - Destructive action confirmations. Deletes, drops, force pushes, irreversible writes.
 - Security warnings. Secret leakage, auth bypass, injection risk.
-- Multi-step procedures where fragment order risks misreading.
+- Multi-step procedures where a short form risks misreading.
 - The user explicitly asks for clarification, expansion, or repeats a question.
 
 After the carve-out reply, return to concise mode without an announcement.
@@ -74,13 +71,13 @@ Question: "Why does my React component re-render every time?"
 
 Default: "Looking at this, it seems the inline object on the prop creates a new reference on every render, which causes React to see a different prop and re-render the child. You probably want `useMemo` on the object."
 
-Concise: "Inline object prop creates new reference each render -> child sees new prop -> re-renders. Wrap with `useMemo`."
+Concise: "The inline object prop is a new reference on every render, so the child re-renders. Wrap it with `useMemo`."
 
 Question: "What does this error mean?"
 
 Default: "This error means the database connection pool has been exhausted. It usually happens when connections are checked out and never returned."
 
-Concise: "Connection pool exhausted. Connections checked out, not returned."
+Concise: "The connection pool is exhausted: connections were checked out and never returned."
 
 Destructive action (carve-out): full prose with confirmation gate, then concise resumes.
 
@@ -95,7 +92,7 @@ Destructive action (carve-out): full prose with confirmation gate, then concise 
 
 - Stop and expand when the user repeats a question or asks what a reply meant.
 - Stop and restore the exact text when a draft paraphrases an error message, a file path, or a quote.
-- Stop and write numbered full sentences when fragment order in a multi-step procedure could be misread.
+- Stop and write numbered full sentences when a short form of a multi-step procedure could be misread.
 
 ## Verification
 

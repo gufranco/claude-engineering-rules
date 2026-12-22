@@ -29,7 +29,7 @@ Run a planner → generator → evaluator loop with a score-gated stop condition
 
 Environment variables:
 
-- `GAN_MAX_ITERATIONS` (default 8). Hard cap on planner-generator-evaluator cycles.
+- `GAN_MAX_ITERATIONS` (default 3). Hard cap on planner-generator-evaluator cycles.
 - `GAN_PASS_THRESHOLD` (default 8.0). Weighted score 0-10 to consider passing.
 - `GAN_EVAL_MODE` (default `playwright`). One of `playwright`, `screenshot`, `code-only`. Determines which evaluator surface runs.
 - `GAN_DEV_SERVER_PORT` (default 3000). Port the running app is reachable on.
@@ -70,7 +70,7 @@ The orchestrator, this skill, is the sole filesystem writer. Same single-writer 
         - Concrete feedback per low-scoring row.
 
     d. **Check stop.** Stop when:
-        - Weighted total >= `GAN_PASS_THRESHOLD`. Status: passed.
+        - Weighted total >= `GAN_PASS_THRESHOLD` and verdict is `ship`. Status: passed.
         - Verdict is `abandon`. Status: aborted by evaluator.
         - Iterations >= `GAN_MAX_ITERATIONS`. Status: budget exhausted.
         - Score has not improved across the last 2 iterations. Status: plateau.
@@ -84,7 +84,7 @@ The orchestrator, this skill, is the sole filesystem writer. Same single-writer 
 ## Rules
 
 - Planner runs once. Re-planning mid-loop indicates the rubric was wrong; abort and start a fresh `/gan` instead.
-- Apply costs are real. Cap `GAN_MAX_ITERATIONS` at 8 by default; loops past that have diminishing returns.
+- Apply costs are real. Cap `GAN_MAX_ITERATIONS` at 3 by default; loops past that have diminishing returns.
 - Always check `GAN_PASS_THRESHOLD` against the rubric's weighted total, not against any single row.
 - The evaluator must run the same evidence path each iteration. Switching from screenshot to Playwright mid-loop invalidates the score history.
 
@@ -93,7 +93,7 @@ The orchestrator, this skill, is the sole filesystem writer. Same single-writer 
 - "Letting the generator write directly saves a step": two writers corrupt the iteration history. Discard any response that edited files and respawn.
 - "The rubric is off, so re-plan mid-loop": a new rubric makes earlier scores incomparable. Abort and start a fresh `/gan`.
 - "Playwright is slow, switch to screenshots for this round": changing the evidence path invalidates the score history. Keep `GAN_EVAL_MODE` fixed for the run.
-- "One row scored 9, so it passes": the threshold applies to the weighted total.
+- "One row scored 9, so it passes": the threshold applies to the weighted total, and the verdict must be `ship`.
 - "One more iteration will clear the plateau": two iterations without improvement is the stop condition. Close with status plateau.
 
 ## Red Flags

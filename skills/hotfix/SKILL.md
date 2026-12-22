@@ -9,7 +9,7 @@ sensitive: true
 
 ## Overview
 
-Expedited workflow for production emergencies. Prioritizes speed and minimal change over thoroughness. Every step is designed to get a safe fix deployed as fast as possible.
+Expedited workflow for production emergencies. Keeps the change minimal and the path short, with every safety step in place.
 
 ## When to Use
 
@@ -45,7 +45,7 @@ Use a short, descriptive branch name: `hotfix/null-pointer-checkout`, `hotfix/ra
 
 ### Step 3: Identify the minimal fix
 
-Read only the files directly related to the bug. Do not read surrounding code for context unless strictly necessary. Do not refactor anything.
+Read the whole files the bug lives in and the callers of what you change. Do not refactor anything.
 
 The fix must be the smallest possible change that resolves the production issue. If two approaches exist and one touches fewer lines, choose that one.
 
@@ -98,16 +98,17 @@ Mark the PR as urgent in the title: `[HOTFIX] fix(scope): <description>`.
 After the hotfix is merged to the release branch:
 
 ```
-git checkout main
-git pull origin main
+git fetch origin main
+git switch -c hotfix/<name>-backport origin/main
 git cherry-pick <hotfix-commit-hash>
+git push -u origin hotfix/<name>-backport
 ```
 
-Run tests on main to verify the cherry-pick applies cleanly. If conflicts exist, resolve them and verify.
+Run the tests before the push, resolve any conflict and verify again, then open a pull request to `main`. In a repository listed in `solo-repos.txt`, the cherry-pick may go straight to `main`.
 
 ### Step 10: Tag the patch release
 
-Tag the merged fix on the release branch, never `HEAD`. After Step 9 the checkout is `main`, whose tip is the cherry-pick and carries none of the release branch's history.
+Tag the merged fix on the release branch, never `HEAD`. After Step 9 the checkout is the backport branch, which carries none of the release branch's history.
 
 ```
 git fetch origin <release-branch>
@@ -121,7 +122,7 @@ When no release branch exists and the PR targeted `main`, tag that PR's merge co
 
 - Minimal change only. The hotfix branch exists to fix one thing and nothing else.
 - No scope creep on the hotfix branch. Another issue noticed while fixing gets its own change on main, in the same session.
-- Speed is the priority. Skip steps that do not contribute to getting the fix deployed safely.
+- Every step runs. Speed comes from the size of the change, never from a skipped check.
 - Backport must happen the same day. A fix that lives only on the release branch will be lost on the next release from main.
 - Never skip the reproduction test. A hotfix without a test is a hotfix that can regress silently.
 - If the fix is not obvious within 30 minutes, escalate. Call in another engineer. A wrong hotfix is worse than a slow hotfix.

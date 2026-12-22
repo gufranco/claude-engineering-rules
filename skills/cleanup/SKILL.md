@@ -144,7 +144,7 @@ The two-phase flow exists because cleanup is destructive: read the report, decid
 - Stop and drop the item when a candidate branch is `main`, `master`, `develop`, `staging`, `production`, or matches `release/*`.
 - Stop after the report when the invocation lacks `--apply`.
 - Stop and ask again when the user's selection names an item absent from the report.
-- Stop and keep the worktree when `git worktree list --porcelain` shows uncommitted changes in it.
+- Stop and keep the worktree when `git -C <path> status --porcelain` prints anything.
 
 ## Verification
 

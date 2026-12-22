@@ -44,6 +44,8 @@ If the route is genuinely ambiguous and the user is not reachable, pick the rout
    git switch -
    ```
 
+   A `spike/*` branch is exempt from the test and coverage gate because it is never merged. The secret, identity, and commit-format checks still apply.
+
    Stage only what the spike added or changed, never unrelated uncommitted work. Switching back removes the spike from the working tree; confirm with `git status`. Point at `spike/<slug>` from the verdict so the next reader can re-run the evidence. A spike that stays on the working branch past its verdict has stopped being a spike.
 
 ## Common Rationalizations

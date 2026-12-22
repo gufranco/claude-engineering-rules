@@ -57,7 +57,7 @@ Manage Docker containers, compose services, and the runtime. Colima-aware, runti
 2. **Detect runtime, compose, containers**, parallel: `docker context show`, resolve the Docker context per [`standards/multi-account-cli.md`](../../standards/multi-account-cli.md) and pass it per command, find compose files, `docker ps -a`.
 3. Execute the requested operation:
    - **status**: runtime info, compose services, all containers. Mention `lazydocker` if available.
-   - **build**: `<compose> build [service]`. Mention `dive` for layer analysis.
+   - **build**: `<compose> build --no-cache [service]`. Mention `dive` for layer analysis.
    - **up**: `<compose> up -d [service]`. Verify with `<compose> ps`. Show logs of unhealthy services.
    - **down**: show services, ask approval, `<compose> down`.
    - **restart**: compose restart or `docker restart` for standalone. Verify health.

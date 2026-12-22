@@ -42,7 +42,7 @@ Pick the row that matches the invocation, then follow that subcommand's section 
 
 ### Package Manager Detection
 
-`bun.lock`/`bun.lockb` = bun, `pnpm-lock.yaml` = pnpm, `yarn.lock` = yarn, `package-lock.json` = npm, which is converted to pnpm with `pnpm import` before running anything, `Cargo.toml` = cargo, `go.mod` = go, `pyproject.toml` with `uv.lock` = uv, `pyproject.toml` with `[tool.poetry]` = poetry, `pyproject.toml`/`requirements.txt` = pip. Also check `Makefile`/`Justfile` for test targets.
+`bun.lock`/`bun.lockb` = bun, `pnpm-lock.yaml` = pnpm, `yarn.lock` or `package-lock.json` = converted to pnpm with `pnpm import` before running anything, `Cargo.toml` = cargo, `go.mod` = go, `pyproject.toml` with `uv.lock` = uv, `pyproject.toml` with `[tool.poetry]` = poetry, `pyproject.toml` or `requirements.txt` alone = uv, through `uv run`. Also check `Makefile`/`Justfile` for test targets.
 
 ### Test Runner Detection
 
@@ -58,10 +58,10 @@ Run them in a container, so the host needs Docker and git only. Use the project'
 
 ```bash
 docker run --rm -v "$PWD":/work -w /work espressif/idf:v5.3.1 timeout 1200 ./scripts/test-firmware.sh
-docker run --rm -v "$PWD":/work -w /work debian:trixie-slim sh -c 'apt-get update -qq && apt-get install -y -qq iverilog make && timeout 1200 ./scripts/test-rtl.sh'
+docker run --rm -v "$PWD":/work -w /work <project-rtl-image>@sha256:<digest> timeout 1200 ./scripts/test-rtl.sh
 ```
 
-The scripts named are examples: use the project's own. Run no command that reaches a board; that is `/bench`. Coverage and baseline rules are in [`../../standards/embedded-testing.md`](../../standards/embedded-testing.md).
+The images and scripts named are examples: use the project's own. A project with no RTL image gets a Dockerfile with a pinned base and pinned tool versions, never an `apt-get install` at run time. Run no command that reaches a board; that is `/bench`. Coverage and baseline rules are in [`../../standards/embedded-testing.md`](../../standards/embedded-testing.md).
 
 ### Steps
 
@@ -167,6 +167,8 @@ Prove that each changed test file passes in every arrangement another run can pu
    python3 ~/.claude/tools/test-isolation-proof.py --cwd <package dir> --command '<runner command>' <files>
    ```
 
+   Jest, Vitest, pytest and `node:test` are detected. For any other runner, add `--runner other`. On a busy machine, `--budget <seconds>` bounds the run (default 900).
+
 4. Read every `FAIL` line. Each names the mode and the run that broke:
 
    | Mode | A failure means |
@@ -184,7 +186,9 @@ Prove that each changed test file passes in every arrangement another run can pu
 
 - A failing mode is a defect in this change. Never lower `--seeds` or `--repeat` to get a pass.
 - Never add a retry, a longer timeout, or a sleep to make a mode pass.
-- An unsupported mode, such as parallel without `pytest-xdist`, is a failure: install the plugin with the owner's approval, or report it.
+- pytest without `pytest-xdist` is a failure: install the plugin with the owner's approval, or report it.
+- A `NOT RUN` mode is recorded and does not block the push. Name it in the final reply, never as passed.
+- After a block, run the proof and push again yourself. Never hand the push to the user.
 
 ---
 
@@ -264,7 +268,7 @@ Generate test file stubs for code that lacks tests.
 ## Common Rationalizations
 
 - "The last run passed, so report it": evidence comes from a run in this session. Rerun and read the exit code.
-- "Reading the last lines of output is enough": a summary line can hide one failure above it. Gate on the exit code, then grep for `passed|failed`.
+- "Reading the last lines of output is enough": a summary line can hide one failure above it. Gate on the exit code, then read the full output for the counts.
 - "One flaky failure is noise, rerun until green": a test that fails once in five runs is flaky by the definition in `flaky`. Report it with its rate.
 - "The URL looks like staging": a hostname proves nothing. Treat a URL you cannot classify as production and ask before the perf run.
 

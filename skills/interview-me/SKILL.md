@@ -1,6 +1,6 @@
 ---
 name: interview-me
-description: One-question-at-a-time intent clarification for underspecified or ambiguous asks. Drives toward 95%+ intent confidence before any implementation. Use when user says "interview me", "grill me", "are we sure?", "stress-test my thinking", or when the request is too vague to act on without guessing. Use only while the request is underspecified; a concretely specified task proceeds straight to the work.
+description: One-question-at-a-time intent clarification for underspecified or ambiguous asks. Drives to a confidence score of 9/10 before any implementation. Use when user says "interview me", "grill me", "are we sure?", "stress-test my thinking", or when the request is too vague to act on without guessing. Use only while the request is underspecified; a concretely specified task proceeds straight to the work.
 argument-hint: "/interview-me [topic]"
 allowed-tools: "Read, Grep, Glob, Write, Edit, AskUserQuestion, Skill"
 sensitive: false
@@ -71,7 +71,7 @@ If any one is missing, skip the ADR. Do not bury easy-to-change calls in the ADR
 - Offering options with no recommendation, or a recommendation that is not listed first
 - Asking a question whose answer is in the first file the user named
 - Skipping the self-investigation step because "the user knows"
-- Writing implementation code while confidence is below 8/10
+- Writing implementation code while confidence is below 9/10
 - Restating the user's words back as a question instead of resolving them
 
 ## Verification

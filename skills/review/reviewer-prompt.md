@@ -16,7 +16,7 @@ For every issue found, explain why it matters and provide a code example showing
 
 ## Comment Format
 
-Every comment must include three things:
+Every comment must cover three things, in plain prose with no labels:
 
 1. **What's wrong:** State the issue directly.
 2. **Why it matters:** Explain the concrete risk or consequence. Not "this is bad practice" but "this will cause X when Y happens."
@@ -211,12 +211,12 @@ Authoritative drift check, run when a fresh DB is available:
 
 ```bash
 pnpm exec prisma migrate diff \
-  --from-schema-datamodel <schema.prisma path> \
-  --to-migrations <migrations dir> \
+  --from-migrations <migrations dir> \
+  --to-schema <schema.prisma path> \
   --exit-code
 ```
 
-Non-zero exit is a P0 blocking finding. Paste the full output in the review.
+`--from-migrations` replays the migrations into a shadow database, so one must be configured. These are the Prisma 7 flags; on an older version, read `prisma migrate diff --help`. Exit 2 means drift and is a P0 blocking finding: paste the full output in the review. Exit 1 means the command failed, so parity is unverified.
 
 Unmanaged objects exempt from parity, such as PostgreSQL extensions, materialized views, GIN/GiST trigram indexes, custom triggers, or RLS policies, must be named, with the unmanaged class, in the PR description or an ADR; a comment in the migration file does not count. Missing documentation is P1.
 

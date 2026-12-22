@@ -126,7 +126,7 @@ A 30-second flaky loop is barely better than no loop. A 2-second deterministic l
 
 ### Phase 4: Hypothesize and test
 
-1. **Generate 3 to 5 ranked hypotheses before testing any.** A single hypothesis anchors on the first plausible idea. Each one states a falsifiable prediction:
+1. **State the hypothesis as a falsifiable prediction.** When the loop and the code already prove the cause, one is enough. When the cause is unclear, rank 3 to 5 before testing any, because a single guess anchors on the first plausible idea. Each one states a prediction:
    - "If [specific cause] in [specific location] is the cause, then [changing Y] makes the bug disappear and [changing Z] makes it worse."
    - A hypothesis with no stateable prediction is discarded or sharpened.
 
@@ -153,7 +153,9 @@ A 30-second flaky loop is barely better than no loop. A 2-second deterministic l
 3. **Verify the fix.** Run these **in parallel**:
     - The regression test, must now pass.
     - The Phase 1 loop against the original, un-minimized scenario, must now succeed.
-    - The full test suite, must not regress.
+    - The tests covering the changed code, must not regress.
+
+    Once the fix holds, run the full gates once: formatter, full test suite, linter, build.
 
 4. **Track attempts.** Maintain a running attempt log:
 
@@ -199,12 +201,12 @@ A 30-second flaky loop is barely better than no loop. A 2-second deterministic l
 - Never proceed past 3 failed fix attempts without user input.
 - The attempt log in Phase 5 is mandatory. It prevents repeating failed approaches and gives the user visibility into the investigation.
 - When `--freeze` is active, respect the boundary. Do not edit files outside the frozen scope, even if they seem related. If a fix requires changes outside the scope, ask the user to expand or remove the freeze.
-- All fix attempts must follow the full completion gates from [`../../rules/verification.md`](../../rules/verification.md): formatter, tests, linter, build.
+- The fix that holds passes the full completion gates from [`../../rules/verification.md`](../../rules/verification.md) once: formatter, tests, linter, build. A failed attempt needs only the regression test and the loop.
 
 ## Common Rationalizations
 
 - "I can see the bug from reading the code, so the loop is overhead": the Phase 1 tripwire applies. Build the red-capable command first, then read code against it.
-- "One hypothesis is plainly right, ranking three is ceremony": a single hypothesis anchors on the first plausible idea. Write 3 to 5, each with a falsifiable prediction.
+- "One hypothesis is plainly right": then name the loop output or the line that proves it. Without that evidence, write 3 to 5, each with a falsifiable prediction.
 - "The prediction almost matched, a small tweak makes it fit": a missed prediction discards the hypothesis. Move to the next ranked one.
 - "Changing both suspects at once saves a run": then the passing run cannot say which change fixed it. Change one variable per run.
 - "A null check makes the error disappear": that treats the symptom. Find why the value is null and fix that.

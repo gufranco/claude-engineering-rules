@@ -40,7 +40,7 @@ This skill takes no arguments. Run `/setup` and it walks through everything inte
    - `docker-compose.yml` or `compose.yml`: containerized services.
    - If multiple manifest files exist, report all detected project types.
 
-2. **Check prerequisites.** For each detected project type, verify the required runtime is installed. If `which mise` finds `mise` and the project has a `.mise.toml`, `.tool-versions`, `.node-version`, `.nvmrc`, `.python-version`, `.ruby-version`, or `.terraform-version` file, run `mise install` once to install every pinned runtime, then `mise current` to verify resolution. After that, the per-runtime checks below confirm the right version is active:
+2. **Check prerequisites.** For each detected project type, verify the required runtime is installed. If `which mise` finds `mise` and the project has a `.mise.toml`, `.tool-versions`, `.node-version`, `.nvmrc`, `.python-version`, `.ruby-version`, or `.terraform-version` file, list what `mise install` would add, ask once, then run it and verify with `mise current`. After that, the per-runtime checks below confirm the right version is active:
    - Node.js: `node --version`. Compare against `.node-version`, `.nvmrc`, `.tool-versions`, `.mise.toml`, or the `engines` field in `package.json`.
    - Go: `go version`. Compare against `.tool-versions` or `.mise.toml`.
    - Rust: `rustc --version` and `cargo --version`. Compare against `rust-toolchain.toml`.
@@ -50,8 +50,7 @@ This skill takes no arguments. Run `/setup` and it walks through everything inte
 
 3. **Install dependencies.**
    - Node.js with pnpm: `pnpm install`.
-   - Node.js with yarn: `yarn install`.
-   - Node.js with npm: `npm ci`.
+   - Node.js with a `yarn.lock` or `package-lock.json`: convert it with `pnpm import`, per the pnpm rule below, then `pnpm install`. In a repository the user does not own, ask before converting.
    - Go: `go mod download`.
    - Rust: `cargo build`.
    - Python with `uv.lock` or a `pyproject.toml`: `uv sync`, per [`rules/lang/python.md`](../../rules/lang/python.md). Never a bare `pip install`.
@@ -160,8 +159,8 @@ This skill takes no arguments. Run `/setup` and it walks through everything inte
    - Prisma: `pnpm exec prisma migrate dev` or `pnpm exec prisma db push` depending on the project stage. Then `pnpm exec prisma db seed` if a seed script exists.
    - Knex: `pnpm exec knex migrate:latest` then `pnpm exec knex seed:run` if seeds exist.
    - TypeORM: `pnpm exec typeorm migration:run`.
-   - Django: `python manage.py migrate` then `python manage.py loaddata` if fixtures exist.
-   - SQLAlchemy with Alembic: `alembic upgrade head`.
+   - Django: `uv run python manage.py migrate` then `uv run python manage.py loaddata` if fixtures exist.
+   - SQLAlchemy with Alembic: `uv run alembic upgrade head`.
    - If no ORM is detected but `DATABASE_URL` exists, inform the user that manual database setup may be needed.
 
 8. **Verify the application starts.** Detect the start command:
@@ -213,7 +212,7 @@ This skill takes no arguments. Run `/setup` and it walks through everything inte
 - Never read, print, or ask in chat for a secret-shaped value. The wizard script collects it in the user's terminal, per [`rules/security.md`](../../rules/security.md).
 - Always check if services are already running before attempting to start them. Starting a second instance on the same port causes errors.
 - Always verify the application actually starts. "Dependencies installed" is not "setup complete."
-- Never install runtimes or system-level tools automatically. Report what is missing and let the user decide how to install.
+- Never install a runtime or system-level tool without asking. Report what is missing first.
 - When a step fails, report the error clearly and continue with the remaining steps where possible. A failed database migration should not prevent reporting what else was configured.
 - Use `pnpm` for every JavaScript and TypeScript project. A project with `package-lock.json` or `yarn.lock` is converted: `pnpm import`, delete the old lockfile, and pin `packageManager`.
 - When docker-compose starts a service, wait for its health check before running migrations. A started container is not a ready service.

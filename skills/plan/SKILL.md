@@ -54,14 +54,14 @@ Gather requirements, search for existing solutions, evaluate trade-offs, and pro
 
 - No arguments: interactive planning mode.
 - `<description>`: start planning with the given task.
-- `--light`: abbreviated plan without references or trade-off analysis. Produces `plan.md` only.
+- `--light`: abbreviated plan without references or trade-off analysis. Produces `context.md` and `plan.md` only.
 - `--resume`: continue from the most recent spec folder.
 - `--discover`: run a structured discovery session before planning (see Discovery Phase below).
 - `--auto`: run discovery, scope review, and engineering review automatically. Surface only decisions that need human input. Skip interactive approval between phases.
 
 ### Discovery Phase (when `--discover` or `--auto` is passed)
 
-Before step 1, run a structured discovery session. Ask these six forcing questions, one at a time:
+Before step 1, run a structured discovery session over these six questions. Answer from the request and the code first, and ask the user only what neither settles, one question at a time:
 
 1. **Problem.** What problem does this solve? Who has it today? How do they work around it?
 2. **User.** Who is the user? What is their workflow before and after this feature?
@@ -225,9 +225,9 @@ The steps below are enablers, not gates. Their order shows what becomes possible
 
 These rules apply during steps 2-4 and any research, spike, or exploration phase. They prevent context loss during long investigative sessions.
 
-**2-action rule.** After every two search, read, or browse operations, persist key findings to `references.md` in the spec folder before continuing. Do not accumulate findings only in context. Multimodal content like screenshots, PDF contents, or browser output must be captured as text immediately because it does not survive context compaction.
+**Notes per round.** At the end of each research round, persist its key findings to `references.md` in the spec folder. Do not accumulate findings only in context. Multimodal content like screenshots, PDF contents, or browser output must be captured as text immediately because it does not survive context compaction.
 
-**Read before decide.** Re-read `plan.md` before any major decision. After ~50 tool calls, the original goal drifts out of the attention window. Re-reading pushes it back in. This applies to implementation too: before starting a new phase, re-read the plan.
+**Read before a phase.** Re-read `plan.md` when a new phase starts, during research and implementation alike, and after a context compaction.
 
 **Never repeat failures.** If an action failed, the next action must be different. Track every failed attempt with its error in `decisions.md` using this format:
 
@@ -465,7 +465,7 @@ Estimate cost before running. Abort and run a simpler `/plan` flow when the cost
 - Single-writer invariant is enforced by the briefing, not by the runtime. Audit subagent responses: if any names a write tool, discard the response.
 - Generator chunks must not overlap on the same file. The decomposition step is responsible for partitioning.
 - Reviewer subagents read the proposal, not the diff. Diffs hide context.
-- Failed verification rolls back the orchestrator's writes, `git stash` before re-planning.
+- Failed verification rolls back only the files this run wrote: list them, then restore each one to its state before the run. Never a bare `git stash`, which also takes work that was already in the tree.
 
 ---
 
@@ -489,8 +489,8 @@ Estimate cost before running. Abort and run a simpler `/plan` flow when the cost
 
 ## Red Flags
 
-- Stop and re-read `context.md` and `plan.md` when a new phase starts or about 50 tool calls have passed since the last read.
-- Stop and write to `references.md` when two searches, reads, or browses have run since the last write.
+- Stop and re-read `context.md` and `plan.md` when a new phase starts or the context was compacted.
+- Stop and write to `references.md` when a research round ends with findings held only in context.
 - Stop and escalate with the attempt table when the third strike fails.
 - Stop and reshape the task when it ships a single layer or carries an acceptance criterion already true at the base commit.
 - Stop and present the plan for approval when implementation is about to start without one.

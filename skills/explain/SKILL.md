@@ -117,7 +117,7 @@ When `--depth shallow` is specified, run only steps 1-3. Skip data flow tracing,
 ## Rules
 
 - Explain for the reader's level. If the code is simple, keep the explanation short. If the code is complex, go deeper.
-- Every Mermaid diagram must be valid syntax. Test by reading it back.
+- Every Mermaid diagram must be valid syntax. Render it when a renderer is available; otherwise read it back and say it was not rendered.
 - Never fabricate design rationale. If the reason for a decision is unclear, say so.
 - Do not explain language syntax unless the user appears to be learning the language.
 - When explaining a directory, focus on the module's public API and responsibilities. Do not explain every internal helper.

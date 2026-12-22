@@ -49,34 +49,13 @@ Flags can be combined with a path: `/profile src/api --db`.
 
    When the app cannot run, state that this step was skipped and why, and mark every static finding `unmeasured`.
 
-4. **Scan for database bottlenecks.** Search the codebase for these patterns:
-   - **N+1 queries:** ORM calls inside loops or `.map()` callbacks. Grep for query methods like `.findOne`, `.findUnique`, `.find`, `.get` inside `for`, `forEach`, `.map`, `.flatMap`. Each match is a potential N+1.
-   - **Missing indexes:** read the schema or migration files. For each query that filters, sorts, or joins on a column, check if that column has an index. Cross-reference queries in service files with index definitions.
-   - **Full table scans:** queries without a WHERE clause on large tables, or queries using `LIKE '%term%'` which cannot use indexes.
-   - **Unnecessary eager loading:** ORM includes or joins that load relations not used by the calling code. Trace from the query to where its result is consumed.
-   - **Missing connection pooling:** check database configuration for pool settings. If the ORM connects without a pool, flag it.
-   - **Unbounded queries:** queries without LIMIT that could return thousands of rows. Check for missing pagination.
+4. **Scan the database access.** N+1 queries, filters and sorts with no matching index, full scans, eager loads the caller never reads, a missing connection pool, and queries with no limit.
 
-5. **Scan for API bottlenecks.** Search for these patterns:
-   - **Sequential external calls:** multiple `await fetch()` or HTTP client calls that are independent but executed sequentially instead of with `Promise.all`.
-   - **Missing caching:** repeated identical queries or computations per request without a cache layer. Look for pure functions called with the same arguments across requests.
-   - **Unbounded response sizes:** API endpoints that return entire collections without pagination.
-   - **Unnecessary serialization:** objects serialized and deserialized multiple times in the same request path.
-   - **Synchronous I/O on request paths:** file reads, DNS lookups, or crypto operations blocking the event loop.
-   - **Missing compression:** check if response compression middleware is configured.
+5. **Scan the API paths.** Independent external calls awaited in sequence, repeated work with no cache, unbounded responses, synchronous I/O on a request path, and missing compression.
 
-6. **Scan for frontend bottlenecks.** Search for these patterns:
-   - **Large bundle size:** check build output size. Look for large dependencies imported entirely when only a small part is used.
-   - **Unoptimized images:** images served without width/height, missing lazy loading, or served in non-modern formats.
-   - **Blocking resources:** synchronous scripts in `<head>`, render-blocking CSS, missing `async` or `defer` on scripts.
-   - **Excessive re-renders:** components that re-render on every parent render due to missing `memo`, `useMemo`, or `useCallback`. Look for object or array literals created inline as props.
-   - **Missing code splitting:** large route components imported statically instead of with `React.lazy` or dynamic `import()`.
+6. **Scan the frontend.** Bundle size, unoptimized images, blocking resources, needless re-renders, and routes with no code splitting. Take each number from a build report or a browser trace.
 
-7. **Scan for general algorithmic bottlenecks.** Search for these patterns:
-   - **O(n^2) algorithms:** nested loops over the same or related collections. `.find()` inside `.map()` or `.filter()`. Array includes checks inside loops where a Set would be O(1).
-   - **Unnecessary allocations in loops:** creating new arrays, objects, or strings inside tight loops that could be pre-allocated or computed once.
-   - **Missing pagination:** iterating over unbounded collections from the database or API.
-   - **Redundant computations:** the same expensive computation performed multiple times when the result could be cached or memoized.
+7. **Scan the algorithms.** Quadratic loops over related collections, allocation inside hot loops, and the same expensive result computed twice.
 
    **Firmware and RTL** replace steps 3 to 7 when the target is a device:
    - **Firmware:** task CPU share from `vTaskGetRunTimeStats`, stack high-water marks, largest free heap block, time inside critical sections and interrupt handlers, flash reads on a hot path, and the padded signed image size against its slot.

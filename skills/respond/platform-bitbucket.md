@@ -51,7 +51,7 @@ The skill never invents credentials. If neither auth pair is present, it stops P
 ```bash
 curl -s -u "$BITBUCKET_USERNAME:$BITBUCKET_APP_PASSWORD" \
   "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<id>/comments?pagelen=100" \
-  > /tmp/respond-fetch-<id>.json
+  > <scratchpad>/respond-fetch-<id>.json
 ```
 
 The response paginates via `next` URL. The skill follows pagination and concatenates pages until exhausted.
@@ -96,7 +96,7 @@ Never delete the original comment. Deletion is not resolution and it destroys th
 ## Phase 6 Step 5 Reply on Bitbucket
 
 ```bash
-cat <<'PAYLOAD' > /tmp/respond-reply-<comment-id>.json
+cat <<'PAYLOAD' > <scratchpad>/respond-reply-<comment-id>.json
 {
   "content": {
     "raw": "<draft reply body, includes the fix SHA>"
@@ -108,14 +108,14 @@ PAYLOAD
 curl -s -u "$BITBUCKET_USERNAME:$BITBUCKET_APP_PASSWORD" \
   -X POST \
   -H "Content-Type: application/json" \
-  --data @/tmp/respond-reply-<comment-id>.json \
+  --data @<scratchpad>/respond-reply-<comment-id>.json \
   "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<id>/comments"
 ```
 
 ## Phase 6 Step 7 Re-request Review on Bitbucket
 
 ```bash
-cat <<'PAYLOAD' > /tmp/respond-reviewers.json
+cat <<'PAYLOAD' > <scratchpad>/respond-reviewers.json
 {
   "reviewers": [
     { "uuid": "{<reviewer-uuid-1>}" },
@@ -127,7 +127,7 @@ PAYLOAD
 curl -s -u "$BITBUCKET_USERNAME:$BITBUCKET_APP_PASSWORD" \
   -X PUT \
   -H "Content-Type: application/json" \
-  --data @/tmp/respond-reviewers.json \
+  --data @<scratchpad>/respond-reviewers.json \
   "https://api.bitbucket.org/2.0/repositories/<workspace>/<repo>/pullrequests/<id>"
 ```
 

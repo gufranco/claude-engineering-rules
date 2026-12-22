@@ -55,7 +55,7 @@ Analyze all uncommitted changes and create semantic commits following the conven
    - Same feature/module together.
    - Unrelated changes in separate commits.
    - Tests go with the code they test.
-3. For each group: stage specific files, `git add <file>`, never `-A` or `.`, commit with format below.
+3. For each group: run format, lint, type check, and the tests covering it, then stage specific files, `git add <file>`, never `-A` or `.`, and commit with the format below. Before any push, run the full test suite and build once on the tree being pushed.
 4. Run **in parallel**: `git status`, `git log --oneline` to verify.
 5. Push logic:
    - `--push`: push immediately.
@@ -100,8 +100,8 @@ Create or update a pull request with a structured description. Supports GitHub a
 1. **Gather context** in parallel: `git status --porcelain`, `git remote get-url origin`, `git branch --show-current`. Stop if uncommitted changes or on main. Detect CLI tool, either `gh` or `glab`. **Resolve account** per [`standards/multi-account-cli.md`](../../standards/multi-account-cli.md): map the owner in the remote URL to an account and prefix every `gh` call with `GH_TOKEN=$(gh auth token --user <account>)`, never switching the global active account.
 2. **Check existing PR and base branch**, parallel: look up existing PR, detect base branch, unless `--base`. If PR exists and no `update` flag, show URL and ask. One task gets one PR per repository: when this task already has an open PR in the repository on another branch, cherry-pick these commits onto that branch and update its title and body to name every tracker key, instead of opening a second PR. A second PR opened by mistake is closed without a comment. [`hooks/pr-comment-discipline.py`](../../hooks/pr-comment-discipline.py) asks before a second `gh pr create` in one repository and session.
 3. `git fetch origin`, `git log --oneline origin/<base>..HEAD`. Stop if no commits.
-4. **Run quality gate** per [`rules/git-workflow.md`](../../rules/git-workflow.md), in order: format check, lint, type check, full test suite, build. Stop if any fails.
-5. **Update from base**: when the branch has never been pushed, `git rebase origin/<base>`; if it conflicts, `git rebase --abort` and stop. When the branch is already on the remote, never rewrite it: merge `origin/<base>` only if it conflicts, per Conflict Resolution in [`standards/git-workflow.md`](../../standards/git-workflow.md).
+4. **Update from base**: when the branch has never been pushed, `git rebase origin/<base>`; if it conflicts, `git rebase --abort` and stop. When the branch is already on the remote, never rewrite it: merge `origin/<base>` only if it conflicts, per Conflict Resolution in [`standards/git-workflow.md`](../../standards/git-workflow.md).
+5. **Run quality gate** on the updated tree per [`rules/git-workflow.md`](../../rules/git-workflow.md), in order: format check, lint, type check, full test suite, build. Stop if any fails.
 6. **Check PR size**, parallel: `git diff origin/<base>...HEAD --stat` and full diff. Warn at 400+ lines, confirm at 1000+.
 7. **Self-review**: scan for debug statements, TODO/FIXME, accidentally committed files, binaries.
 8. **Extract context and capture visual evidence**: check branch and commits for ticket patterns. When the diff touches a web, mobile, desktop, or terminal surface, capture `Before` from the base commit in a `git worktree` and `After` from the branch, same data, viewport, theme, and locale, at device scale 2 or more with the longer side at least 1600 px. Capture the full page, unclipping an inner scroll container with `height: auto` first, never `overflow: visible`; scale every image in the set to one pixel width, never pad; group desktop and mobile under their own headings, with alt text naming device and viewport, such as `After: Mobile 320 px, default queue`. A new page states it has no Before. Recipes per surface: "Visual Evidence In Published Text" in [`standards/frontend-render-gate.md`](../../standards/frontend-render-gate.md). This step is never skipped; [`hooks/frontend-render-gate.py`](../../hooks/frontend-render-gate.py) blocks the PR without the images.
@@ -186,7 +186,7 @@ Monitor CI/CD pipeline checks and diagnose failures. Diagnosis only, no auto-fix
 2. Check for PR, or use provided number. Fall back to branch pipelines.
 3. Check status: `GH_TOKEN=$(gh auth token --user <account>) gh pr checks` or `glab ci status`.
 4. If passing, report and stop.
-5. If running, poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 60 seconds, at most 20 times, and every 3 minutes while the run is `queued`; GitLab: `glab ci status -F json` on the same schedule. Report and stop when the poll budget runs out.
+5. If running, poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule. Report and stop when the poll budget runs out.
 6. If failed: fetch logs, parallel with `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --log-failed` or `glab ci trace <job-id>`. Search for existing fixes first.
 7. Present diagnosis per failure: check name, URL, error, log excerpt.
 8. Suggest next steps but do not auto-fix.
@@ -217,7 +217,7 @@ Manage git worktrees for parallel development.
 
 1. Verify inside a worktree.
 2. Gather state, parallel: status, commits, task file, remote, branch. **Resolve account** as in `pr` step 1.
-3. Stage and commit, worktrees are task-scoped. Remove `.worktree-task.md` from staging.
+3. Run the quality gate as in `pr` step 5, then stage and commit, worktrees are task-scoped. Remove `.worktree-task.md` from staging.
 4. Push with `-u`.
 5. Create PR using task description. Follow PR conventions.
 6. Show PR URL.
@@ -259,7 +259,7 @@ If no PR exists and the caller invoked `--pipeline`, fall through to the `pr` fl
 
 ### Step 2: Wait for CI checks
 
-- With PR: read the run IDs from `GH_TOKEN=$(gh auth token --user <account>) gh pr checks`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 60 seconds, at most 20 times, and every 3 minutes while the run is `queued`; GitLab: `glab ci status -F json` on the same schedule.
+- With PR: read the run IDs from `GH_TOKEN=$(gh auth token --user <account>) gh pr checks`, then poll a one-shot `GH_TOKEN=$(gh auth token --user <account>) gh run view <id> --json status,conclusion` every 3 minutes, at most 20 times; GitLab: `glab ci status -F json` on the same schedule.
 - Without PR, only when CI fires on push, e.g. branch protections or scheduled workflows: the same bounded poll on the run ID from `GH_TOKEN=$(gh auth token --user <account>) gh run list --branch <branch> --limit 1`.
 - When the poll budget runs out, report and stop. Schedule a wakeup and re-poll if the loop is still active.
 
@@ -274,7 +274,7 @@ Fetch failed logs, parallel. Search for existing fixes first. Present diagnosis 
 
 ### Step 5: Fix CI failure
 
-- Apply fix, stage specific files, commit, its own commit, conventional format, push.
+- Fix every failure from this run, each in its own conventional commit with specific files staged. Run the full gate once, then push once.
 - Return to Step 2 on the new SHA.
 - Stop only on user request or after the guardrail cycle limit.
 
@@ -311,7 +311,7 @@ This loop handles bot findings, and a bot thread receives no reply, per [`../../
 
 #### 6c: Apply fixes
 
-Group related fixes per file when possible. Run formatter, linter, typechecker, tests, and build locally before committing. Push once per logical fix group.
+Group related fixes per file when possible. Run format, lint, type check, and the covering tests before each commit. Run the full suite and build once, then push the whole round once.
 
 #### 6d: Close each item
 
@@ -343,7 +343,7 @@ GitLab uses `glab api` with the discussion resolve endpoint. Bitbucket Cloud res
 
 #### 6e: Loop back
 
-After every push triggered by Step 6, return to Step 2. New AI tools often re-review the new SHA and may post fresh threads. The loop is not complete until a full pass finds zero open AI threads AND CI is green on the same SHA.
+After every push triggered by Step 6, return to Step 2. New AI tools often re-review the new SHA and may post fresh threads. Stop after two bot rounds, or sooner when a round yields no verified fix: resolve what does not hold and finish once CI is green on the same SHA.
 
 ### Step 7: Final verification and exit
 

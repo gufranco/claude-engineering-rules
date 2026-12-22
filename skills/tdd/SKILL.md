@@ -112,9 +112,11 @@ Look for:
 - Names that no longer match the new behavior.
 - Functions that grew past the file's typical size.
 
-Run the full test file after every refactor change. The bar is zero failing tests, zero new warnings.
+Run the test file once the refactor is complete. The bar is zero failing tests, zero new warnings.
 
 ### 6. Verify gates
+
+Run these once, after the last cycle of the task.
 
 - Format, lint, typecheck, full test suite, build. Apply the Local Quality Gate section of [`standards/git-workflow.md`](../../standards/git-workflow.md).
 - Coverage for the changed file at 100%. Apply the Coverage section of [`standards/testing.md`](../../standards/testing.md).

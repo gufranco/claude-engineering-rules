@@ -281,4 +281,4 @@ Tests cover:
 - Quantify everything: number of tests, coverage percentage, number of endpoints, specific TypeScript flags enabled, specific ESLint rules configured.
 - Include exact version numbers in the Tech Stack table, pulled from the lockfile or config files.
 - The title must include the company name and role if known. Format: `# {Company} {Role}: Technical Assessment`. If unknown, use `# [Project Name]: Technical Assessment`.
-- Commit the README as a separate commit: `docs: add technical README with architecture and design decisions`.
+- Commit the README as a separate commit: `docs: add technical readme`.

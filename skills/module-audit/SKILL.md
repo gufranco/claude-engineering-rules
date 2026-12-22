@@ -3,7 +3,7 @@ name: module-audit
 description: Survey a codebase for shallow modules and produce a ranked report of consolidation opportunities with before-and-after diagrams.
 disable-model-invocation: true
 argument-hint: "/module-audit [path] [--html]"
-allowed-tools: "Read, Grep, Glob, Bash, Agent, Skill"
+allowed-tools: "Read, Write, Edit, Grep, Glob, Bash, Agent, Skill"
 ---
 
 ## Overview
@@ -90,7 +90,7 @@ The classification chooses the testing strategy and the seam shape.
 
 ### 5. Produce the report
 
-Default output: a Markdown file written to `$TMPDIR/module-audit-<timestamp>.md`. With `--html`, write an HTML file at the same path with `.html` instead of `.md` and open it.
+Default output: a Markdown file at `<root>/module-audit-<timestamp>.md`, where `<root>` is the local workspace per [`project-workspace.md`](../../rules/project-workspace.md). With `--html`, write an HTML file at the same path with `.html` instead of `.md` and open it.
 
 For each candidate, one section:
 
