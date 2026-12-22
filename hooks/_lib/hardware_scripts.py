@@ -22,6 +22,7 @@ SOURCE_HEADS: Final = SHELLS | {"source", "."}
 UV_HEADS: Final = frozenset({"uv", "uvx", "pipx"})
 PYTHON_SUFFIXES: Final = (".py", ".pyw")
 SHELL_SUFFIXES: Final = (".sh", ".bash", ".zsh")
+STDIN_OPERAND: Final = "-"
 
 
 class ScriptUnreadableError(RuntimeError):
@@ -75,6 +76,8 @@ def _first_operand(
 ) -> int | None:
     skip = False
     for index, word in enumerate(words[1:], start=1):
+        if word == STDIN_OPERAND and not skip:
+            return None
         if skip or word.startswith("-"):
             skip = not skip and word in value_flags
             continue
