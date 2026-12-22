@@ -5,7 +5,7 @@
 Use pnpm with workspaces. pnpm's content-addressable storage deduplicates dependencies across packages, and strict node_modules isolation prevents phantom dependencies.
 
 - Define workspaces in `pnpm-workspace.yaml`.
-- Pin the pnpm version with Corepack: `"packageManager": "pnpm@9.x.x"` in the root `package.json`.
+- Pin the pnpm version in the root `package.json`, such as `"packageManager": "pnpm@9.x.x"`, and install it in CI with `pnpm/action-setup`, which reads that field. Node 26 no longer bundles Corepack.
 - Commit `pnpm-lock.yaml`. Never `.npmrc` overrides that change hoisting behavior without team agreement.
 
 In `pnpm-workspace.yaml`:

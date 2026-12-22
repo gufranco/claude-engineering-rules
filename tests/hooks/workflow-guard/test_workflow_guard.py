@@ -130,3 +130,17 @@ def test_the_disable_variable_lets_a_blocked_workflow_through(tool_use, run_hook
 
     # Assert
     assert (result.code, result.stderr) == (0, "")
+
+
+def test_the_fix_installs_pnpm_through_the_setup_action(tool_use, run_hook):
+    # Arrange
+    content = WORKFLOW.replace("ubuntu-26.04", "macos-latest")
+    payload = tool_use("Write", {"file_path": PATH, "content": content})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    _code, stderr = assert_blocked(result, "moving label")
+    assert "pnpm/action-setup" in stderr
+    assert "corepack" not in stderr
