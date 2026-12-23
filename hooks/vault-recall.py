@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import signal
 import sys
 from pathlib import Path
 from importlib.abc import Loader
@@ -13,6 +14,8 @@ from typing import cast
 
 ENV_VAR = "VAULT_RECALL_DISABLE"
 VAULT_VAR = "SECOND_BRAIN_VAULT"
+DEADLINE_VAR = "VAULT_RECALL_DEADLINE_S"
+DEFAULT_DEADLINE_S = "8"
 MIN_PROMPT_WORDS = 4
 MAX_NOTES = 3
 MAX_CHARS = 2000
@@ -24,6 +27,10 @@ HEADER = (
     "this prompt. Read a note before answering from it. Their presence here is "
     "a lexical match, never a guarantee of relevance.\n\n"
 )
+
+
+class RecallDeadline(BaseException):
+    pass
 
 
 def resolve_vault() -> Path | None:
@@ -74,10 +81,17 @@ def load_notespec(root: Path) -> ModuleType | None:
     return _import("_vault_notespec", root / ".ci" / "notespec.py")
 
 
-def note_text(root: Path, title: str) -> tuple[Path, str] | None:
-    for path in root.rglob(f"{title}.md"):
-        return path, path.read_text(encoding="utf-8", errors="replace")
-    return None
+def note_paths(root: Path) -> dict[str, Path]:
+    paths: dict[str, Path] = {}
+    for folder, subfolders, names in os.walk(root):
+        subfolders[:] = [name for name in subfolders if not name.startswith(".")]
+        found = {
+            name.removesuffix(".md"): Path(folder, name)
+            for name in (*subfolders, *names)
+            if name.endswith(".md")
+        }
+        paths = {**found, **paths}
+    return paths
 
 
 def in_scope(kn: ModuleType | None, text: str, cwd: str) -> bool:
@@ -99,11 +113,12 @@ def preamble_of(text: str) -> str:
 
 def render(root: Path, titles: list[str], kn: ModuleType | None, cwd: str) -> str:
     blocks = []
+    paths = note_paths(root)
     for title in titles:
-        found = note_text(root, title)
-        if found is None:
+        path = paths.get(title)
+        if path is None:
             continue
-        _, text = found
+        text = path.read_text(encoding="utf-8", errors="replace")
         if not in_scope(kn, text, cwd):
             continue
         summary = preamble_of(text)
@@ -143,9 +158,19 @@ def main() -> int:
     return 0
 
 
+def _stop(_signum: int, _frame: object) -> None:
+    raise RecallDeadline
+
+
 def run() -> int:
+    signal.signal(signal.SIGALRM, _stop)
+    signal.setitimer(
+        signal.ITIMER_REAL, float(os.environ.get(DEADLINE_VAR, DEFAULT_DEADLINE_S))
+    )
     try:
         return main()
+    except RecallDeadline:
+        return 0
     except OSError as error:
         sys.stderr.write(f"vault-recall: recall skipped: {error}\n")
         return 0

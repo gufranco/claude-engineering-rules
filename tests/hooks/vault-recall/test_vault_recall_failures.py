@@ -186,3 +186,31 @@ def test_an_unreadable_note_is_reported_and_skipped(tmp_path: Path) -> None:
     # Assert
     assert (proc.returncode, proc.stdout) == (0, "")
     assert proc.stderr.startswith("vault-recall: recall skipped: ")
+
+
+def test_a_recall_past_its_deadline_gives_up_silently(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    stuck = "import time\n\n\ndef build_index(root):\n    time.sleep(600)\n"
+    vault = _vault(tmp_path, stuck, {"Pool": _note("Pool summary.")})
+    monkeypatch.setenv("VAULT_RECALL_DEADLINE_S", "0.2")
+
+    # Act
+    proc = _run(vault, _prompt())
+
+    # Assert
+    assert (proc.returncode, proc.stdout, proc.stderr) == (0, "", "")
+
+
+def test_a_note_inside_a_hidden_folder_is_never_injected(tmp_path: Path) -> None:
+    # Arrange
+    vault = _vault(tmp_path, LISTING_RANKER.format(titles=["Vendored"]), {})
+    (vault / ".venv").mkdir()
+    (vault / ".venv" / "Vendored.md").write_text(_note("Not a note."), encoding="utf-8")
+
+    # Act
+    proc = _run(vault, _prompt())
+
+    # Assert
+    assert (proc.returncode, proc.stdout) == (0, "")
