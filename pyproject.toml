@@ -17,7 +17,7 @@ dev = [
   "zizmor==1.33.1",
   "pre-commit==4.7.0",
   "PyYAML==6.0.5",
-  "types-PyYAML==6.0.12.20261220",
+  "types-PyYAML==6.0.12.20261226",
 ]
 
 [tool.uv]
