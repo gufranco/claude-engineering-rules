@@ -21,13 +21,7 @@ FENCE_PREFIXES = ("```", "~~~")
 BOX_DRAWING_RE = re.compile(r"[\u2500-\u257F]")
 
 EMOJI_RE = re.compile(
-    "["
-    "\U0001f300-\U0001faff"
-    "\U00002600-\U000027bf"
-    "\U0001f1e6-\U0001f1ff"
-    "\U0000fe0f"
-    "\U0000200d"
-    "]"
+    "[\U0001f300-\U0001faff]|[\U0001f1e6-\U0001f1ff]|[\u2600-\u27bf\ufe0f\u200d]"
 )
 
 from _lib.bypass import is_bypassed  # noqa: E402

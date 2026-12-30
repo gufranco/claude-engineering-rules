@@ -22,10 +22,10 @@ YAML_BLOCK_INDICATOR = re.compile(
 )
 
 
-SCRIPT_BODY = re.compile(r"<script\b[^>]*>(.*?)</script\s*>", re.I | re.S)
+SCRIPT_BODY = re.compile(r"<script\b[^>]*>(.*?)</script(?:[\s/][^>]*)?>", re.I | re.S)
 
 
-STYLE_BODY = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
+STYLE_BODY = re.compile(r"<style\b[^>]*>(.*?)</style(?:[\s/][^>]*)?>", re.I | re.S)
 
 
 TEX_VERBATIM = re.compile(

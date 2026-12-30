@@ -84,6 +84,9 @@ FLAGGED: list[tuple[str, str, tuple[int, ...]]] = [
     ("web/a.html", "<!-- note -->\n<p>x</p>\n", (1,)),
     ("web/a.html", "<script>\n// note\nlet x = 1\n</script>\n", (2,)),
     ("web/a.html", "<style>\n/* note */\n</style>\n", (2,)),
+    ("web/a.html", "<script>\n// note\n</script\t\n bar>\n", (2,)),
+    ("web/a.html", "<style>\n/* note */\n</style\t\n bar>\n", (2,)),
+    ("web/a.html", "<script>\nf()</script-x>\n// note\n</script/>\n", (3,)),
     (
         "web/a.vue",
         "<template><p/></template>\n<script setup>\n/* note */\n</script>\n",

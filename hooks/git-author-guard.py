@@ -30,14 +30,13 @@ HOST_DERIVED_EMAIL = re.compile(
 
 UNSIGNED_STATES = frozenset({"N", "B"})
 
+GIT_WITH_SHORT_OPTIONS = r"\bgit\b(?:\s+-(?:[cC]\s+[^\s-]\S*|[a-zA-Z]+(?:=\S+)?))*\s+"
+
 COMMIT_TRIGGERS = re.compile(
-    r"\bgit\b(?:\s+-(?:c\s+\S+|C\s+\S+|[a-zA-Z]+(?:=\S+)?))*\s+"
-    r"(?:commit|cherry-pick|rebase|revert|merge)\b"
+    rf"{GIT_WITH_SHORT_OPTIONS}(?:commit|cherry-pick|rebase|revert|merge)\b"
 )
 
-PUSH_TRIGGER = re.compile(
-    r"\bgit\b(?:\s+-(?:c\s+\S+|C\s+\S+|[a-zA-Z]+(?:=\S+)?))*\s+push\b"
-)
+PUSH_TRIGGER = re.compile(rf"{GIT_WITH_SHORT_OPTIONS}push\b")
 
 CONFIG_USER_WRITE = re.compile(r"\bgit\s+config\b(?P<rest>[^|;&]*)")
 

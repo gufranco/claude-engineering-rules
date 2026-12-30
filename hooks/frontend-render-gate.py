@@ -60,7 +60,7 @@ RENDER_LEVEL_CHECK = re.compile(
     re.IGNORECASE,
 )
 
-GIT_COMMIT_INVOCATION = re.compile(r"\bgit\s+(?:-\S+\s+|--\S+(?:=\S+)?\s+)*commit\b")
+GIT_COMMIT_INVOCATION = re.compile(r"\bgit\s+(?:-\S+\s+)*commit\b")
 DEFAULT_BASES = ("origin/HEAD", "origin/main", "origin/master", "main", "master")
 
 CAPTURE_SUFFIXES = (".png", ".ppm", ".bmp", ".webp")

@@ -30,7 +30,7 @@ ON_KEY = re.compile(r"^['\"]?on['\"]?:\s*(?P<inline>[^#]*?)\s*(?:#.*)?$")
 YAML_KEY = re.compile(r"^(?P<indent>[ \t]*)(?P<name>[A-Za-z_][\w-]*)\s*:")
 TRIGGER_NAME = re.compile(r"[A-Za-z_][\w-]*")
 CANCELS = re.compile(
-    r"^concurrency:(?:\n[ \t]+.*)*?\n[ \t]+cancel-in-progress:\s*true", re.MULTILINE
+    r"^concurrency:(?:\n[ \t].*)*?\n[ \t]+cancel-in-progress:\s*true", re.MULTILINE
 )
 ANY_CANCEL = re.compile(r"^[ \t]*cancel-in-progress:\s*true\b", re.MULTILINE)
 STEPS = re.compile(r"^\s+steps:\s*$", re.MULTILINE)

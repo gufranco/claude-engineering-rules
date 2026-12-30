@@ -210,6 +210,17 @@ class RenderGateTest(unittest.TestCase):
         # Assert
         self.assertEqual(result.returncode, ALLOW)
 
+    def test_a_long_run_of_git_options_is_read_in_linear_time(self):
+        # Arrange
+        staged = ["src/components/Card.tsx"]
+        command = "git -A" + " --a=b=c" * 60 + " commits"
+
+        # Act
+        result = run_hook(staged, command=command)
+
+        # Assert
+        self.assertEqual(result.returncode, ALLOW)
+
     def test_ignores_non_bash_tools(self):
         # Arrange
         payload = json.dumps(

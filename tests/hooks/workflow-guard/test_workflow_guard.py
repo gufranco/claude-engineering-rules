@@ -144,3 +144,18 @@ def test_the_fix_installs_pnpm_through_the_setup_action(tool_use, run_hook):
     _code, stderr = assert_blocked(result, "moving label")
     assert "pnpm/action-setup" in stderr
     assert "corepack" not in stderr
+
+
+def test_a_concurrency_block_of_blank_indented_lines_is_read_in_linear_time(
+    tool_use, run_hook
+):
+    # Arrange
+    blank_lines = ("\t" * 12 + "\n") * 40
+    content = WORKFLOW.replace("  cancel-in-progress: true\n", blank_lines)
+    payload = tool_use("Write", {"file_path": PATH, "content": content})
+
+    # Act
+    result = run_hook(HOOK, payload)
+
+    # Assert
+    assert_blocked(result, "no top-level concurrency group")
