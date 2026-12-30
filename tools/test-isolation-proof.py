@@ -47,7 +47,7 @@ DEFAULT_COMMANDS = {
     Runner.NODE: ("node", "--test"),
 }
 XDIST_FLAG = re.compile(r"^\s+-n\b", re.MULTILINE)
-QUIET_FLAGS = frozenset({"-q", "-qq", "--quiet"})
+LIST_BY_NAME = ("--collect-only", "--verbosity=-1", "--rootdir=.")
 ADDOPTS = "PYTEST_ADDOPTS"
 COLLECT_TIMEOUT_S = 300
 GIT_TIMEOUT_S = 30
@@ -211,19 +211,19 @@ def _capture(
 def _pytest_facts(
     command: tuple[str, ...], cwd: Path, files: Sequence[str], timeout: int
 ) -> tuple[tuple[str, ...], bool, tuple[str, ...]]:
-    verbose = tuple(arg for arg in command if arg not in QUIET_FLAGS)
     timeout = max(timeout, COLLECT_TIMEOUT_S)
-    collected = _capture(
-        (*verbose, *NO_RANDOMLY, "--collect-only", "-q", *files), cwd, timeout
-    )
+    collected = _capture((*command, *NO_RANDOMLY, *LIST_BY_NAME, *files), cwd, timeout)
     if collected.returncode != 0:
         raise ProofError(
             f"could not collect the tests:\n{collected.stdout}{collected.stderr}"
         )
+    node_ids = parse_node_ids(collected.stdout)
+    if not node_ids:
+        raise ProofError(f"pytest listed no test by name:\n{collected.stdout}")
     helped = _capture((*command, "--help"), cwd, timeout)
     uncovered = (NO_COVERAGE_FLAG,) if NO_COVERAGE_FLAG in helped.stdout else ()
     return (
-        parse_node_ids(collected.stdout),
+        node_ids,
         bool(XDIST_FLAG.search(helped.stdout)),
         uncovered,
     )

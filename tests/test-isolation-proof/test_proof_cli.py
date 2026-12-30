@@ -599,3 +599,67 @@ def test_a_sibling_conftest_and_a_coverage_gate_do_not_fail_the_proof(
 
     # Assert
     assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()
+
+
+QUIET_PACKAGE = '[tool.pytest.ini_options]\ntestpaths = ["tests"]\naddopts = "-q"\n'
+
+
+def test_a_quiet_package_below_the_start_folder_still_shuffles_each_test(
+    tool, repo, capsys
+):
+    # Arrange
+    _write(
+        repo,
+        {
+            "tools/pyproject.toml": QUIET_PACKAGE,
+            "tools/tests/test_order.py": ORDER_DEPENDENT,
+        },
+    )
+
+    # Act
+    code = tool.main(
+        ["--cwd", str(repo), "--command", PYTEST, *FAST, "tools/tests/test_order.py"]
+    )
+
+    # Assert
+    out = capsys.readouterr().out
+    assert (code, "PASS alone" in out, "FAIL shuffled: exit 1" in out) == (
+        1,
+        True,
+        True,
+    )
+
+
+def test_a_helper_in_a_quiet_package_is_proved_beside_the_test_that_loads_it(
+    tool, repo, capsys
+):
+    # Arrange
+    files = {
+        "tools/tests/numbers_help.py": "def doubled(value):\n    return value * 2\n",
+        "tools/tests/test_double.py": (
+            "from numbers_help import doubled\n\n\n"
+            "def test_doubles():\n    assert doubled(2) == 4\n"
+        ),
+    }
+    _write(repo, {"tools/pyproject.toml": QUIET_PACKAGE, **files})
+
+    # Act
+    code = tool.main(["--cwd", str(repo), "--command", PYTEST, *FAST, *files])
+
+    # Assert
+    assert (code, set(_record(repo))) == (0, set(files)), capsys.readouterr()
+
+
+def test_a_collection_that_names_no_test_proves_nothing(tool, repo, capsys):
+    # Arrange
+    _write(repo, {"tests/test_math.py": CLEAN})
+    stub = _stub(repo, "pytest", 'echo "tests/test_math.py: 1"')
+
+    # Act
+    code = tool.main(
+        ["--cwd", str(repo), "--command", str(stub), *FAST, "tests/test_math.py"]
+    )
+
+    # Assert
+    assert (code, "listed no test by name" in capsys.readouterr().err) == (2, True)
+    assert not (repo / ".git" / "test-isolation-proof.json").exists()
