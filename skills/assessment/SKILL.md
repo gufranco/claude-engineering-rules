@@ -309,7 +309,7 @@ This skill accepts optional arguments after `/assessment`:
 
    Pin the runtime version in the pipeline to match the project's version manager config. Prefer `.mise.toml` or `.tool-versions` so a single `mise install` step pins every runtime. Legacy file fallbacks: `.node-version`, `.nvmrc`, `.python-version`, `.ruby-version`, `.terraform-version`, `rust-toolchain.toml`. Use caching for dependencies to speed up runs. Set `fail-fast: true` so the pipeline stops at the first failure.
 
-   For GitHub Actions, follow the CI rules in [`rules/git-workflow.md`](../../rules/git-workflow.md): look up the current major of each `actions/*` action before writing it, pin third-party actions to a full SHA, and use a pinned Ubuntu LTS label. Use matrix strategy only when the project needs to support multiple runtime versions.
+   For GitHub Actions, follow the CI rules in [`rules/git-workflow.md`](../../rules/git-workflow.md): look up the current release of each action before writing it, pin every action to that release's full SHA with the version in a trailing comment, and use a pinned Ubuntu LTS label. Use matrix strategy only when the project needs to support multiple runtime versions.
 
    This is a single commit: `ci: add GitHub Actions pipeline for lint, typecheck, build, and test`.
 

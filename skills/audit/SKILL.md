@@ -329,7 +329,7 @@ Fast security gate for routine use. Three focused checks that catch the highest-
 3. **CI/CD pipeline security review.** Audit workflow files:
    - Check for `pull_request_target` triggers with checkout of PR code, which enables code injection.
    - Check for secrets passed to steps that run user-controlled code.
-   - Check for third-party actions not pinned to a full commit SHA. `actions/*` may use a version tag, per [`rules/git-workflow.md`](../../rules/git-workflow.md); in a repository from outside, report tags as [`trust-patterns.md`](trust-patterns.md) Section E rates them.
+   - Check for actions not pinned to a full commit SHA, `actions/*` included, per [`rules/git-workflow.md`](../../rules/git-workflow.md); report tags as [`trust-patterns.md`](trust-patterns.md) Section E rates them.
    - Check for overly permissive `permissions` blocks.
    - Check for self-hosted runners on public repos.
    - Verify OIDC is used for cloud provider authentication where possible.

@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: step-security/harden-runner@{PINNED} # v2.22.3
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@{PINNED} # v7.0.1
       - run: corepack pnpm install --frozen-lockfile
 """
 

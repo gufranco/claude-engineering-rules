@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "hooks"))
 from _lib.workflow_rules import find, is_workflow  # noqa: E402
 
 PINNED = "a" * 40
+CHECKOUT = f"actions/checkout@{PINNED} # v7.0.1"
 
 CLEAN = f"""name: CI
 on:
@@ -26,7 +27,7 @@ jobs:
       - uses: step-security/harden-runner@{PINNED} # v2.22.3
         with:
           egress-policy: audit
-      - uses: actions/checkout@v6
+      - uses: {CHECKOUT}
       - uses: ./.github/actions/setup
       - name: npm is not used here
         run: corepack pnpm install --frozen-lockfile
@@ -138,6 +139,27 @@ def test_a_third_party_action_on_a_tag_or_branch_blocks(uses):
 
 
 @pytest.mark.parametrize(
+    "uses", ["actions/checkout@v7", "github/codeql-action/init@v4"]
+)
+def test_a_github_owned_action_on_a_tag_is_advisory(uses):
+    # Arrange
+    text = CLEAN.replace(CHECKOUT, uses)
+
+    # Act
+    result = _messages(text)
+
+    # Assert
+    assert result == [
+        (
+            16,
+            f"uses {uses}: an action must be pinned to a full 40-character commit "
+            "SHA with the version in a trailing comment",
+            False,
+        )
+    ]
+
+
+@pytest.mark.parametrize(
     "command",
     [
         "npm ci",
@@ -214,7 +236,7 @@ def test_a_reusable_workflow_needs_no_concurrency_group():
 def test_a_job_without_harden_runner_is_advisory():
     # Arrange
     text = CLEAN + (
-        "  lint:\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: actions/checkout@v6\n"
+        f"  lint:\n    runs-on: ubuntu-26.04\n    steps:\n      - uses: {CHECKOUT}\n"
     )
 
     # Act
@@ -277,8 +299,8 @@ def test_a_homebrew_tap_may_run_on_macos(path):
 def test_a_workflow_using_a_macos_only_tool_may_run_on_macos(step):
     # Arrange
     text = CLEAN.replace("ubuntu-26.04", "macos-15").replace(
-        "      - uses: actions/checkout@v6\n",
-        f"      - uses: actions/checkout@v6\n{step}",
+        f"      - uses: {CHECKOUT}\n",
+        f"      - uses: {CHECKOUT}\n{step}",
     )
 
     # Act

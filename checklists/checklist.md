@@ -933,7 +933,7 @@ Reference: [`standards/infrastructure.md`](../standards/infrastructure.md) cover
 - [ ] Rollback automated or one-click? Not a multi-step manual process.
 - [ ] Every job runs on the newest GA Ubuntu LTS label? No macOS runner and no `-latest` label.
 - [ ] `step-security/harden-runner` is the first step of every job?
-- [ ] `actions/*` and `github/*` pinned to a version tag, every third-party action to a full commit SHA with the version in a trailing comment?
+- [ ] Every action, `actions/*` and `github/*` included, pinned to a full commit SHA with the version in a trailing comment?
 - [ ] Every `push` or `pull_request` workflow has a top-level `concurrency` group with `cancel-in-progress: true`?
 - [ ] CI calls the same Makefile or package-script targets as the local gate, and the local gate ran from a fresh clone of the commit with locked installs?
 

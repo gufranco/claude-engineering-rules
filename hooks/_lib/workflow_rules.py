@@ -44,7 +44,7 @@ MOVING_MESSAGE = (
     f"runs-on uses a moving label that changes image without a commit; pin {NEWEST_LTS}"
 )
 UNPINNED_MESSAGE = (
-    "uses {ref}: a third-party action must be pinned to a full 40-character "
+    "uses {ref}: an action must be pinned to a full 40-character "
     "commit SHA with the version in a trailing comment"
 )
 TOOL_MESSAGE = (
@@ -100,9 +100,8 @@ def _action(number: int, line: str) -> list[Finding]:
     ref = match.group("ref")
     if ref.startswith(("./", "docker://")) or PINNED_SHA.search(ref):
         return []
-    if ref.split("/", 1)[0] in FIRST_PARTY_OWNERS:
-        return []
-    return [Finding(number, UNPINNED_MESSAGE.format(ref=ref))]
+    third_party = ref.split("/", 1)[0] not in FIRST_PARTY_OWNERS
+    return [Finding(number, UNPINNED_MESSAGE.format(ref=ref), blocking=third_party)]
 
 
 def _tool(number: int, line: str) -> list[Finding]:
