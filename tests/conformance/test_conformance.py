@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 
 from _helpers.cov_env import apply_coverage_env
+from _helpers.timeouts import SUBPROCESS_TIMEOUT_S
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOOK_PATH = REPO_ROOT / "hooks" / "mutation-method-blocker.py"
 CASES_DIR = Path(__file__).parent / "cases"
 
-HOOK_TIMEOUT_S = 6.0
 DEFAULT_CASE_FILE = "/repo/src/business/conformance.ts"
 VERDICT_TO_EXIT_CODE = {
     "allow": 0,
@@ -77,7 +77,7 @@ def _run_hook(payload: dict[str, object]) -> tuple[int, str]:
         capture_output=True,
         text=True,
         env=apply_coverage_env(dict(os.environ)),
-        timeout=HOOK_TIMEOUT_S,
+        timeout=SUBPROCESS_TIMEOUT_S,
         check=False,
     )
     return proc.returncode, proc.stderr
