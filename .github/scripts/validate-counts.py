@@ -90,6 +90,8 @@ def derive_counts(base_dir=CLAUDE_DIR):
     }
 
 
+DIGIT = re.compile(r"\d")
+
 COUNT_CHECKS = [
     (
         r"\*\*(\d+)\*\*\s*(?:always-on|universal)\s+rules\b",
@@ -225,6 +227,11 @@ def _match_mismatches(prefix, count_key, match, counts):
     return [f"{prefix}found {found}, expected {expected}"]
 
 
+def _lines_with_a_number(content):
+    lines = enumerate(content.splitlines(), 1)
+    return [(number, line) for number, line in lines if DIGIT.search(line)]
+
+
 def scan_file(filepath, counts, base_dir=CLAUDE_DIR):
     mismatches = []
     matched_labels = set()
@@ -234,7 +241,7 @@ def scan_file(filepath, counts, base_dir=CLAUDE_DIR):
     except (OSError, UnicodeDecodeError) as error:
         return [f"  {filepath}: unreadable: {error}"], matched_labels
     rel_path = os.path.relpath(filepath, base_dir)
-    for line_num, line in enumerate(content.splitlines(), 1):
+    for line_num, line in _lines_with_a_number(content):
         for pattern, count_key, desc in COUNT_CHECKS:
             prefix = f"  {rel_path}:{line_num}: {desc}: "
             for match in re.finditer(pattern, line):
