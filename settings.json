@@ -93,7 +93,6 @@
       "SendMessage"
     ]
   },
-  "model": "opus",
   "hooks": {
     "PostCompact": [
       {
@@ -1970,6 +1969,9 @@
       "effortLevel": "high"
     },
     "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "high"
     }
   },
