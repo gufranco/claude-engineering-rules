@@ -147,3 +147,62 @@ def test_push_by_the_configured_identity_without_signing_is_allowed(
 
     # Assert
     assert_allowed(result)
+
+
+def merge_base_with_foreign_commit(
+    repo: Path, env: dict[str, str], publish_to: str | None
+) -> None:
+    git(repo, env, "checkout", "-q", "-b", "feature")
+    git(repo, env, "commit", "-q", "--allow-empty", "-m", "feat: x")
+    git(repo, env, "push", "-q", "-u", "origin", "feature")
+    git(repo, env, "checkout", "-q", "main")
+    commit_as(repo, env, OTHER_EMAIL, OTHER_EMAIL)
+    if publish_to is not None:
+        git(repo, env, "push", "-q", publish_to, "main")
+    git(repo, env, "checkout", "-q", "feature")
+    git(repo, env, "merge", "-q", "--no-ff", "-m", "chore: merge main", "main")
+
+
+def test_push_of_a_merge_of_commits_already_on_the_remote_is_allowed(
+    tmp_path, tool_use, run_hook
+):
+    # Arrange
+    repo, env = pushed_repo(tmp_path, "[commit]\n\tgpgsign = false\n")
+    merge_base_with_foreign_commit(repo, env, publish_to="origin")
+
+    # Act
+    result = run_hook(HOOK, push_payload(tool_use, repo), env=env)
+
+    # Assert
+    assert_allowed(result)
+
+
+def test_push_of_a_merge_of_unpublished_foreign_commits_is_blocked(
+    tmp_path, tool_use, run_hook
+):
+    # Arrange
+    repo, env = pushed_repo(tmp_path, "[commit]\n\tgpgsign = false\n")
+    merge_base_with_foreign_commit(repo, env, publish_to=None)
+
+    # Act
+    result = run_hook(HOOK, push_payload(tool_use, repo), env=env)
+
+    # Assert
+    assert_blocked(result, f"was committed as {OTHER_EMAIL}")
+
+
+def test_push_of_a_commit_published_only_on_another_remote_is_blocked(
+    tmp_path, tool_use, run_hook
+):
+    # Arrange
+    repo, env = pushed_repo(tmp_path, "[commit]\n\tgpgsign = false\n")
+    other_remote = tmp_path / "other.git"
+    git(tmp_path, env, "init", "-q", "--bare", str(other_remote))
+    git(repo, env, "remote", "add", "other", str(other_remote))
+    merge_base_with_foreign_commit(repo, env, publish_to="other")
+
+    # Act
+    result = run_hook(HOOK, push_payload(tool_use, repo), env=env)
+
+    # Assert
+    assert_blocked(result, f"was committed as {OTHER_EMAIL}")

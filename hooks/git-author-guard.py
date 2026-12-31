@@ -199,10 +199,22 @@ def check_commit(command: str, cwd: Path) -> None:
     _check_resolved_identity(cwd)
 
 
+def _unpublished_revisions(cwd: Path) -> list[str]:
+    code, ref = run_git(cwd, "rev-parse", "--symbolic-full-name", "@{push}")
+    if code != 0:
+        return ["@{push}..HEAD"]
+    remote = ref.removeprefix("refs/remotes/").split("/")[0]
+    return ["@{push}..HEAD", "--not", f"--remotes={remote}"]
+
+
 def _unpushed_identity_log(cwd: Path) -> str | None:
     fields = "--format=<%ae>%x09<%ce>%x09%G?%x09%h"
     code, log = run_git(
-        cwd, "log", f"--max-count={PUSH_LOG_LIMIT}", fields, "@{push}..HEAD"
+        cwd,
+        "log",
+        f"--max-count={PUSH_LOG_LIMIT}",
+        fields,
+        *_unpublished_revisions(cwd),
     )
     if code == 0:
         return log

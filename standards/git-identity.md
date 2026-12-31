@@ -64,7 +64,7 @@ This is a template. Replace placeholder values, `personal-user`, `work-org`, `al
 | Category | Triggers | Check |
 |----------|----------|-------|
 | Commit creation | `git commit`, `git commit --amend`, `git cherry-pick`, `git rebase`, `git revert`, `git merge` with custom commit | Effective `user.email` is non-empty. No `[user]` block in the repository's `.git/config`. No inline `GIT_AUTHOR_EMAIL=` or `GIT_COMMITTER_EMAIL=` |
-| Push | `git push`, `git push --force`, `git push --force-with-lease` | Walk `@{push}..HEAD`. Block when an author email is empty or a placeholder, when an author or committer email is derived from the machine name such as `user@host.local`, when a committer differs from the resolved `user.email`, and, when `commit.gpgsign` is true, when a commit has no valid signature |
+| Push | `git push`, `git push --force`, `git push --force-with-lease` | Walk `@{push}..HEAD`, skipping commits already on any branch of the push remote, such as a teammate's commits that arrive by merging the base branch. A commit published only on another remote is still checked. Block when an author email is empty or a placeholder, when an author or committer email is derived from the machine name such as `user@host.local`, when a committer differs from the resolved `user.email`, and, when `commit.gpgsign` is true, when a commit has no valid signature |
 | Config mutation | `git config user.email <value>`, `git config user.name <value>`, `git config --local user.*` | Block any `--local` write to `user.*`. Allow `--global` writes (they edit `~/.gitconfig`, the source of truth) |
 
 Read-only commands, `git config --get user.email`, `git status`, `git log`, are not gated.
