@@ -336,6 +336,7 @@ def test_resolves_a_family_by_basename_or_extension(path: str, name: str) -> Non
         ("tests/test_x.py", True),
         ("pkg/x_test.py", True),
         ("pkg/x_test.go", True),
+        ("lib/x_test.rb", True),
         ("src/__tests__/a.ts", True),
         ("/repo/tests/helpers.sh", True),
         ("e2e/flow.ts", True),

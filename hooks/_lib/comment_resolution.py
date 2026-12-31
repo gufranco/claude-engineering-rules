@@ -46,7 +46,7 @@ ENV_FILE = re.compile(r"^\.env(?:\..*)?$")
 
 
 TEST_PATH = re.compile(
-    r"\.test\.|\.spec\.|/test_[^/]*\.py$|_test\.py$|_test\.go$|\.bats$"
+    r"\.test\.|\.spec\.|/test_[^/]*\.py$|_test\.py$|_test\.go$|_test\.rb$|\.bats$"
     r"|/__tests__/|/tests/|/e2e/"
 )
 
